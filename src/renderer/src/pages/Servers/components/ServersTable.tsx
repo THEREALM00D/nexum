@@ -8,6 +8,7 @@ import {
   TableRow,
 } from "@mui/material";
 import { useTranslation } from "react-i18next";
+import { LIST_MAX_HEIGHT } from "../../../theme";
 import type { Server, ServerStatus } from "@shared/types";
 import ServerRow from "./ServerRow";
 import type { ServerActionHandlers } from "./ServerRowActions";
@@ -30,8 +31,8 @@ export default function ServersTable({
 
   return (
     <Paper sx={{ overflow: "hidden" }}>
-      <TableContainer>
-        <Table size="small">
+      <TableContainer sx={{ maxHeight: LIST_MAX_HEIGHT }}>
+        <Table size="small" stickyHeader>
           <TableHead>
             <TableRow>
               <TableCell>{t("servers.columns.name")}</TableCell>

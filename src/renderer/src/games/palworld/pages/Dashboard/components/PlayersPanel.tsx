@@ -17,6 +17,7 @@ import { useTranslation } from "react-i18next";
 import type { PalPlayer } from "@shared/types";
 import { useNotification } from "../../../../../context/NotificationContext";
 import SectionTitle from "../../../../../components/common/SectionTitle";
+import { LIST_MAX_HEIGHT } from "../../../../../theme";
 
 interface Props {
   players: PalPlayer[];
@@ -71,7 +72,10 @@ export default function PlayersPanel({ players, setPlayers }: Props) {
           {t("dashboard.players.none")}
         </Typography>
       ) : (
-        <Stack spacing={1}>
+        <Stack
+          spacing={1}
+          sx={{ maxHeight: LIST_MAX_HEIGHT, overflowY: "auto" }}
+        >
           {players.map((p) => (
             <Box
               key={p.userId}

@@ -9,6 +9,7 @@ import type {
 import SectionTitle from "../../../../../../components/common/SectionTitle";
 import EditableTable, { type TableColumn } from "./EditableTable";
 import SpawnContainerCard from "./SpawnContainerCard";
+import { CARD_LIST_SX } from "./cardList";
 
 const WEIGHT_COLUMNS: TableColumn<ArkSpawnWeight>[] = [
   {
@@ -62,27 +63,29 @@ export default function SpawnsEditor({ spawns, disabled, onChange }: Props) {
       <Typography variant="body2" sx={{ color: "text.secondary" }}>
         {t("arkListsUi.spawnContainersHint")}
       </Typography>
-      {spawns.containers.map((container, index) => (
-        <SpawnContainerCard
-          key={index}
-          container={container}
-          disabled={disabled}
-          onChange={(next) =>
-            set({
-              containers: spawns.containers.map((current, position) =>
-                position === index ? next : current,
-              ),
-            })
-          }
-          onRemove={() =>
-            set({
-              containers: spawns.containers.filter(
-                (_, position) => position !== index,
-              ),
-            })
-          }
-        />
-      ))}
+      <Stack spacing={2} sx={CARD_LIST_SX}>
+        {spawns.containers.map((container, index) => (
+          <SpawnContainerCard
+            key={index}
+            container={container}
+            disabled={disabled}
+            onChange={(next) =>
+              set({
+                containers: spawns.containers.map((current, position) =>
+                  position === index ? next : current,
+                ),
+              })
+            }
+            onRemove={() =>
+              set({
+                containers: spawns.containers.filter(
+                  (_, position) => position !== index,
+                ),
+              })
+            }
+          />
+        ))}
+      </Stack>
       <Button
         size="small"
         startIcon={<AddIcon />}

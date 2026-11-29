@@ -1,6 +1,6 @@
 import { Box, Divider, Paper, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
-import { FONT_MONO } from "../../../theme";
+import { FONT_MONO, LIST_MAX_HEIGHT } from "../../../theme";
 import { useStickToBottom } from "../../../hooks/useStickToBottom";
 
 export default function InstallLogs({ logs }: { logs: string[] }) {
@@ -23,7 +23,7 @@ export default function InstallLogs({ logs }: { logs: string[] }) {
         ref={scrollRef}
         onScroll={onScroll}
         sx={{
-          height: 180,
+          height: LIST_MAX_HEIGHT,
           overflowY: "auto",
           typography: "micro",
           fontFamily: FONT_MONO,

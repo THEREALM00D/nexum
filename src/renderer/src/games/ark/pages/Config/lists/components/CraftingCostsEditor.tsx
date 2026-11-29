@@ -3,6 +3,7 @@ import AddIcon from "@mui/icons-material/Add";
 import { useTranslation } from "react-i18next";
 import type { ArkCraftingCost } from "@shared/types";
 import CraftingCostCard from "./CraftingCostCard";
+import { CARD_LIST_SX } from "./cardList";
 
 interface Props {
   costs: ArkCraftingCost[];
@@ -41,23 +42,25 @@ export default function CraftingCostsEditor({
           </Typography>
         </Box>
       )}
-      {costs.map((cost, index) => (
-        <CraftingCostCard
-          key={index}
-          cost={cost}
-          disabled={disabled}
-          onChange={(next) =>
-            onChange(
-              costs.map((current, position) =>
-                position === index ? next : current,
-              ),
-            )
-          }
-          onRemove={() =>
-            onChange(costs.filter((_, position) => position !== index))
-          }
-        />
-      ))}
+      <Stack spacing={2} sx={CARD_LIST_SX}>
+        {costs.map((cost, index) => (
+          <CraftingCostCard
+            key={index}
+            cost={cost}
+            disabled={disabled}
+            onChange={(next) =>
+              onChange(
+                costs.map((current, position) =>
+                  position === index ? next : current,
+                ),
+              )
+            }
+            onRemove={() =>
+              onChange(costs.filter((_, position) => position !== index))
+            }
+          />
+        ))}
+      </Stack>
       <Button
         size="small"
         startIcon={<AddIcon />}
