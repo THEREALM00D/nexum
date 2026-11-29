@@ -143,13 +143,13 @@ L'onglet **Configuration** de la page Sauvegardes (tous les jeux) garde des copi
 Une copie n'est faite que si un fichier a changé depuis la dernière : les copies restent petites et chacune correspond à un vrai changement. Activé par défaut :
 
 - **Sauvegarde automatique** : toutes les heures pendant que le serveur tourne (mêmes choix que la sauvegarde du monde).
-- **Sauvegarder avant chaque enregistrement** : quand Nexum écrit un fichier de config (page Configuration, listes, reprise d'une ligne de lancement…). Une copie par enregistrement, même quand plusieurs fichiers sont écrits.
+- **Sauvegarder avant chaque enregistrement** : quand Nexum écrit un fichier de config du jeu (réglages, listes, réglages d'un mod, reprise d'une ligne de lancement…). Une copie par enregistrement, même quand plusieurs fichiers sont écrits. Pour Valheim, les réglages de la page Configuration sont des arguments de lancement, pas un fichier : ce sont les listes (administrateurs, bannis, autorisés) et les réglages des mods qui créent une copie.
 - **Sauvegarder avant chaque démarrage** : le jeu, une mise à jour ou un mod réécrit souvent sa config au démarrage.
 - **Sauvegardes à conserver** : 20 par défaut (de 1 à 100), toutes raisons confondues.
 
 Chaque copie affiche sa date, sa raison (**Avant enregistrement**, **Avant démarrage**, **Avant restauration**), les fichiers modifiés depuis la copie précédente et sa taille.
 
-- **Voir les différences** : compare une copie aux fichiers d'aujourd'hui, fichier par fichier. En rouge ce que la copie contient, en vert ce qu'il y a aujourd'hui. Les mots de passe sont masqués.
+- **Comparer** : montre ce que la restauration de la copie changerait, fichier par fichier. **− Avant** (en rouge) : ce que la copie contient ; **+ Maintenant** (en vert) : ce qu'il y a aujourd'hui. Seules les lignes modifiées sont affichées, avec deux lignes autour. Les listes de Valheim et les réglages des mods ont un nom lisible (« Liste des administrateurs », « Mod · nom.cfg »). Les mots de passe sont masqués.
 - **Restaurer** (serveur arrêté) : remet les fichiers de la copie. La configuration actuelle est d'abord sauvegardée, et chaque fichier garde une copie `.backup`. Un fichier absent de la copie est laissé tel quel.
 - **Supprimer** : retire une copie.
 

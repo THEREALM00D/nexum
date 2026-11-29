@@ -143,13 +143,13 @@ The **Configuration** tab of the Backups page (every game) keeps copies of the g
 A copy is made only when a file changed since the last one, so the copies stay small and each one is a real change. On by default:
 
 - **Automatic backup**: every hour while the server runs (same choices as the world backup).
-- **Back up before each save**: when Nexum writes a config file (Configuration page, lists, launch line import…). One copy per save, even when several files are written.
+- **Back up before each save**: when Nexum writes a game config file (settings, lists, a mod's settings, launch line import…). One copy per save, even when several files are written. For Valheim, the Configuration page settings are launch arguments, not a file: the lists (admins, banned, allowed) and mod settings are what make a copy.
 - **Back up before each start**: the game, an update or a mod often rewrites its config at startup.
 - **Backups to keep**: 20 by default (1 to 100), all kinds together.
 
 Each copy shows its date, why it was made (**Before save**, **Before start**, **Before restore**), the files that changed since the previous copy and its size.
 
-- **View differences**: compares a copy with today's files, file by file. In red what the copy holds, in green what's there today. Passwords are hidden.
+- **Compare**: shows what restoring the copy would change, file by file. **− Before** (in red): what the copy holds; **+ Now** (in green): what's there today. Only changed lines are shown, with two lines around them. Valheim lists and mod settings have a readable name ("Admin list", "Mod · name.cfg"). Passwords are hidden.
 - **Restore** (server stopped): puts the files of the copy back. The current configuration is backed up first, and each file keeps a `.backup` copy. A file that didn't exist in the copy is left as it is.
 - **Delete**: removes a copy.
 

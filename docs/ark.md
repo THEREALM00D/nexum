@@ -17,7 +17,15 @@ After **Start**, the server takes one to two minutes to be ready: wait for the l
 
 ## Configuration
 
-The **Configuration** page has four tabs: **General**, **Game settings**, **Lists** and **Raw files**.
+The **Configuration** page has five tabs: **Essentials**, **General**, **Game settings**, **Lists** and **Raw files**.
+
+### Essentials
+
+The tab that opens first: the most changed settings, by theme (XP, taming and harvest rates, stack size, creatures, breeding, food and water, structure damage, day and night, interface). They are the same settings as in **Game settings**: a change made in one tab shows right away in the other, and **Save** counts the changes of both.
+
+**Max wild creature level**: type the level you want (150 as on official servers). Nexum writes `OverrideOfficialDifficulty` (level ÷ 30) and sets `DifficultyOffset` to 1, using the ARK wiki formula. Both keys stay visible in **Game settings**. Empty field: the game's default difficulty.
+
+The server name, PvE mode and passwords are in **General**.
 
 ### General
 

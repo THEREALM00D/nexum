@@ -17,7 +17,15 @@ Après **Démarrer**, le serveur met une à deux minutes à être prêt : attend
 
 ## Configuration
 
-La page **Configuration** a quatre onglets : **Général**, **Réglages de jeu**, **Listes** et **Fichiers bruts**.
+La page **Configuration** a cinq onglets : **Essentiels**, **Général**, **Réglages de jeu**, **Listes** et **Fichiers bruts**.
+
+### Essentiels
+
+L'onglet ouvert à l'arrivée : les réglages les plus modifiés, par thème (taux d'XP, d'apprivoisement et de récolte, taille des piles, créatures, élevage, faim et soif, dégâts aux structures, jour et nuit, interface). Ce sont les mêmes réglages que dans **Réglages de jeu** : un changement fait dans un onglet apparaît aussitôt dans l'autre, et **Enregistrer** compte toutes les modifications des deux.
+
+**Niveau max des créatures sauvages** : tapez le niveau voulu (150 comme sur les serveurs officiels). Nexum écrit `OverrideOfficialDifficulty` (niveau ÷ 30) et met `DifficultyOffset` à 1, d'après la formule du wiki ARK. Les deux clés restent visibles dans **Réglages de jeu**. Champ vide : difficulté par défaut du jeu.
+
+Le nom du serveur, le mode PvE et les mots de passe sont dans **Général**.
 
 ### Général
 
