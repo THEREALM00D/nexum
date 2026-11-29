@@ -18,6 +18,8 @@ import { errorMessage } from "../../../utils/appErrorMessage";
 import { useNotification } from "../../../context/NotificationContext";
 import LoadingSkeleton from "../../common/LoadingSkeleton";
 import DiffView from "./DiffView";
+import DiffLegend from "./DiffLegend";
+import { configFileLabel } from "./configFileLabel";
 
 // Lignes d'exemple du skeleton (même hauteur qu'un vrai bloc de différences).
 const PLACEHOLDER = diffLines(
@@ -92,6 +94,9 @@ export default function ConfigDiffDialog({
   // ligne changée n'est pas une différence).
   const selected =
     changed.find((entry) => entry.file === file) ?? changed[0] ?? null;
+  const date = shown
+    ? formatDate(shown.createdAt, i18n.resolvedLanguage ?? "fr")
+    : "";
 
   return (
     <Dialog open={!!backup} onClose={onClose} maxWidth="md" fullWidth>
@@ -99,13 +104,7 @@ export default function ConfigDiffDialog({
       <DialogContent>
         <Stack spacing={1.5}>
           <Typography variant="body2" sx={{ color: "text.secondary" }}>
-            {shown &&
-              t("configBackup.diff.subtitle", {
-                date: formatDate(
-                  shown.createdAt,
-                  i18n.resolvedLanguage ?? "fr",
-                ),
-              })}
+            {t("configBackup.diff.subtitle")}
           </Typography>
           {!files ? (
             <LoadingSkeleton loading fullWidth>
@@ -130,10 +129,10 @@ export default function ConfigDiffDialog({
                     >
                       {entry.tooLarge
                         ? t("configBackup.diff.fileTooLarge", {
-                            file: entry.file,
+                            file: configFileLabel(t, entry.file),
                           })
                         : t("configBackup.diff.fileChanges", {
-                            file: entry.file,
+                            file: configFileLabel(t, entry.file),
                             count: entry.changes,
                           })}
                     </ToggleButton>
@@ -149,7 +148,10 @@ export default function ConfigDiffDialog({
                   {t("configBackup.diff.tooLarge")}
                 </Typography>
               ) : (
-                <DiffView lines={selected.lines} />
+                <Stack spacing={1}>
+                  <DiffLegend date={date} />
+                  <DiffView lines={selected.lines} />
+                </Stack>
               )}
               {hidden > 0 && (
                 <Typography variant="caption" sx={{ color: "text.secondary" }}>
@@ -164,15 +166,17 @@ export default function ConfigDiffDialog({
         </Stack>
       </DialogContent>
       <DialogActions>
-        <Button onClick={onClose} color="inherit">
-          {t("configBackup.diff.close")}
-        </Button>
         <Button
-          variant="contained"
+          variant="outlined"
+          color="inherit"
           disabled={!canRestore || busy || !shown}
           onClick={() => shown && onRestore(shown)}
         >
           {t("configBackup.diff.restore")}
+        </Button>
+        {/* Fenêtre de lecture : Fermer est l'action principale. */}
+        <Button variant="contained" onClick={onClose}>
+          {t("configBackup.diff.close")}
         </Button>
       </DialogActions>
     </Dialog>

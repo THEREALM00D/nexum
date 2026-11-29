@@ -11,7 +11,7 @@ export default {
       keepHelper: "De {{min}} à {{max}}.",
       beforeSave: "Sauvegarder avant chaque enregistrement",
       beforeSaveHelper:
-        "Quand Nexum écrit un fichier de configuration (page Configuration, reprise d'une ligne de lancement…).",
+        "Quand Nexum écrit un fichier de configuration du jeu (réglages, listes, réglages d'un mod…).",
       beforeStart: "Sauvegarder avant chaque démarrage",
       beforeStartHelper:
         "Le jeu, une mise à jour ou un mod réécrit souvent la configuration au démarrage.",
@@ -33,8 +33,11 @@ export default {
       beforeRestore: "Avant restauration",
     },
     diff: {
-      title: "Différences avec la configuration actuelle",
-      subtitle: "Sauvegarde du {{date}}, comparée aux fichiers d'aujourd'hui.",
+      title: "Comparer avec la configuration actuelle",
+      subtitle:
+        "Ce que la restauration de cette sauvegarde changerait dans vos fichiers.",
+      before: "− Avant · sauvegarde du {{date}}",
+      after: "+ Maintenant",
       file: "Fichier",
       fileChanges_zero: "{{file}} · aucun",
       fileChanges_one: "{{file}} · {{count}} changement",
@@ -46,9 +49,15 @@ export default {
       tooLarge:
         "Fichier trop gros ou binaire : pas de comparaison ligne à ligne.",
       legend:
-        "En rouge : ce que la sauvegarde contient. En vert : ce qu'il y a aujourd'hui. Les mots de passe sont masqués.",
+        "Seules les lignes modifiées sont affichées, avec deux lignes autour. Les mots de passe sont masqués.",
       close: "Fermer",
       restore: "Restaurer cette sauvegarde",
+    },
+    files: {
+      adminlist: "Liste des administrateurs",
+      bannedlist: "Liste des bannis",
+      permittedlist: "Liste des joueurs autorisés",
+      modConfig: "Mod · {{file}}",
     },
     notify: {
       cannotLoad: "Impossible de lire les sauvegardes de la configuration",

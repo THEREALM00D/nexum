@@ -9,7 +9,7 @@ export default {
       keepHelper: "From {{min}} to {{max}}.",
       beforeSave: "Back up before each save",
       beforeSaveHelper:
-        "When Nexum writes a config file (Configuration page, launch line import…).",
+        "When Nexum writes a game config file (settings, lists, a mod's settings…).",
       beforeStart: "Back up before each start",
       beforeStartHelper:
         "The game, an update or a mod often rewrites the config at startup.",
@@ -31,8 +31,10 @@ export default {
       beforeRestore: "Before restore",
     },
     diff: {
-      title: "Differences with the current configuration",
-      subtitle: "Backup from {{date}}, compared with today's files.",
+      title: "Compare with the current configuration",
+      subtitle: "What restoring this backup would change in your files.",
+      before: "− Before · backup from {{date}}",
+      after: "+ Now",
       file: "File",
       fileChanges_zero: "{{file}} · none",
       fileChanges_one: "{{file}} · {{count}} change",
@@ -43,9 +45,15 @@ export default {
       identical: "No file changed since this backup.",
       tooLarge: "File too large or binary: no line by line comparison.",
       legend:
-        "In red: what the backup holds. In green: what's there today. Passwords are hidden.",
+        "Only changed lines are shown, with two lines around them. Passwords are hidden.",
       close: "Close",
       restore: "Restore this backup",
+    },
+    files: {
+      adminlist: "Admin list",
+      bannedlist: "Banned list",
+      permittedlist: "Allowed players list",
+      modConfig: "Mod · {{file}}",
     },
     notify: {
       cannotLoad: "Couldn't read the configuration backups",

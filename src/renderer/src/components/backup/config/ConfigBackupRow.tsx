@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import type { ConfigBackupEntry } from "@shared/types";
 import { formatDate } from "../../../utils/format";
 import { useFormatSize } from "../../../hooks/useFormatSize";
+import { configFileLabel } from "./configFileLabel";
 
 interface Props {
   backup: ConfigBackupEntry;
@@ -39,7 +40,9 @@ export default function ConfigBackupRow({
     backup.reason === "manual" || backup.reason === "interval"
       ? null
       : t(`configBackup.reasons.${backup.reason}`);
-  const changed = backup.changed.length > 0 ? backup.changed : backup.files;
+  const changed = (
+    backup.changed.length > 0 ? backup.changed : backup.files
+  ).map((file) => configFileLabel(t, file));
   const diffLabel = t("configBackup.list.diff");
   const restoreLabel = t("configBackup.list.restore");
   const deleteLabel = t("backup.list.deleteTooltip");
