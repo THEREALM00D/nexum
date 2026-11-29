@@ -38,15 +38,15 @@ export function contentLogSize(steamcmdDir: string): number {
   }
 }
 
-/** Steam a refusé un manifeste pendant le lancement commencé à `offset`. */
-export function manifestDenied(steamcmdDir: string, offset: number): boolean {
+/** Partie du journal de contenu écrite depuis `offset` ("" si illisible). */
+export function contentLogSince(steamcmdDir: string, offset: number): string {
   const path = contentLog(steamcmdDir);
   try {
     const size = statSync(path).size;
     // Journal plus court qu'avant : SteamCMD l'a recommencé.
     const start = size < offset ? 0 : offset;
     const length = size - start;
-    if (length <= 0) return false;
+    if (length <= 0) return "";
     const buffer = Buffer.alloc(length);
     const file = openSync(path, "r");
     try {
@@ -54,10 +54,15 @@ export function manifestDenied(steamcmdDir: string, offset: number): boolean {
     } finally {
       closeSync(file);
     }
-    return DENIED.test(buffer.toString("utf-8"));
+    return buffer.toString("utf-8");
   } catch {
-    return false;
+    return "";
   }
+}
+
+/** Steam a refusé un manifeste pendant le lancement commencé à `offset`. */
+export function manifestDenied(steamcmdDir: string, offset: number): boolean {
+  return DENIED.test(contentLogSince(steamcmdDir, offset));
 }
 
 /**

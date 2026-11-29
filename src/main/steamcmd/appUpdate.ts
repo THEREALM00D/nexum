@@ -21,6 +21,7 @@ export function runAppUpdate(
   target: AppUpdateTarget,
   installPath: string,
   onProgress: (line: string) => void,
+  doneLine: string | null = lt().serverInstalled,
 ): Promise<AppUpdateResult> {
   return new Promise((resolve) => {
     const args = [
@@ -49,7 +50,7 @@ export function runAppUpdate(
     steamcmd.on("close", (exitCode) => {
       const code = String(exitCode);
       if (exitCode === 0) {
-        onProgress(lt().serverInstalled);
+        if (doneLine) onProgress(doneLine);
         resolve({ success: true, code });
       } else {
         resolve({

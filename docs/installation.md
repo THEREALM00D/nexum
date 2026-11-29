@@ -155,6 +155,14 @@ Before running SteamCMD, Nexum backs up the world (**Back up the world before ev
 
 Server installed by another tool on an old version: Steam refuses to update it the usual way, so Nexum says so in the log and tries again by checking every file already there. This first update takes longer and can download most of the game again. Saves and settings are not touched.
 
+### Verifying the files
+
+When a server crashes for no clear reason, a damaged game file is a common cause. **Verify files** (Installation page, next to **Check**, server stopped) asks SteamCMD to check every file of the installed version and to download again the damaged or missing ones, without changing the version. The log shows the progress, and the card says what happened: "all files are intact", or how many damaged files were downloaded again and their size (tested: a damaged file was put back as it should be).
+
+- **Update available**: the verification is refused, because SteamCMD can only verify the latest version. Use **Update**, which also verifies every file.
+- **Steam library install**: the button is hidden, verify the files from Steam (Properties, Installed Files).
+- Saves and settings are not part of the game files: they are not touched.
+
 ## Troubleshooting
 
 ### The Valheim server stops a few seconds after starting

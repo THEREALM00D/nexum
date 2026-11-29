@@ -48,6 +48,11 @@ export const APP_ERRORS_EN: Record<AppErrorCode, string> = {
   ARK_SETTING_UNKNOWN: "Unknown setting: {{key}}",
   ARK_PROFILE_SERVER_RUNNING: "Stop the server to restore a player profile.",
   ARK_PROFILE_NOT_FOUND: "This profile backup no longer exists.",
+  STEAMCMD_VERIFY_SERVER_RUNNING: "Stop the server to verify its files.",
+  STEAMCMD_VERIFY_UPDATE_AVAILABLE:
+    "A game update is available (build {{build}}): SteamCMD can only verify the latest version. Use Update, which also verifies the files.",
+  STEAMCMD_VERIFY_STEAM_LIBRARY:
+    "This server is installed in the Steam library: verify its files from Steam (Properties, Installed Files).",
   CONFIG_BACKUP_SERVER_RUNNING:
     "Stop the server, and the other servers that share its config files, to restore it.",
   CONFIG_RESTORE_FAILED:

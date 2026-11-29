@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useInstall } from "./hooks/useInstall";
+import { useVerifyFiles } from "./hooks/useVerifyFiles";
 import SteamCmdCard from "./components/SteamCmdCard";
 import InstallFolderCard from "./components/InstallFolderCard";
 import LaunchArgsCard from "./components/LaunchArgsCard";
@@ -17,7 +18,8 @@ export default function Install() {
     installPath,
     setInstallPath,
     logs,
-    running,
+    clearLogs,
+    running: installing,
     checkingUpdate,
     updateStatus,
     launchArgs,
@@ -30,6 +32,9 @@ export default function Install() {
     handleCheckUpdate,
     defaultInstallPath,
   } = useInstall();
+  const verify = useVerifyFiles(clearLogs);
+  // Une seule opération SteamCMD à la fois (installation, mise à jour, vérification).
+  const running = installing || verify.verifying;
 
   return (
     <FormPage>
@@ -50,7 +55,8 @@ export default function Install() {
         gameType={gameType}
         installPath={installPath}
         defaultInstallPath={defaultInstallPath}
-        running={running}
+        running={installing}
+        busy={verify.verifying}
         steamInstalled={steamInstalled}
         hasServerPath={!!state.serverPath}
         onInstallPathChange={setInstallPath}
@@ -77,6 +83,7 @@ export default function Install() {
           steamInstalled={steamInstalled}
           onCheckUpdate={handleCheckUpdate}
           onUpdate={handleUpdate}
+          verify={verify}
         />
       )}
 

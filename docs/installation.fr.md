@@ -155,6 +155,14 @@ Avant de lancer SteamCMD, Nexum sauvegarde le monde (option **Sauvegarder le mon
 
 Serveur installé par un autre outil sur une ancienne version : Steam refuse de le mettre à jour normalement, Nexum l'indique dans le journal et réessaie en vérifiant chaque fichier déjà présent. Cette première mise à jour est plus longue et peut retélécharger la plus grande partie du jeu. Les sauvegardes et les réglages ne sont pas touchés.
 
+### Vérifier les fichiers
+
+Quand un serveur plante sans raison claire, un fichier du jeu abîmé est une cause fréquente. **Vérifier les fichiers** (page Installation, à côté de **Vérifier**, serveur arrêté) demande à SteamCMD de contrôler chaque fichier de la version installée et de retélécharger ceux qui sont abîmés ou absents, sans changer de version. Le journal montre la progression, et la carte dit ce qui s'est passé : « tous les fichiers sont intacts », ou combien de fichiers abîmés ont été retéléchargés et leur taille (testé : un fichier abîmé a bien été remis à l'identique).
+
+- **Mise à jour disponible** : la vérification est refusée, car SteamCMD ne sait vérifier que la dernière version. Utilisez **Mettre à jour**, qui vérifie aussi tous les fichiers.
+- **Install de la bibliothèque Steam** : le bouton est caché, vérifiez les fichiers depuis Steam (Propriétés, Fichiers installés).
+- Les sauvegardes et les réglages ne font pas partie des fichiers du jeu : ils ne sont pas touchés.
+
 ## Dépannage
 
 ### Le serveur Valheim s'arrête quelques secondes après le démarrage

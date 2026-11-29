@@ -338,6 +338,15 @@ export interface FirewallRuleStatus {
 }
 
 // --- Update check ---
+/** « Vérifier les fichiers » (page Installation). */
+export interface VerifyFilesResult {
+  success: boolean;
+  error?: string;
+  /** Fichiers abîmés retéléchargés (0 : tout était intact). */
+  repairedFiles?: number;
+  repairedBytes?: number;
+}
+
 export interface UpdateCheckResult {
   upToDate: boolean;
   installedBuild: string | null;
@@ -579,6 +588,9 @@ export type AppErrorCode =
   | "CONFIG_BACKUP_NOT_FOUND"
   | "CONFIG_BACKUP_FAILED"
   | "CONFIG_RESTORE_FAILED"
+  | "STEAMCMD_VERIFY_SERVER_RUNNING"
+  | "STEAMCMD_VERIFY_UPDATE_AVAILABLE"
+  | "STEAMCMD_VERIFY_STEAM_LIBRARY"
   | "ARK_MODS_CLEAN_FAILED"
   | "CURSEFORGE_UNAVAILABLE"
   | "CURSEFORGE_FORBIDDEN"

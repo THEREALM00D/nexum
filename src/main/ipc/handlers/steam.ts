@@ -1,7 +1,7 @@
 import { ipcMain } from "electron/main";
 import type { IpcContext } from "../context";
-import type { GameType } from "../../../shared/types";
-import { STEAM_APP_IDS } from "../../steamcmd/SteamCMD";
+import type { GameType, VerifyFilesResult } from "../../../shared/types";
+import { isSteamLibraryInstall, STEAM_APP_IDS } from "../../steamcmd/SteamCMD";
 import { backupBeforeUpdate } from "../../backup/serverBackup";
 import { appError } from "../../utils/appError";
 
@@ -66,6 +66,35 @@ export function registerSteamHandlers(ctx: IpcContext): void {
     const backupError = await backupActiveServer(ctx, onProgress);
     if (backupError) return { success: false, error: backupError };
     return ctx.steamcmd.installGame(gameType, installPath, onProgress);
+  });
+
+  // « Vérifier les fichiers » : serverId explicite, serveur arrêté. Pas de
+  // sauvegarde du monde : la version ne change pas (verifyFiles.ts).
+  ipcMain.handle(
+    "steamcmd:verifyFiles",
+    async (event, serverId: string): Promise<VerifyFilesResult> => {
+      const server = ctx.servers.list().find((item) => item.id === serverId);
+      const installPath = ctx.getServerPath(serverId);
+      if (!server || !installPath)
+        return { success: false, error: appError("NO_SERVER_PATH") };
+      const status = ctx.serverManagers.getOrCreate(serverId).getStatus();
+      if (status !== "stopped" && status !== "crashed")
+        return {
+          success: false,
+          error: appError("STEAMCMD_VERIFY_SERVER_RUNNING"),
+        };
+      return ctx.steamcmd.verifyGame(server.gameType, installPath, (msg) =>
+        event.sender.send("steamcmd:progress", msg),
+      );
+    },
+  );
+
+  // Bibliothèque Steam : le bouton Vérifier les fichiers est caché.
+  ipcMain.handle("steamcmd:installInfo", (_, serverId: string) => {
+    const installPath = ctx.getServerPath(serverId);
+    return {
+      steamLibrary: !!installPath && isSteamLibraryInstall(installPath),
+    };
   });
 
   ipcMain.handle("steamcmd:checkForUpdate", async () => {

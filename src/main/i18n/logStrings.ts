@@ -9,6 +9,12 @@ import type { BulkAction, CpuPriority } from "../../shared/types";
 // colorer les lignes de Nexum. `EN` a le type de `FR` : une clé oubliée ne
 // compile pas.
 
+/** Taille lisible dans une ligne de log (Ko sous 1 Mo, une décimale). */
+const sizeText = (bytes: number, locale: string, kilo: string, mega: string) =>
+  bytes < 1024 * 1024
+    ? `${Math.max(1, Math.round(bytes / 1024)).toLocaleString(locale)} ${kilo}`
+    : `${(Math.round((bytes / 1024 / 1024) * 10) / 10).toLocaleString(locale)} ${mega}`;
+
 const FR = {
   // Démarrage / arrêt (ServerManager)
   adoptedDetected: (pid: number) => `Processus existant détecté (PID ${pid}).`,
@@ -234,6 +240,10 @@ const FR = {
   installingApp: (appId: string | number, path: string) =>
     `Installation de l'application ${appId} dans : ${path}`,
   serverInstalled: "Serveur installé / mis à jour.",
+  verifyingFiles: "Vérification des fichiers du serveur (sans mise à jour)…",
+  filesIntact: "Fichiers vérifiés : tous les fichiers sont intacts.",
+  filesRepaired: (files: number, bytes: number) =>
+    `Fichiers vérifiés : ${files} fichier${files > 1 ? "s" : ""} abîmé${files > 1 ? "s" : ""} retéléchargé${files > 1 ? "s" : ""} (${sizeText(bytes, "fr-FR", "Ko", "Mo")}). Le serveur est prêt.`,
   manifestDeniedRetry:
     "Steam refuse la liste des fichiers de la version installée (installée par un autre outil ?). Nouvel essai en vérifiant les fichiers déjà présents : cette fois, c'est plus long.",
 };
@@ -432,6 +442,10 @@ const EN: typeof FR = {
   steamCmdInstalled: "SteamCMD installed successfully.",
   installingApp: (appId, path) => `Installing app ${appId} to: ${path}`,
   serverInstalled: "Server installed/updated successfully!",
+  verifyingFiles: "Verifying the server files (no update)…",
+  filesIntact: "Files verified: all files are intact.",
+  filesRepaired: (files, bytes) =>
+    `Files verified: ${files} damaged file${files > 1 ? "s" : ""} downloaded again (${sizeText(bytes, "en-US", "KB", "MB")}). The server is ready.`,
   manifestDeniedRetry:
     "Steam refuses the file list of the installed version (installed by another tool?). Trying again by checking the files already there: this takes longer.",
 };

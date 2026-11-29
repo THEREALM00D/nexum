@@ -153,6 +153,7 @@ export function useInstall() {
     installPath,
     setInstallPath,
     logs,
+    clearLogs: () => setLogs([]),
     running,
     checkingUpdate,
     updateStatus,

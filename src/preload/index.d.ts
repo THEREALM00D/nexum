@@ -15,6 +15,7 @@ import type {
   FirewallNamedRule,
   LaunchAtLoginState,
   UpdateCheckResult,
+  VerifyFilesResult,
   GameUpdateNotice,
   ModUpdateNotice,
   AutoRestartGaveUpNotice,
@@ -142,6 +143,9 @@ interface API {
     /** Met à jour le serveur actif. */
     updateGame: () => Promise<{ success: boolean; error?: string }>;
     checkForUpdate: () => Promise<UpdateCheckResult>;
+    /** Vérifie les fichiers sans changer de version (serveur arrêté, à jour). */
+    verifyFiles: (serverId: string) => Promise<VerifyFilesResult>;
+    installInfo: (serverId: string) => Promise<{ steamLibrary: boolean }>;
     onProgress: (cb: (msg: string) => void) => () => void;
   };
   server: {

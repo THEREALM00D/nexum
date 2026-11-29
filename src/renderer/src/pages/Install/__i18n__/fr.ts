@@ -27,6 +27,16 @@ export default {
       available: "Mise à jour disponible",
       availableWithBuild: "Mise à jour disponible (build {{build}}).",
     },
+    verify: {
+      button: "Vérifier les fichiers",
+      verifying: "Vérification…",
+      stopFirst: "Arrêtez le serveur pour vérifier ses fichiers.",
+      intact: "Fichiers vérifiés : tous les fichiers sont intacts.",
+      repaired_one:
+        "Fichiers vérifiés : {{count}} fichier abîmé retéléchargé ({{size}}). Le serveur est prêt.",
+      repaired_other:
+        "Fichiers vérifiés : {{count}} fichiers abîmés retéléchargés ({{size}}). Le serveur est prêt.",
+    },
     launchArgs: {
       title: "Arguments de lancement",
       publicLobby: "Lobby public (crossplay Xbox / PS)",

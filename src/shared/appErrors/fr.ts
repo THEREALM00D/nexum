@@ -53,6 +53,12 @@ export const APP_ERRORS_FR: Record<AppErrorCode, string> = {
   ARK_PROFILE_SERVER_RUNNING:
     "Arrêtez le serveur pour restaurer le profil d'un joueur.",
   ARK_PROFILE_NOT_FOUND: "Cette sauvegarde de profil n'existe plus.",
+  STEAMCMD_VERIFY_SERVER_RUNNING:
+    "Arrêtez le serveur pour vérifier ses fichiers.",
+  STEAMCMD_VERIFY_UPDATE_AVAILABLE:
+    "Une mise à jour du jeu est disponible (build {{build}}) : SteamCMD ne sait vérifier que la dernière version. Utilisez Mettre à jour, qui vérifie aussi les fichiers.",
+  STEAMCMD_VERIFY_STEAM_LIBRARY:
+    "Ce serveur est installé dans la bibliothèque Steam : vérifiez ses fichiers depuis Steam (Propriétés, Fichiers installés).",
   CONFIG_BACKUP_SERVER_RUNNING:
     "Arrêtez le serveur, et les autres serveurs qui partagent ses fichiers de configuration, pour la restaurer.",
   CONFIG_RESTORE_FAILED:

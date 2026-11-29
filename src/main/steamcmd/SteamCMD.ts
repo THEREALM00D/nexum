@@ -4,7 +4,11 @@ import { spawn } from "child_process";
 import { app } from "electron/main";
 import fs from "fs";
 import https from "https";
-import type { GameType, UpdateCheckResult } from "../../shared/types";
+import type {
+  GameType,
+  UpdateCheckResult,
+  VerifyFilesResult,
+} from "../../shared/types";
 import { AppError, appError, networkError } from "../utils/appError";
 import { lt } from "../i18n/logStrings";
 import {
@@ -14,6 +18,7 @@ import {
   settleAsideManifest,
 } from "./deniedManifest";
 import { runAppUpdate } from "./appUpdate";
+import { verifyGameFiles } from "./verifyFiles";
 
 /** AppId Steam du serveur dédié de chaque jeu (téléchargeable en anonyme). */
 export const STEAM_APP_IDS: Record<GameType, string> = {
@@ -110,6 +115,26 @@ export class SteamCMD {
     onProgress: (msg: string) => void,
   ): Promise<{ success: boolean; error?: string }> {
     return this.runInstall(STEAM_APP_IDS[gameType], installPath, onProgress);
+  }
+
+  /** Vérifie les fichiers installés sans changer de version (verifyFiles.ts). */
+  async verifyGame(
+    gameType: GameType,
+    installPath: string,
+    onProgress: (msg: string) => void,
+  ): Promise<VerifyFilesResult> {
+    if (!this.isInstalled()) {
+      const result = await this.install(onProgress);
+      if (!result.success) return result;
+    }
+    const appId = STEAM_APP_IDS[gameType];
+    const update = await this.checkForUpdate(installPath, appId);
+    return verifyGameFiles(
+      { exe: this.exe, steamcmdDir: this.steamcmdDir, appId },
+      installPath,
+      update,
+      onProgress,
+    );
   }
 
   private async runInstall(

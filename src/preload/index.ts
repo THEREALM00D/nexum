@@ -96,6 +96,10 @@ const api = {
       ipcRenderer.invoke("steamcmd:installGame", gameType, path),
     updateGame: () => ipcRenderer.invoke("steamcmd:updateGame"),
     checkForUpdate: () => ipcRenderer.invoke("steamcmd:checkForUpdate"),
+    verifyFiles: (serverId: string) =>
+      ipcRenderer.invoke("steamcmd:verifyFiles", serverId),
+    installInfo: (serverId: string) =>
+      ipcRenderer.invoke("steamcmd:installInfo", serverId),
     onProgress: (cb: (msg: string) => void) => {
       ipcRenderer.on("steamcmd:progress", (_e, msg) => cb(msg));
       return () => ipcRenderer.removeAllListeners("steamcmd:progress");
