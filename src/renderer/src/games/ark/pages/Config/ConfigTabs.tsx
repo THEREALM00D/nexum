@@ -2,8 +2,15 @@ import { createContext, useContext } from "react";
 import { Tab, Tabs } from "@mui/material";
 import { useTranslation } from "react-i18next";
 
-export type ConfigTab = "general" | "settings" | "lists" | "raw";
-export const CONFIG_TABS: ConfigTab[] = ["general", "settings", "lists", "raw"];
+export type ConfigTab = "essentials" | "general" | "settings" | "lists" | "raw";
+// Essentiels en premier : la page s'ouvre sur les réglages les plus modifiés.
+export const CONFIG_TABS: ConfigTab[] = [
+  "essentials",
+  "general",
+  "settings",
+  "lists",
+  "raw",
+];
 
 interface Props {
   tab: ConfigTab;
@@ -11,7 +18,7 @@ interface Props {
 }
 
 /**
- * Onglets de la page Config ARK : une seule barre pour les quatre onglets
+ * Onglets de la page Config ARK : une seule barre pour tous les onglets
  * (une 2e barre, masquée, se mesurait à 0 px et décalait à l'affichage).
  */
 export function ArkConfigTabs({ tab, onSelect }: Props) {

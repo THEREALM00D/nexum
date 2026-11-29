@@ -1,9 +1,19 @@
 export default {
   arkConfigTabs: {
+    essentials: "Essentiels",
     general: "Général",
     settings: "Réglages de jeu",
     lists: "Listes",
     raw: "Fichiers bruts",
+  },
+  arkEssentials: {
+    notice:
+      "Les réglages les plus modifiés. Ce sont les mêmes que dans Réglages de jeu : un changement fait ici y apparaît aussitôt, et inversement. Un réglage laissé vide garde la valeur du jeu.",
+    wildLevel: {
+      label: "Niveau max des créatures sauvages",
+      description:
+        "Écrit OverrideOfficialDifficulty (niveau ÷ 30) et met DifficultyOffset à 1, d'après le wiki ARK : 150 comme sur les serveurs officiels. Vide : difficulté par défaut du jeu.",
+    },
   },
   arkRawUi: {
     notice:
