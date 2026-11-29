@@ -160,6 +160,8 @@ Serveur installé par un autre outil sur une ancienne version : Steam refuse de 
 Quand un serveur plante sans raison claire, un fichier du jeu abîmé est une cause fréquente. **Vérifier les fichiers** (page Installation, à côté de **Vérifier**, serveur arrêté) demande à SteamCMD de contrôler chaque fichier de la version installée et de retélécharger ceux qui sont abîmés ou absents, sans changer de version. Le journal montre la progression, et la carte dit ce qui s'est passé : « tous les fichiers sont intacts », ou combien de fichiers abîmés ont été retéléchargés et leur taille (testé : un fichier abîmé a bien été remis à l'identique).
 
 - **Mise à jour disponible** : la vérification est refusée, car SteamCMD ne sait vérifier que la dernière version. Utilisez **Mettre à jour**, qui vérifie aussi tous les fichiers.
+- **Version inconnue** (Steam lent ou injoignable) : la vérification est aussi refusée, pour ne jamais installer une nouvelle version sans la sauvegarde du monde que fait **Mettre à jour**. Réessayez un peu plus tard.
+- Pendant la vérification, le serveur ne peut pas être démarré.
 - **Install de la bibliothèque Steam** : le bouton est caché, vérifiez les fichiers depuis Steam (Propriétés, Fichiers installés).
 - Les sauvegardes et les réglages ne font pas partie des fichiers du jeu : ils ne sont pas touchés.
 

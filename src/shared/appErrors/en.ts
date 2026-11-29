@@ -51,6 +51,10 @@ export const APP_ERRORS_EN: Record<AppErrorCode, string> = {
   STEAMCMD_VERIFY_SERVER_RUNNING: "Stop the server to verify its files.",
   STEAMCMD_VERIFY_UPDATE_AVAILABLE:
     "A game update is available (build {{build}}): SteamCMD can only verify the latest version. Use Update, which also verifies the files.",
+  STEAMCMD_VERIFY_VERSION_UNKNOWN:
+    "Couldn't confirm that the server is up to date (Steam slow or unreachable, installed version unreadable). Try again, or use Update, which also verifies the files.",
+  STEAMCMD_VERIFY_IN_PROGRESS:
+    "This server's files are being verified: wait until it finishes before starting it.",
   STEAMCMD_VERIFY_STEAM_LIBRARY:
     "This server is installed in the Steam library: verify its files from Steam (Properties, Installed Files).",
   CONFIG_BACKUP_SERVER_RUNNING:

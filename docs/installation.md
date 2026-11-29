@@ -160,6 +160,8 @@ Server installed by another tool on an old version: Steam refuses to update it t
 When a server crashes for no clear reason, a damaged game file is a common cause. **Verify files** (Installation page, next to **Check**, server stopped) asks SteamCMD to check every file of the installed version and to download again the damaged or missing ones, without changing the version. The log shows the progress, and the card says what happened: "all files are intact", or how many damaged files were downloaded again and their size (tested: a damaged file was put back as it should be).
 
 - **Update available**: the verification is refused, because SteamCMD can only verify the latest version. Use **Update**, which also verifies every file.
+- **Version unknown** (Steam slow or unreachable): the verification is refused too, so that it never installs a new version without the world backup that **Update** makes. Try again a little later.
+- During the verification, the server cannot be started.
 - **Steam library install**: the button is hidden, verify the files from Steam (Properties, Installed Files).
 - Saves and settings are not part of the game files: they are not touched.
 

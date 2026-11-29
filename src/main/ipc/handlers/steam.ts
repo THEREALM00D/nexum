@@ -2,6 +2,7 @@ import { ipcMain } from "electron/main";
 import type { IpcContext } from "../context";
 import type { GameType, VerifyFilesResult } from "../../../shared/types";
 import { isSteamLibraryInstall, STEAM_APP_IDS } from "../../steamcmd/SteamCMD";
+import { isVerifyingFiles, verifyGame } from "../../steamcmd/verifyFiles";
 import { backupBeforeUpdate } from "../../backup/serverBackup";
 import { appError } from "../../utils/appError";
 
@@ -12,7 +13,7 @@ import { appError } from "../../utils/appError";
  */
 async function backupActiveServer(
   ctx: IpcContext,
-  onProgress: (msg: string) => void,
+  onProgress: (line: string) => void,
 ): Promise<string | null> {
   const server = ctx.getActiveServer();
   if (!server) return null;
@@ -45,8 +46,8 @@ export function registerSteamHandlers(ctx: IpcContext): void {
         };
       }
       ctx.setActiveServerPath(installPath);
-      const onProgress = (msg: string) =>
-        event.sender.send("steamcmd:progress", msg);
+      const onProgress = (line: string) =>
+        event.sender.send("steamcmd:progress", line);
       // Dossier qui contient déjà le serveur : c'est une mise à jour.
       const backupError = await backupActiveServer(ctx, onProgress);
       if (backupError) return { success: false, error: backupError };
@@ -61,8 +62,8 @@ export function registerSteamHandlers(ctx: IpcContext): void {
     if (!installPath) {
       return { success: false, error: appError("NO_SERVER_PATH") };
     }
-    const onProgress = (msg: string) =>
-      event.sender.send("steamcmd:progress", msg);
+    const onProgress = (line: string) =>
+      event.sender.send("steamcmd:progress", line);
     const backupError = await backupActiveServer(ctx, onProgress);
     if (backupError) return { success: false, error: backupError };
     return ctx.steamcmd.installGame(gameType, installPath, onProgress);
@@ -83,8 +84,12 @@ export function registerSteamHandlers(ctx: IpcContext): void {
           success: false,
           error: appError("STEAMCMD_VERIFY_SERVER_RUNNING"),
         };
-      return ctx.steamcmd.verifyGame(server.gameType, installPath, (msg) =>
-        event.sender.send("steamcmd:progress", msg),
+      return verifyGame(
+        ctx.steamcmd,
+        serverId,
+        server.gameType,
+        installPath,
+        (message) => event.sender.send("steamcmd:progress", message),
       );
     },
   );
@@ -94,6 +99,8 @@ export function registerSteamHandlers(ctx: IpcContext): void {
     const installPath = ctx.getServerPath(serverId);
     return {
       steamLibrary: !!installPath && isSteamLibraryInstall(installPath),
+      // Page remontée pendant une vérification : elle retrouve l'état.
+      verifying: isVerifyingFiles(serverId),
     };
   });
 

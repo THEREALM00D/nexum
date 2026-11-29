@@ -145,7 +145,9 @@ interface API {
     checkForUpdate: () => Promise<UpdateCheckResult>;
     /** Vérifie les fichiers sans changer de version (serveur arrêté, à jour). */
     verifyFiles: (serverId: string) => Promise<VerifyFilesResult>;
-    installInfo: (serverId: string) => Promise<{ steamLibrary: boolean }>;
+    installInfo: (
+      serverId: string,
+    ) => Promise<{ steamLibrary: boolean; verifying: boolean }>;
     onProgress: (cb: (msg: string) => void) => () => void;
   };
   server: {

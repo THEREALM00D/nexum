@@ -57,6 +57,10 @@ export const APP_ERRORS_FR: Record<AppErrorCode, string> = {
     "Arrêtez le serveur pour vérifier ses fichiers.",
   STEAMCMD_VERIFY_UPDATE_AVAILABLE:
     "Une mise à jour du jeu est disponible (build {{build}}) : SteamCMD ne sait vérifier que la dernière version. Utilisez Mettre à jour, qui vérifie aussi les fichiers.",
+  STEAMCMD_VERIFY_VERSION_UNKNOWN:
+    "Impossible de confirmer que le serveur est à jour (Steam lent ou injoignable, version installée illisible). Réessayez, ou utilisez Mettre à jour, qui vérifie aussi les fichiers.",
+  STEAMCMD_VERIFY_IN_PROGRESS:
+    "Les fichiers de ce serveur sont en cours de vérification : attendez la fin avant de le démarrer.",
   STEAMCMD_VERIFY_STEAM_LIBRARY:
     "Ce serveur est installé dans la bibliothèque Steam : vérifiez ses fichiers depuis Steam (Propriétés, Fichiers installés).",
   CONFIG_BACKUP_SERVER_RUNNING:

@@ -13,6 +13,7 @@ import { checkGameUpdateOnStart } from "./gameUpdateCheck";
 import { runAfterStartTask } from "../games/afterStart";
 import { scheduleProcessTuning } from "./processTuning";
 import { launchSpecWithConfigBackup } from "../backup/config/configBackupQuietly";
+import { isVerifyingFiles } from "../steamcmd/verifyFiles";
 import { appError, appErrorLogText } from "../utils/appError";
 import { lt, managerLine } from "../i18n/logStrings";
 import { notifyStartFailed } from "./serverAlerts";
@@ -75,6 +76,9 @@ export async function startServer(
 ): Promise<{ success: boolean; error?: string }> {
   const server = ctx.servers.list().find((s) => s.id === id);
   const gameType = server?.gameType ?? "palworld";
+  // SteamCMD réécrit ses fichiers (relance après plantage comprise).
+  if (isVerifyingFiles(id))
+    return { success: false, error: appError("STEAMCMD_VERIFY_IN_PROGRESS") };
 
   // Refuse de démarrer si un autre serveur déjà lancé (tous jeux confondus)
   // utilise un des mêmes ports. Évite un serveur qui plante en silence sur

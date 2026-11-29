@@ -19,6 +19,7 @@ export default function Install() {
     setInstallPath,
     logs,
     clearLogs,
+    reportFailure,
     running: installing,
     checkingUpdate,
     updateStatus,
@@ -32,7 +33,16 @@ export default function Install() {
     handleCheckUpdate,
     defaultInstallPath,
   } = useInstall();
-  const verify = useVerifyFiles(clearLogs);
+  const verify = useVerifyFiles(clearLogs, reportFailure);
+  // Une mise à jour ou une installation rend le résultat de la vérification périmé.
+  const update = () => {
+    verify.resetOutcome();
+    void handleUpdate();
+  };
+  const installGame = () => {
+    verify.resetOutcome();
+    void handleInstallGame();
+  };
   // Une seule opération SteamCMD à la fois (installation, mise à jour, vérification).
   const running = installing || verify.verifying;
 
@@ -60,8 +70,8 @@ export default function Install() {
         steamInstalled={steamInstalled}
         hasServerPath={!!state.serverPath}
         onInstallPathChange={setInstallPath}
-        onInstallGame={handleInstallGame}
-        onUpdate={handleUpdate}
+        onInstallGame={installGame}
+        onUpdate={update}
       />
 
       {gameType === "palworld" && (
@@ -82,7 +92,7 @@ export default function Install() {
           running={running}
           steamInstalled={steamInstalled}
           onCheckUpdate={handleCheckUpdate}
-          onUpdate={handleUpdate}
+          onUpdate={update}
           verify={verify}
         />
       )}

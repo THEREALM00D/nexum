@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import type { UpdateStatus } from "../hooks/useInstall";
 import type { useVerifyFiles } from "../hooks/useVerifyFiles";
 import VerifyOutcomeAlert from "./VerifyOutcomeAlert";
+import LoadingSkeleton from "../../../components/common/LoadingSkeleton";
 import SectionTitle from "../../../components/common/SectionTitle";
 
 export default function UpdateStatusCard({
@@ -54,22 +55,24 @@ export default function UpdateStatusCard({
         >
           {/* À côté de la vérification de version : ne change pas la version. */}
           {!verify.steamLibrary && (
-            <Button
-              size="small"
-              variant="outlined"
-              startIcon={<VerifiedIcon />}
-              disabled={
-                verify.verifying ||
-                verify.serverRunning ||
-                running ||
-                !steamInstalled
-              }
-              onClick={() => void verify.verify()}
-            >
-              {verify.verifying
-                ? t("install.verify.verifying")
-                : t("install.verify.button")}
-            </Button>
+            <LoadingSkeleton loading={verify.infoLoading}>
+              <Button
+                size="small"
+                variant="outlined"
+                startIcon={<VerifiedIcon />}
+                disabled={
+                  verify.verifying ||
+                  verify.serverRunning ||
+                  running ||
+                  !steamInstalled
+                }
+                onClick={() => void verify.verify()}
+              >
+                {verify.verifying
+                  ? t("install.verify.verifying")
+                  : t("install.verify.button")}
+              </Button>
+            </LoadingSkeleton>
           )}
           <Button
             size="small"
