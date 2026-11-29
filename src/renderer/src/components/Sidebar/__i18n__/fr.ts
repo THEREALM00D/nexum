@@ -31,7 +31,6 @@ export default {
       installHint:
         "L'app redémarre et installe la mise à jour automatiquement.",
       upToDate: "À jour · vérifié à {{time}}",
-      upToDateShort: "À jour",
       checkedAt: "{{version}} · vérifié à {{time}}",
       retry: "Réessayer",
       devMode: "Indisponible en mode développement",

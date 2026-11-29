@@ -56,51 +56,62 @@ export default function SidebarFooter() {
     }
   })();
 
+  // Emplacement d'icône de taille fixe : actualiser, spinner pendant la
+  // recherche, coche à « À jour ». Le numéro reste affiché dans tous les
+  // états, sur la même ligne que l'aide (tronqué au besoin) : avec un numéro
+  // de bêta, le passage à la ligne puis le retour sur une ligne décalaient
+  // toute la Sidebar pendant la recherche.
+  const statusIcon =
+    status.state === "checking" ? (
+      <CircularProgress size={11} color="inherit" />
+    ) : status.state === "upToDate" ? (
+      <CheckCircleOutlineIcon sx={{ fontSize: 13, color: "success.main" }} />
+    ) : canCheck ? (
+      <RefreshIcon sx={{ fontSize: 13 }} />
+    ) : null;
+
   return (
     <Box>
       <Stack
         direction="row"
-        sx={{
-          alignItems: "center",
-          justifyContent: "space-between",
-          flexWrap: "wrap",
-        }}
+        sx={{ alignItems: "center", justifyContent: "space-between", gap: 0.5 }}
       >
-        <DiscordButton collapsed={false} />
-        <LoadingSkeleton loading={loading}>
+        <Box sx={{ flexShrink: 0 }}>
+          <DiscordButton collapsed={false} />
+        </Box>
+        <LoadingSkeleton loading={loading} sx={{ minWidth: 0 }}>
           <Tooltip title={tooltip}>
             <ButtonBase
               onClick={canCheck ? check : undefined}
               aria-disabled={!canCheck}
+              aria-label={`${version} · ${tooltip}`}
               sx={{
                 gap: 0.5,
                 px: 0.5,
                 py: 0.25,
+                minWidth: 0,
+                maxWidth: "100%",
                 borderRadius: 1,
-                color:
-                  status.state === "upToDate"
-                    ? "success.main"
-                    : "text.secondary",
+                color: "text.secondary",
                 cursor: canCheck ? "pointer" : "default",
                 ...FOCUS_RING_SX,
               }}
             >
-              {status.state === "upToDate" ? (
-                <>
-                  <CheckCircleOutlineIcon sx={{ fontSize: 13 }} />
-                  <Typography variant="caption">
-                    {t("sidebar.update.upToDateShort")}
-                  </Typography>
-                </>
-              ) : (
-                <>
-                  {status.state === "checking" && (
-                    <CircularProgress size={10} color="inherit" />
-                  )}
-                  <Typography variant="caption">{version}</Typography>
-                  {canCheck && <RefreshIcon sx={{ fontSize: 13 }} />}
-                </>
-              )}
+              <Typography variant="caption" noWrap>
+                {version}
+              </Typography>
+              <Box
+                sx={{
+                  width: 13,
+                  height: 13,
+                  flexShrink: 0,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                {statusIcon}
+              </Box>
             </ButtonBase>
           </Tooltip>
         </LoadingSkeleton>
