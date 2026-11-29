@@ -22,7 +22,7 @@ export default function WorldRow({
   const locale = i18n.resolvedLanguage ?? "fr";
   const formatSize = useFormatSize();
   return (
-    <Stack direction="row" sx={{ alignItems: "center", gap: 1.5, py: 0.5 }}>
+    <Stack direction="row" sx={{ alignItems: "center", gap: 1.5, py: 0.75 }}>
       <Box sx={{ flex: 1, minWidth: 0 }}>
         <Stack direction="row" sx={{ alignItems: "center", gap: 1 }}>
           <Typography variant="body2" sx={{ fontWeight: 600 }} noWrap>

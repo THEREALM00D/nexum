@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { useServer } from "../../context/ServerContext";
 import { dialogService } from "../../services/dialogService";
 import InstallDirWarning from "./InstallDirWarning";
+import { FIELD_ICON_BUTTON_SX } from "../../theme";
 
 interface Props {
   label?: string;
@@ -92,7 +93,7 @@ export default function FolderField({
         <Tooltip title={t("common.browse")}>
           <IconButton
             onClick={browse}
-            sx={{ mt: 0.5 }}
+            sx={FIELD_ICON_BUTTON_SX}
             aria-label={t("common.browse")}
           >
             <FolderOpenIcon />

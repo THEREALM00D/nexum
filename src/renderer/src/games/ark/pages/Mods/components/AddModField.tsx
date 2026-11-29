@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button, Stack, TextField } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import { useTranslation } from "react-i18next";
+import { SMALL_FIELD_HEIGHT } from "../../../../../theme";
 
 interface Props {
   disabled: boolean;
@@ -54,7 +55,7 @@ export default function AddModField({
         startIcon={<AddIcon />}
         disabled={!valid || disabled}
         onClick={() => void submit()}
-        sx={{ mt: 0.25 }}
+        sx={{ height: SMALL_FIELD_HEIGHT }}
       >
         {t("arkMods.add.button")}
       </Button>

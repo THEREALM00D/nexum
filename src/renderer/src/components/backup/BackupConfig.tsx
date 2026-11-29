@@ -1,19 +1,17 @@
-import {
-  IconButton,
-  Paper,
-  Stack,
-  TextField,
-  Tooltip,
-  Typography,
-} from "@mui/material";
+import { IconButton, Tooltip } from "@mui/material";
 import LaunchIcon from "@mui/icons-material/Launch";
 import { useTranslation } from "react-i18next";
 import type { BackupConfig } from "@shared/types";
+import { FIELD_ICON_BUTTON_SX } from "../../theme";
 import FolderField from "../common/FolderField";
-import { SkeletonChildren } from "../common/LoadingSkeleton";
-import SectionTitle from "../common/SectionTitle";
 import SwitchField from "../common/SwitchField";
 import BackupIntervalSelect from "./BackupIntervalSelect";
+import BackupKeepField from "./BackupKeepField";
+import BackupSettingsCard, { BackupFieldsRow } from "./BackupSettingsCard";
+
+// 0 = pas de rotation. Pas de borne côté main : celle-ci évite une faute de
+// frappe à six chiffres.
+const KEEP_RANGE = { min: 0, max: 1000 };
 
 interface Props {
   config: BackupConfig;
@@ -36,70 +34,56 @@ export default function BackupConfigPanel({
   const { t } = useTranslation();
 
   return (
-    <Paper sx={{ p: 2.5 }}>
-      <SectionTitle sx={{ mb: 1.5 }}>{t("backup.config.title")}</SectionTitle>
-      <Stack spacing={2}>
-        <SkeletonChildren loading={loading}>
-          <FolderField
-            label={t("backup.config.dir")}
-            value={config.backupDir}
-            onChange={onSelectDir}
-            readOnly
-            installDirWarning
-            actions={
-              <Tooltip title={t("backup.config.dirOpen")}>
-                <span>
-                  <IconButton
-                    disabled={!config.backupDir}
-                    onClick={() => window.api.shell.openPath(config.backupDir)}
-                    aria-label={t("backup.config.dirOpen")}
-                    sx={{ mt: 0.5 }}
-                  >
-                    <LaunchIcon />
-                  </IconButton>
-                </span>
-              </Tooltip>
-            }
-          />
+    <BackupSettingsCard title={t("backup.config.title")} loading={loading}>
+      <FolderField
+        label={t("backup.config.dir")}
+        value={config.backupDir}
+        onChange={onSelectDir}
+        readOnly
+        installDirWarning
+        actions={
+          <Tooltip title={t("backup.config.dirOpen")}>
+            <span>
+              <IconButton
+                disabled={!config.backupDir}
+                onClick={() => window.api.shell.openPath(config.backupDir)}
+                aria-label={t("backup.config.dirOpen")}
+                sx={FIELD_ICON_BUTTON_SX}
+              >
+                <LaunchIcon />
+              </IconButton>
+            </span>
+          </Tooltip>
+        }
+      />
 
-          <TextField
-            label={t("backup.config.keep")}
-            size="small"
-            type="number"
-            value={config.backupKeep}
-            onChange={(e) =>
-              onConfigChange({
-                backupKeep: Math.max(0, parseInt(e.target.value, 10) || 0),
-              })
-            }
-            sx={{ maxWidth: 280 }}
-            slotProps={{ htmlInput: { min: 0 } }}
-            helperText={t("backup.config.keepHelper")}
-          />
+      <BackupFieldsRow>
+        <BackupIntervalSelect
+          label={t("backup.config.auto")}
+          value={config.backupIntervalMinutes}
+          helper={t(autoNoteKey)}
+          onChange={(backupIntervalMinutes) =>
+            onConfigChange({ backupIntervalMinutes })
+          }
+        />
+        <BackupKeepField
+          label={t("backup.config.keep")}
+          value={config.backupKeep}
+          min={KEEP_RANGE.min}
+          max={KEEP_RANGE.max}
+          helper={t("backup.config.keepHelper")}
+          onSave={(backupKeep) => onConfigChange({ backupKeep })}
+        />
+      </BackupFieldsRow>
 
-          <Stack spacing={0.5}>
-            <BackupIntervalSelect
-              label={t("backup.config.auto")}
-              value={config.backupIntervalMinutes}
-              onChange={(backupIntervalMinutes) =>
-                onConfigChange({ backupIntervalMinutes })
-              }
-            />
-            <Typography variant="caption" sx={{ color: "text.secondary" }}>
-              {t(autoNoteKey)}
-            </Typography>
-          </Stack>
-
-          <SwitchField
-            checked={config.backupBeforeUpdate}
-            onChange={(backupBeforeUpdate) =>
-              onConfigChange({ backupBeforeUpdate })
-            }
-            label={t("backup.config.beforeUpdate")}
-            helper={t("backup.config.beforeUpdateHelper")}
-          />
-        </SkeletonChildren>
-      </Stack>
-    </Paper>
+      <SwitchField
+        checked={config.backupBeforeUpdate}
+        onChange={(backupBeforeUpdate) =>
+          onConfigChange({ backupBeforeUpdate })
+        }
+        label={t("backup.config.beforeUpdate")}
+        helper={t("backup.config.beforeUpdateHelper")}
+      />
+    </BackupSettingsCard>
   );
 }

@@ -16,6 +16,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import { useTranslation } from "react-i18next";
 import type { EnshroudedUserGroup } from "@shared/types";
 import { randomPassword } from "../hooks/useEnshroudedGroups";
+import { FIELD_ICON_BUTTON_SX } from "../../../../../theme";
 
 // Droits d'un groupe, dans l'ordre du fichier.
 const PERMISSIONS = [
@@ -112,7 +113,11 @@ export default function UserGroupRow({
             sx={{ width: 140 }}
           />
           <Tooltip title={t("enshroudedConfig.userGroups.remove")}>
-            <IconButton onClick={onRemove} sx={{ mt: 0.5 }}>
+            <IconButton
+              onClick={onRemove}
+              aria-label={t("enshroudedConfig.userGroups.remove")}
+              sx={FIELD_ICON_BUTTON_SX}
+            >
               <DeleteIcon />
             </IconButton>
           </Tooltip>

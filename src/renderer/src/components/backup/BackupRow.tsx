@@ -46,8 +46,12 @@ export default function BackupRow({
       }}
     >
       <Box sx={{ minWidth: 0, flex: 1 }}>
-        <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-          <Typography variant="body2" sx={{ fontWeight: 500 }}>
+        <Stack
+          direction="row"
+          spacing={1}
+          sx={{ alignItems: "center", minWidth: 0 }}
+        >
+          <Typography variant="body2" sx={{ fontWeight: 500 }} noWrap>
             {entry.name}
           </Typography>
           {entry.beforeUpdate && (
@@ -62,7 +66,7 @@ export default function BackupRow({
           {formatDate(entry.createdAt, locale)} — {formatSize(entry.size)}
         </Typography>
       </Box>
-      <Stack direction="row" spacing={0.5} sx={{ alignItems: "center" }}>
+      <Stack direction="row" sx={{ alignItems: "center", gap: 1 }}>
         <Tooltip title={t("backup.list.restoreTooltip")}>
           <span>
             <IconButton
@@ -85,6 +89,7 @@ export default function BackupRow({
             size="small"
             color="error"
             onClick={() => onDelete(entry)}
+            aria-label={t("backup.list.deleteTooltip")}
           >
             <DeleteIcon fontSize="small" />
           </IconButton>

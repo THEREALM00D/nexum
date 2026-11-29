@@ -20,6 +20,9 @@ export default function SwitchField({
   return (
     <FormControlLabel
       disabled={disabled}
+      // Avec une aide de plusieurs lignes, l'interrupteur reste en face du
+      // libellé (1re ligne) au lieu d'être centré sur tout le bloc.
+      sx={helper ? { alignItems: "flex-start" } : undefined}
       control={
         <Switch
           checked={checked}
@@ -28,7 +31,8 @@ export default function SwitchField({
       }
       label={
         helper ? (
-          <Stack>
+          // 9 px = (38 px d'interrupteur - 20 px de ligne) / 2.
+          <Stack sx={{ pt: "9px" }}>
             <Typography variant="body2">{label}</Typography>
             <Typography variant="caption" sx={{ color: "text.secondary" }}>
               {helper}
