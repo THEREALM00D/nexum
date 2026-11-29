@@ -14,6 +14,8 @@ const MOD_CONFIG_PREFIX = "BepInEx-config/";
 export function configFileLabel(t: TFunction, file: string): string {
   const listKey = LIST_FILES[file];
   if (listKey) return t(listKey);
+  // `configBackup:files` renvoie le dossier lui-même (`BepInEx-config/`).
+  if (file === MOD_CONFIG_PREFIX) return t("configBackup.files.modsFolder");
   if (file.startsWith(MOD_CONFIG_PREFIX))
     return t("configBackup.files.modConfig", {
       file: file.slice(MOD_CONFIG_PREFIX.length),

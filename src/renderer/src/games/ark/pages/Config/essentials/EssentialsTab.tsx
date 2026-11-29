@@ -8,6 +8,8 @@ import SectionTitle from "../../../../../components/common/SectionTitle";
 import { useArkSettingsDraft } from "../settings/ArkSettingsContext";
 import SettingRow from "../settings/components/SettingRow";
 import SettingsSaveButtons from "../settings/components/SettingsSaveButtons";
+import CatalogSettingRow from "../settings/components/CatalogSettingRow";
+import { catalogSettingItem } from "../settings/hooks/useSettingsGroups";
 import { useWildLevel } from "./useWildLevel";
 
 const WILD_LEVEL_ID = "essentials:wildLevel";
@@ -28,20 +30,8 @@ function EssentialsTab() {
       ARK_ESSENTIALS.map(({ group, ids }) => ({
         group,
         items: ids.flatMap((id) => {
-          const def = ARK_SETTINGS_BY_ID.get(id);
-          if (!def) return [];
-          return [
-            {
-              id,
-              def,
-              label: t(`arkSettings.${def.key}.label`, {
-                defaultValue: def.key,
-              }),
-              description: t(`arkSettings.${def.key}.description`, {
-                defaultValue: "",
-              }),
-            },
-          ];
+          const definition = ARK_SETTINGS_BY_ID.get(id);
+          return definition ? [catalogSettingItem(definition, t)] : [];
         }),
       })),
     // La langue change les libellés.
@@ -87,29 +77,11 @@ function EssentialsTab() {
                   />
                 </Box>
               )}
-              {items.map((item) => {
-                const value = settings.valueOf(item.id);
-                return (
-                  <Box key={item.id}>
-                    <SettingRow
-                      id={item.id}
-                      label={item.label}
-                      description={item.description}
-                      type={item.def.type}
-                      defaultValue={item.def.default}
-                      options={item.def.options}
-                      min={item.def.min}
-                      max={item.def.max}
-                      value={value}
-                      overridden={value !== ""}
-                      written={settings.isWritten(item.id)}
-                      edited={settings.isEdited(item.id)}
-                      disabled={disabled}
-                      onChange={settings.setValue}
-                    />
-                  </Box>
-                );
-              })}
+              {items.map((item) => (
+                <Box key={item.id}>
+                  <CatalogSettingRow item={item} />
+                </Box>
+              ))}
             </Stack>
           </Paper>
         </LoadingSkeleton>

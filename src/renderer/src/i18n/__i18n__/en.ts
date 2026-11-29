@@ -76,7 +76,8 @@ export default {
       dir: "Backup folder",
       dirOpen: "Open in explorer",
       keep: "Backups to keep (rotation)",
-      keepHelper: "0 = no rotation. Pre-update backups are counted separately.",
+      keepHelper:
+        "0 to 1000; 0 = no rotation. Pre-update backups are counted separately.",
       auto: "Automatic backup",
       autoOff: "Disabled",
       auto15: "Every 15 minutes",

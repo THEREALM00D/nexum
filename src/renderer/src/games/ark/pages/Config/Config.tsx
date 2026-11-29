@@ -25,7 +25,7 @@ const hidden = { display: "none" };
  * (catalogue complet), Listes (Game.ini) et Fichiers bruts. Le serveur
  * réécrit ses deux fichiers à l'arrêt : tout est bloqué tant qu'il tourne.
  * Un onglet est monté à sa 1re visite puis gardé (masqué) : une saisie non
- * enregistrée survit au changement d'onglet, sans monter les quatre à
+ * enregistrée survit au changement d'onglet, sans tous les monter à
  * l'ouverture. Réglages de jeu occupe toute la hauteur : sa liste défile
  * seule.
  */
@@ -64,7 +64,9 @@ export default function ArkConfig() {
   // de la page (::after d'App.tsx) se place après son dernier enfant.
   return (
     <ConfigSavedContext.Provider value={savedState}>
-      <ArkSettingsProvider>
+      {/* Remonté avec les onglets (key) : une reprise de ligne réécrit les
+          INI, le brouillon doit les relire et oublier les saisies. */}
+      <ArkSettingsProvider key={revision}>
         <Box
           key={revision}
           sx={{ height: "100%", display: "flex", flexDirection: "column" }}

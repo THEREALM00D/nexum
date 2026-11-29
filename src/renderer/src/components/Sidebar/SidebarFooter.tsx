@@ -84,7 +84,10 @@ export default function SidebarFooter() {
             <ButtonBase
               onClick={canCheck ? check : undefined}
               aria-disabled={!canCheck}
-              aria-label={`${version} · ${tooltip}`}
+              // La version est déjà dans l'infobulle de la plupart des états.
+              aria-label={
+                tooltip.includes(version) ? tooltip : `${version} · ${tooltip}`
+              }
               sx={{
                 gap: 0.5,
                 px: 0.5,

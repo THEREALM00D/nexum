@@ -39,7 +39,8 @@ export default function Servers({ onOpenSetup }: { onOpenSetup: () => void }) {
   const bulk = useBulkActions();
 
   return (
-    <Stack spacing={3}>
+    // Colonne de hauteur contrainte : la liste des serveurs défile seule.
+    <Stack spacing={3} sx={{ height: "100%" }}>
       <PageHeader
         title={t("servers.title")}
         subtitle={t("servers.subtitle")}

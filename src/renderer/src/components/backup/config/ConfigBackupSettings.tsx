@@ -5,6 +5,7 @@ import BackupIntervalSelect from "../BackupIntervalSelect";
 import BackupKeepField from "../BackupKeepField";
 import BackupSettingsCard from "../BackupSettingsCard";
 import SwitchField from "../../common/SwitchField";
+import { configFileLabel } from "./configFileLabel";
 
 interface Props {
   settings: Settings;
@@ -38,7 +39,7 @@ export default function ConfigBackupSettings({
         helper={
           files.length > 0
             ? t("configBackup.settings.intervalHelper", {
-                files: files.join(", "),
+                files: files.map((file) => configFileLabel(t, file)).join(", "),
               })
             : t("configBackup.settings.intervalHelperNoFiles")
         }

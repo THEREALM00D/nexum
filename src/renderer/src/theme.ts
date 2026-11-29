@@ -52,26 +52,9 @@ export const NEXUM = {
   hexium: "#B48CF2", // violet
 } as const;
 
-// Mise en page : largeur max du contenu, centré dans la zone principale
-// (grands écrans). COMPACT_MEDIA = écrans de portable (1366×768, 1920×1080
-// à 125-150 %) : marges réduites pour garder de la place aux listes.
-export const CONTENT_MAX_WIDTH = 1280;
-export const COMPACT_MEDIA = "@media (max-height: 820px), (max-width: 1100px)";
-export const NARROW_WINDOW_QUERY = "(max-width: 1100px)";
-// Hauteur d'un champ `size="small"` (mesurée : 37 px). Un bouton posé à
-// côté prend cette hauteur, sans marge ajustée à la main (`mt: 0.5` ne
-// tombait juste nulle part : boutons de 40 px décalés vers le bas).
-export const SMALL_FIELD_HEIGHT = 37;
-export const FIELD_ICON_BUTTON_SX = {
-  width: SMALL_FIELD_HEIGHT,
-  height: SMALL_FIELD_HEIGHT,
-  flexShrink: 0,
-} as const;
-// Liste qui peut dépasser une dizaine de lignes au milieu d'une page :
-// elle défile seule (en-tête de tableau fixe), la page ne bouge pas.
-// Listes de cartes (chaque carte a sa table) : un peu plus haut.
-export const LIST_MAX_HEIGHT = "clamp(220px, 40vh, 400px)";
-export const CARD_LIST_MAX_HEIGHT = "clamp(320px, 60vh, 640px)";
+// Constantes de mise en page (largeurs, listes qui défilent, champ +
+// bouton) : layout.ts, réexportées ici.
+export * from "./layout";
 
 // Polices de la marque (chargées dans main.tsx via @fontsource)
 export const FONT_SANS = '"IBM Plex Sans", "Segoe UI", system-ui, sans-serif';

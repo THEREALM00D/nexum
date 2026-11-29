@@ -21,7 +21,7 @@ export default {
       empty:
         "Aucune sauvegarde. Cliquez sur Créer une sauvegarde, ou attendez la prochaine copie automatique.",
       detail: "{{files}} · {{size}}",
-      diff: "Voir les différences avec les fichiers actuels",
+      diff: "Comparer avec les fichiers actuels",
       restore: "Restaurer (serveur arrêté requis)",
       restoreConfirm:
         "Restaurer cette sauvegarde de la configuration ?\nLa configuration actuelle est d'abord sauvegardée.",
@@ -35,7 +35,7 @@ export default {
     diff: {
       title: "Comparer avec la configuration actuelle",
       subtitle:
-        "Ce que la restauration de cette sauvegarde changerait dans vos fichiers.",
+        "La sauvegarde comparée aux fichiers actuels, fichier par fichier.",
       before: "− Avant · sauvegarde du {{date}}",
       after: "+ Maintenant",
       file: "Fichier",
@@ -58,6 +58,7 @@ export default {
       bannedlist: "Liste des bannis",
       permittedlist: "Liste des joueurs autorisés",
       modConfig: "Mod · {{file}}",
+      modsFolder: "Réglages des mods",
     },
     notify: {
       cannotLoad: "Impossible de lire les sauvegardes de la configuration",

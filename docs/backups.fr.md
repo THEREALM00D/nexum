@@ -44,6 +44,7 @@ Vous pouvez choisir un autre dossier (disque externe, NAS) via le bouton **dossi
 Le champ **Sauvegardes à conserver** définit combien de backups sont gardés. Quand le nombre est dépassé, les plus anciennes sont supprimées automatiquement.
 
 - `0` : pas de rotation, tout est conservé
+- jusqu'à `1000`
 - `10` (défaut) : garde les 10 plus récentes
 
 Les sauvegardes faites **avant une mise à jour** (voir plus bas) sont comptées à part : avec `10`, Nexum garde les 10 dernières sauvegardes normales **et** les 10 dernières d'avant mise à jour. Une série de sauvegardes automatiques ne fait donc jamais disparaître la copie du monde d'avant le patch.
@@ -149,7 +150,7 @@ Une copie n'est faite que si un fichier a changé depuis la dernière : les copi
 
 Chaque copie affiche sa date, sa raison (**Avant enregistrement**, **Avant démarrage**, **Avant restauration**), les fichiers modifiés depuis la copie précédente et sa taille.
 
-- **Comparer** : montre ce que la restauration de la copie changerait, fichier par fichier. **− Avant** (en rouge) : ce que la copie contient ; **+ Maintenant** (en vert) : ce qu'il y a aujourd'hui. Seules les lignes modifiées sont affichées, avec deux lignes autour. Les listes de Valheim et les réglages des mods ont un nom lisible (« Liste des administrateurs », « Mod · nom.cfg »). Les mots de passe sont masqués.
+- **Comparer** : compare la copie aux fichiers actuels, fichier par fichier. **− Avant** (en rouge) : ce que la copie contient ; **+ Maintenant** (en vert) : ce qu'il y a aujourd'hui. Seules les lignes modifiées sont affichées, avec deux lignes autour. Les listes de Valheim et les réglages des mods ont un nom lisible (« Liste des administrateurs », « Mod · nom.cfg »). Les mots de passe sont masqués.
 - **Restaurer** (serveur arrêté) : remet les fichiers de la copie. La configuration actuelle est d'abord sauvegardée, et chaque fichier garde une copie `.backup`. Un fichier absent de la copie est laissé tel quel.
 - **Supprimer** : retire une copie.
 

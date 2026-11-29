@@ -44,6 +44,7 @@ You can choose a different folder (external drive, NAS) via the **folder** butto
 The **Backups to keep** field defines how many backups are retained. Once the count is exceeded, the oldest ones are deleted automatically.
 
 - `0`: no rotation, everything is kept
+- up to `1000`
 - `10` (default): keeps the 10 most recent
 
 Backups made **before an update** (see below) are counted separately: with `10`, Nexum keeps the last 10 regular backups **and** the last 10 pre-update backups. A series of automatic backups can therefore never remove the copy of the world from before the patch.
@@ -149,7 +150,7 @@ A copy is made only when a file changed since the last one, so the copies stay s
 
 Each copy shows its date, why it was made (**Before save**, **Before start**, **Before restore**), the files that changed since the previous copy and its size.
 
-- **Compare**: shows what restoring the copy would change, file by file. **− Before** (in red): what the copy holds; **+ Now** (in green): what's there today. Only changed lines are shown, with two lines around them. Valheim lists and mod settings have a readable name ("Admin list", "Mod · name.cfg"). Passwords are hidden.
+- **Compare**: compares the copy with the current files, file by file. **− Before** (in red): what the copy holds; **+ Now** (in green): what's there today. Only changed lines are shown, with two lines around them. Valheim lists and mod settings have a readable name ("Admin list", "Mod · name.cfg"). Passwords are hidden.
 - **Restore** (server stopped): puts the files of the copy back. The current configuration is backed up first, and each file keeps a `.backup` copy. A file that didn't exist in the copy is left as it is.
 - **Delete**: removes a copy.
 

@@ -98,15 +98,7 @@ export default function Sidebar({ currentPage, onNavigate }: SidebarProps) {
 
       {/* Pages du jeu / du serveur actif — seule zone qui défile si la
           fenêtre est trop basse : le bas de la barre reste toujours visible. */}
-      <Box
-        sx={{
-          flex: 1,
-          minHeight: 0,
-          overflowY: "auto",
-          // Barre de défilement qui apparaît : les entrées ne bougent pas.
-          scrollbarGutter: "stable",
-        }}
-      >
+      <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
         <List dense sx={{ py: 1, px: collapsed ? 0.5 : 1 }}>
           {pages.filter((p) => !p.maintenance).map(renderGamePage)}
           {maintenancePages.length > 0 &&

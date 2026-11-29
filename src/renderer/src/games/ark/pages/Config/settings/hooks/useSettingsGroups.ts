@@ -1,5 +1,6 @@
 import { useCallback, useDeferredValue, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import type { ArkUnknownSetting } from "@shared/types";
 import {
   ARK_SETTINGS,
@@ -32,6 +33,24 @@ export interface SettingItem {
   description: string;
 }
 
+/** Ligne d'un réglage du catalogue (Réglages de jeu, Essentiels). */
+export function catalogSettingItem(
+  definition: ArkSettingDef,
+  t: TFunction,
+): SettingItem {
+  return {
+    id: arkSettingId(definition),
+    def: definition,
+    key: definition.key,
+    label: t(`arkSettings.${definition.key}.label`, {
+      defaultValue: definition.key,
+    }),
+    description: t(`arkSettings.${definition.key}.description`, {
+      defaultValue: "",
+    }),
+  };
+}
+
 const normalize = (text: string) => text.toLowerCase().replace(/[\s_-]+/g, "");
 
 /**
@@ -48,17 +67,8 @@ export function useSettingsGroups(unknown: ArkUnknownSetting[]) {
     const byGroup = new Map<SettingsGroupId, SettingItem[]>();
     const add = (group: SettingsGroupId, item: SettingItem) =>
       byGroup.set(group, [...(byGroup.get(group) ?? []), item]);
-    for (const def of ARK_SETTINGS) {
-      add(def.group, {
-        id: arkSettingId(def),
-        def,
-        key: def.key,
-        label: t(`arkSettings.${def.key}.label`, { defaultValue: def.key }),
-        description: t(`arkSettings.${def.key}.description`, {
-          defaultValue: "",
-        }),
-      });
-    }
+    for (const definition of ARK_SETTINGS)
+      add(definition.group, catalogSettingItem(definition, t));
     for (const setting of unknown) {
       add(unknownGroup(setting), {
         id: setting.id,

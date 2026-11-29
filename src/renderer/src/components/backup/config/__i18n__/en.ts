@@ -19,7 +19,7 @@ export default {
       empty:
         "No backup yet. Click Create a backup, or wait for the next automatic copy.",
       detail: "{{files}} · {{size}}",
-      diff: "View differences with the current files",
+      diff: "Compare with the current files",
       restore: "Restore (server must be stopped)",
       restoreConfirm:
         "Restore this configuration backup?\nThe current configuration is backed up first.",
@@ -32,7 +32,7 @@ export default {
     },
     diff: {
       title: "Compare with the current configuration",
-      subtitle: "What restoring this backup would change in your files.",
+      subtitle: "The backup compared with the current files, file by file.",
       before: "− Before · backup from {{date}}",
       after: "+ Now",
       file: "File",
@@ -54,6 +54,7 @@ export default {
       bannedlist: "Banned list",
       permittedlist: "Allowed players list",
       modConfig: "Mod · {{file}}",
+      modsFolder: "Mod settings",
     },
     notify: {
       cannotLoad: "Couldn't read the configuration backups",

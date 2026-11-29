@@ -93,7 +93,6 @@ function SettingsTab() {
             groups={groups.groups}
             isExpanded={groups.isExpanded}
             onToggle={groups.toggle}
-            settings={settings}
             resetKey={groups.search}
           />
         )}

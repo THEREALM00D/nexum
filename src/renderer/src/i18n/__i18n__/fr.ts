@@ -77,7 +77,7 @@ export default {
       dirOpen: "Ouvrir dans l'explorateur",
       keep: "Sauvegardes à conserver (rotation)",
       keepHelper:
-        "0 = pas de rotation. Les sauvegardes d'avant mise à jour sont comptées à part.",
+        "De 0 à 1000 ; 0 = pas de rotation. Les sauvegardes d'avant mise à jour sont comptées à part.",
       auto: "Sauvegarde automatique",
       autoOff: "Désactivée",
       auto15: "Toutes les 15 minutes",
