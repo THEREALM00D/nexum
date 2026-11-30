@@ -28,20 +28,20 @@ You can edit the line before saving.
 
 The summary shows what Nexum will use:
 
-| On the launch line                                          | In Nexum                                                             |
-| ----------------------------------------------------------- | -------------------------------------------------------------------- |
-| Map (`TheIsland_WP`, modded map…)                           | **Configuration → General**, Map                                     |
-| `?Port=` or `-port=`, `?QueryPort=`, `?RCONPort=`           | **Configuration → Essentials**, Ports (`?Port` wins over `-port`)    |
-| `-WinLiveMaxPlayers=`, `-NoBattlEye`                        | **Configuration → Essentials** (max players), **General** (BattlEye) |
-| `-mods=`                                                    | **Mods** page, in the same order                                     |
-| `-passivemods=`                                             | **Mods** page, as passive mods (active if also in `-mods=`)          |
-| `-clusterid=`, `-ClusterDirOverride=`, `-ServerPlatform=`…  | **Configuration → Game settings**, launch options                    |
-| `?SessionName=`, `?ServerAdminPassword=` and other `?` keys | Written to `GameUserSettings.ini`, as the server itself does         |
-| Anything else (`-servergamelogincludetribelogs`…)           | **Configuration → General**, extra arguments                         |
+| On the launch line                                          | In Nexum                                                          |
+| ----------------------------------------------------------- | ----------------------------------------------------------------- |
+| Map (`TheIsland_WP`, modded map…)                           | **Configuration → Essentials**, Map                               |
+| `?Port=` or `-port=`, `?QueryPort=`, `?RCONPort=`           | **Configuration → Essentials**, Ports (`?Port` wins over `-port`) |
+| `-WinLiveMaxPlayers=`, `-NoBattlEye`                        | **Configuration → Essentials**                                    |
+| `-mods=`                                                    | **Mods** page, in the same order                                  |
+| `-passivemods=`                                             | **Mods** page, as passive mods (active if also in `-mods=`)       |
+| `-clusterid=`, `-ClusterDirOverride=`, `-ServerPlatform=`…  | **Configuration → Game settings**, launch options                 |
+| `?SessionName=`, `?ServerAdminPassword=` and other `?` keys | Written to `GameUserSettings.ini`, as the server itself does      |
+| Anything else (`-servergamelogincludetribelogs`…)           | **Configuration → Essentials**, extra arguments                   |
 
 The RCON port and max players come from `GameUserSettings.ini` when the line doesn't set them.
 
-**World**: Nexum looks for the map's world in `SavedArks` and in every `AltSaveDirectoryName` folder, and picks the most recent one. If several are found, choose one in the summary: the line's `?AltSaveDirectoryName=` doesn't decide, since an old tool may have left it while the world was saved elsewhere. The folder you pick is kept in the **World folder** field of the General tab.
+**World**: Nexum looks for the map's world in `SavedArks` and in every `AltSaveDirectoryName` folder, and picks the most recent one. If several are found, choose one in the summary: the line's `?AltSaveDirectoryName=` doesn't decide, since an old tool may have left it while the world was saved elsewhere. The folder you pick is kept in the **World folder** field of the Essentials tab.
 
 The summary also lists the mod settings kept in place: mod sections of the INI files and the files mods write in `ShooterGame\Saved\SaveGames`. Afterwards, each mod section is a **Mod: [Section]** group in **Configuration → Game settings**, where you can change its settings ([ARK page](ark.md#game-settings)). The `SaveGames` files are written by the mods themselves: they keep working, but Nexum doesn't edit them.
 
@@ -55,4 +55,4 @@ The summary also lists the mod settings kept in place: mod sections of the INI f
 
 ## Server already added
 
-For an ARK server added before this feature, or to take over a new line: **Configuration → General → Take over a launch line**. It replaces the map, ports, mods, launch options and extra arguments of the server.
+For an ARK server added before this feature, or to take over a new line: **Configuration → Essentials → Take over a launch line**. It replaces the map, ports, mods, launch options and extra arguments of the server.

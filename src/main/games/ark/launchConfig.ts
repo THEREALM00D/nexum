@@ -3,6 +3,7 @@ import { appError } from "../../utils/appError";
 import { sanitizeLaunchOptions } from "./config/launchOptions";
 import { isModId, mergeLineMods, parseModIds } from "./mods/modIds";
 import {
+  ARK_DEFAULT_MAP,
   ARK_LAUNCH_FIELD_DEFAULTS,
   ARK_LAUNCH_FIELD_LIMITS,
 } from "../../../shared/arkSettings/essentials";
@@ -18,7 +19,7 @@ export const ARK_MAX_PLAYERS = ARK_LAUNCH_FIELD_LIMITS.maxPlayers.max;
 
 // Ports et joueurs max par défaut du serveur (vérifiés).
 export const DEFAULT_ARK_CONFIG: ArkLaunchConfig = {
-  map: "TheIsland_WP",
+  map: ARK_DEFAULT_MAP,
   ...ARK_LAUNCH_FIELD_DEFAULTS,
   battlEye: true,
   customArgs: "",

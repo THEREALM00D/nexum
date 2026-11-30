@@ -25,9 +25,9 @@ const isText = (value: unknown): value is string => typeof value === "string";
 
 // Import de la ligne de lancement d'un serveur ARK existant (autre outil,
 // .bat) : à l'ajout du serveur (dossier seul, le serveur n'existe pas
-// encore) puis appliqué une fois créé, ou depuis l'onglet Général.
+// encore) puis appliqué une fois créé, ou depuis l'onglet Essentiels.
 export function registerArkLaunchImportHandlers(ctx: IpcContext): void {
-  // Serveur déjà ajouté (onglet Général) : ses logs écrits depuis son ajout
+  // Serveur déjà ajouté (onglet Essentiels) : ses logs écrits depuis son ajout
   // contiennent souvent la ligne de Nexum, pas celle de l'ancien outil.
   ipcMain.handle(
     "ark:launchImport:fromLog",

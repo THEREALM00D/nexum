@@ -28,7 +28,7 @@ interface Props {
 }
 
 /**
- * Onglet Général : reprendre la ligne de lancement de l'ancien outil pour un
+ * Onglet Essentiels : reprendre la ligne de lancement de l'ancien outil pour un
  * serveur ARK déjà ajouté (dossier ajouté avant que Nexum sache la lire).
  */
 export default function LaunchImportDialog({

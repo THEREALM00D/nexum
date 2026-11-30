@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { SettingItem } from "../hooks/useSettingsGroups";
 import { useArkSettingsDraft } from "../ArkSettingsContext";
@@ -11,10 +12,13 @@ import SettingRow from "./SettingRow";
 export default function CatalogSettingRow({
   item,
   showSource = false,
+  field,
 }: {
   item: SettingItem;
   /** Nom du fichier après le libellé (Réglages de jeu, vue « Tous »). */
   showSource?: boolean;
+  /** Champ à la place de celui du type (carte d'ARK). */
+  field?: ReactNode;
 }) {
   const { t } = useTranslation();
   const settings = useArkSettingsDraft();
@@ -34,6 +38,7 @@ export default function CatalogSettingRow({
       written={settings.isWritten(item.id)}
       edited={settings.isEdited(item.id)}
       source={showSource ? t(`arkSettingsUi.sources.${item.file}`) : undefined}
+      field={field}
       disabled={settings.locked || settings.saving}
       onChange={settings.setValue}
     />

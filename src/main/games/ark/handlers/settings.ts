@@ -14,8 +14,12 @@ import { backupBeforeWrite } from "../../../utils/ini";
 import {
   GAME_INI_REL_PATH,
   GAME_USER_SETTINGS_REL_PATH,
+  readGameUserSettings,
 } from "../gameUserSettingsIni";
-import { launchFieldValues, splitLaunchChanges } from "../config/launchFields";
+import {
+  essentialFieldValues,
+  splitEssentialChanges,
+} from "../config/launchFields";
 import { readArkSettings, writeArkSettings } from "../config/settingsStore";
 import { readGameLists, writeGameList } from "../config/lists/gameLists";
 
@@ -37,19 +41,21 @@ const isRawFile = (file: unknown): file is RawFile =>
 export function registerArkSettingsHandlers(ctx: IpcContext): void {
   const lockedError = (serverId: string) => arkConfigLockedError(ctx, serverId);
 
-  // Joueurs max et ports (config de Nexum) arrivent avec les réglages du
-  // catalogue : l'onglet Essentiels les modifie dans le même brouillon.
+  // Champs de l'onglet Essentiels hors catalogue (config de lancement de
+  // Nexum, nom, mots de passe, PvE, RCON) avec les réglages du catalogue :
+  // un seul brouillon.
   ipcMain.handle(
     "ark:settings:read",
     (_, serverId: string): ArkSettingsState => {
       const launch = ctx.getArkConfig(serverId);
-      const state = readArkSettings(
-        ctx.getServerPath(serverId),
-        launch.launchOptions,
-      );
+      const serverPath = ctx.getServerPath(serverId);
+      const state = readArkSettings(serverPath, launch.launchOptions);
       return {
         ...state,
-        values: { ...state.values, ...launchFieldValues(launch) },
+        values: {
+          ...state.values,
+          ...essentialFieldValues(launch, readGameUserSettings(serverPath)),
+        },
       };
     },
   );
@@ -62,20 +68,16 @@ export function registerArkSettingsHandlers(ctx: IpcContext): void {
       try {
         const current = ctx.getArkConfig(serverId);
         const serverPath = ctx.getServerPath(serverId);
-        // Tout est validé avant la 1re écriture (ports distincts, bornes).
-        const { patch, rest } = splitLaunchChanges(
+        // Tout est validé avant la 1re écriture (carte, ports, bornes).
+        const { patch, ini, rest } = splitEssentialChanges(
           Array.isArray(changes) ? changes : [],
           current,
         );
-        // Le port RCON est aussi lu dans l'INI (readRconSettings) : même
-        // valeur que sur la ligne, écrite avec les autres réglages GUS.
         const launchOptions = writeArkSettings(
           serverPath,
           rest,
           current.launchOptions,
-          patch.rconPort !== undefined
-            ? { RCONPort: String(patch.rconPort) }
-            : {},
+          ini,
         );
         ctx.updateArkConfig(serverId, { ...patch, launchOptions });
         return { success: true };

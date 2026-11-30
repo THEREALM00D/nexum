@@ -1,10 +1,11 @@
 import type { ArkLaunchConfig } from "../types";
-import type { ArkSettingDef } from "./types";
+import type { ArkSettingDef, ArkSettingType } from "./types";
 
 /**
- * Champs de la config de lancement de Nexum (`arkConfig`) montrés dans
- * l'onglet Essentiels. Ils passent par le même brouillon que les réglages
- * du catalogue (`ark:settings:read` / `write`), sous un identifiant
+ * Champs de l'onglet Essentiels hors catalogue : config de lancement de
+ * Nexum (`arkConfig`) et clés de GameUserSettings.ini que Nexum gère lui-même
+ * (nom, mots de passe, PvE, RCON). Ils passent par le même brouillon que les
+ * réglages du catalogue (`ark:settings:read` / `write`), sous l'identifiant
  * `nexum:<champ>` : un seul Enregistrer, aucune copie.
  */
 export const ARK_LAUNCH_FIELDS = [
@@ -15,16 +16,41 @@ export const ARK_LAUNCH_FIELDS = [
 ] as const satisfies readonly (keyof ArkLaunchConfig)[];
 export type ArkLaunchField = (typeof ARK_LAUNCH_FIELDS)[number];
 
-const LAUNCH_FIELD_PREFIX = "nexum:";
-export const launchFieldId = (field: ArkLaunchField) =>
-  `${LAUNCH_FIELD_PREFIX}${field}`;
+export const ARK_LAUNCH_TEXT_FIELDS = [
+  "map",
+  "battlEye",
+  "saveDirectory",
+  "customArgs",
+] as const satisfies readonly (keyof ArkLaunchConfig)[];
+export type ArkLaunchTextField = (typeof ARK_LAUNCH_TEXT_FIELDS)[number];
 
-/** Champ de lancement d'un identifiant, ou null pour un réglage du catalogue. */
-export function launchFieldOf(id: string): ArkLaunchField | null {
-  if (!id.startsWith(LAUNCH_FIELD_PREFIX)) return null;
-  const field = id.slice(LAUNCH_FIELD_PREFIX.length);
-  return (ARK_LAUNCH_FIELDS as readonly string[]).includes(field)
-    ? (field as ArkLaunchField)
+export const ARK_INI_FIELDS = [
+  "SessionName",
+  "ServerPassword",
+  "ServerAdminPassword",
+  "ServerPVE",
+  "RCONEnabled",
+] as const;
+export type ArkIniField = (typeof ARK_INI_FIELDS)[number];
+
+export type ArkEssentialField =
+  ArkLaunchField | ArkLaunchTextField | ArkIniField;
+const ESSENTIAL_FIELDS: readonly ArkEssentialField[] = [
+  ...ARK_LAUNCH_FIELDS,
+  ...ARK_LAUNCH_TEXT_FIELDS,
+  ...ARK_INI_FIELDS,
+];
+
+const FIELD_PREFIX = "nexum:";
+export const essentialFieldId = (field: ArkEssentialField) =>
+  `${FIELD_PREFIX}${field}`;
+
+/** Champ d'un identifiant, ou null pour un réglage du catalogue. */
+export function essentialFieldOf(id: string): ArkEssentialField | null {
+  if (!id.startsWith(FIELD_PREFIX)) return null;
+  const field = id.slice(FIELD_PREFIX.length);
+  return (ESSENTIAL_FIELDS as readonly string[]).includes(field)
+    ? (field as ArkEssentialField)
     : null;
 }
 
@@ -47,22 +73,70 @@ export const ARK_LAUNCH_FIELD_LIMITS: Record<
   queryPort: PORT,
   rconPort: PORT,
 };
+export const ARK_DEFAULT_MAP = "TheIsland_WP";
 
-/** Forme d'un réglage pour la ligne commune (`SettingRow`). */
-export const launchFieldDef = (field: ArkLaunchField): ArkSettingDef => ({
-  key: field,
-  file: "cli",
-  section: "",
+interface FieldShape {
+  type: ArkSettingType;
+  default: string;
+  /** Où le champ finit : ligne de commande ou GameUserSettings.ini. */
+  file: "cli" | "gus";
+}
+
+const numeric = (field: ArkLaunchField): FieldShape => ({
   type: "int",
   default: String(ARK_LAUNCH_FIELD_DEFAULTS[field]),
-  group: "launch",
-  ...ARK_LAUNCH_FIELD_LIMITS[field],
+  file: "cli",
 });
+const text = (file: "cli" | "gus", defaultValue = ""): FieldShape => ({
+  type: "string",
+  default: defaultValue,
+  file,
+});
+const bool = (file: "cli" | "gus", defaultValue: string): FieldShape => ({
+  type: "bool",
+  default: defaultValue,
+  file,
+});
+
+const FIELD_SHAPES: Record<ArkEssentialField, FieldShape> = {
+  maxPlayers: numeric("maxPlayers"),
+  port: numeric("port"),
+  queryPort: numeric("queryPort"),
+  rconPort: numeric("rconPort"),
+  map: text("cli", ARK_DEFAULT_MAP),
+  battlEye: bool("cli", "True"),
+  saveDirectory: text("cli"),
+  customArgs: text("cli"),
+  SessionName: text("gus"),
+  ServerPassword: text("gus"),
+  ServerAdminPassword: text("gus"),
+  ServerPVE: bool("gus", "False"),
+  // Clé absente = activé au prochain démarrage (prepareArkStart).
+  RCONEnabled: bool("gus", "True"),
+};
+
+/** Forme d'un champ pour la ligne commune (`SettingRow`). */
+export function essentialFieldDef(field: ArkEssentialField): ArkSettingDef {
+  const shape = FIELD_SHAPES[field];
+  const limits = (ARK_LAUNCH_FIELDS as readonly string[]).includes(field)
+    ? ARK_LAUNCH_FIELD_LIMITS[field as ArkLaunchField]
+    : {};
+  return {
+    key: field,
+    file: shape.file,
+    section: "",
+    type: shape.type,
+    default: shape.default,
+    group: "launch",
+    ...limits,
+  };
+}
 
 const cli = (key: string) => `cli::${key}`;
 
 /** Options de lancement du catalogue utilisées par l'onglet Essentiels. */
 export const ESSENTIAL_IDS = {
+  map: essentialFieldId("map"),
   serverPlatform: cli("ServerPlatform"),
   forceRespawnDinos: cli("ForceRespawnDinos"),
   clusterId: cli("clusterid"),

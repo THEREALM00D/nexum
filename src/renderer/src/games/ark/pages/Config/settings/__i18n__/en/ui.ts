@@ -1,15 +1,16 @@
 export default {
   arkConfigTabs: {
     essentials: "Essentials",
-    general: "General",
     settings: "Game settings",
     lists: "Lists",
     raw: "Raw files",
   },
   arkEssentials: {
     notice:
-      "Max players, platforms, ports, creatures and cluster. Launch options are the same as in Game settings: a change made here shows there right away, and one Save counts everything.",
+      "Name, passwords, PvE and RCON are written to GameUserSettings.ini; the rest goes on the command line. Launch options are also in Game settings: a change made here shows there right away, and one Save counts everything.",
     groups: {
+      access: "Access and administration",
+      advanced: "Advanced",
       server: "Server",
       ports: "Ports",
       creatures: "Creatures",

@@ -17,36 +17,34 @@ After **Start**, the server takes one to two minutes to be ready: wait for the l
 
 ## Configuration
 
-The **Configuration** page has five tabs: **Essentials**, **General**, **Game settings**, **Lists** and **Raw files**.
+The **Configuration** page has four tabs: **Essentials**, **Game settings**, **Lists** and **Raw files**.
 
 ### Essentials
 
-The tab that opens first, with the most used launch settings:
-
-- **Server**: max players and accepted platforms (`ALL`: PC and consoles, crossplay; `PC`: PC only).
-- **Ports**: game port (UDP 7777), query port (UDP 27015), RCON port (TCP 27020).
-- **Creatures**: respawn wild creatures at each start (`-ForceRespawnDinos`).
-- **Cluster**: **Enable the cluster** creates an ID (**Generate** button to change it); copy it to the other servers of the cluster. **Custom cluster folder**: shared transfer folder, the same for every server, with no space in the path. **Block non-cluster transfers** (`-NoTransferFromFiltering`).
-
-Launch options are the same as in **Game settings**: a change made in one tab shows right away in the other, and **Save** counts the changes of both.
-
-### General
-
-The essential settings, from two places:
+The tab that opens first, with everything you change most often:
 
 | Section                   | What it contains                                                        | Where it goes             |
 | ------------------------- | ----------------------------------------------------------------------- | ------------------------- |
-| Server                    | Session name, map, PvE mode                                             | INI file and command line |
+| Server                    | Session name, map, max players, PvE mode, accepted platforms            | INI file and command line |
 | Access and administration | Server password, admin password, RCON                                   | `GameUserSettings.ini`    |
+| Ports                     | Game port (UDP 7777), query port (UDP 27015), RCON port (TCP 27020)     | Command line              |
+| Creatures                 | Respawn wild creatures at each start (`-ForceRespawnDinos`)             | Command line              |
+| Cluster                   | ID, custom folder, block non-cluster transfers                          | Command line              |
 | Advanced                  | BattlEye, world folder (`AltSaveDirectoryName`), extra launch arguments | Command line              |
 
-`GameUserSettings.ini` is in `ShooterGame\Saved\Config\WindowsServer`. The session name, passwords, PvE mode and RCON are written there; the map, max players, ports and BattlEye go on the command line. Max players only works on the command line: the server ignores and overwrites the value in the INI file.
+`GameUserSettings.ini` is in `ShooterGame\Saved\Config\WindowsServer`. Max players only works on the command line: the server ignores and overwrites the value in the INI file. A field left **empty** keeps the default value, shown in grey.
+
+**Accepted platforms**: `ALL` (default) = PC and consoles, crossplay; `PC` = PC only.
 
 **Maps**: The Island, The Center, Scorched Earth, Aberration, Extinction, Ragnarok, Valguero, Lost Colony, Astraeos and Genesis: Part 1. Each map has its own world: switching maps doesn't delete the previous one. Some maps are paid: players need to own them.
 
 **Modded map** (for example Svartalfheim): type its exact name in the **Map** field (`Svartalfheim_WP`; the map's CurseForge description usually gives it) and add the map's mod on the [**Mods**](#mods) page. Letters, digits and `_` only.
 
+**Cluster**: **Enable the cluster** creates an ID (**Generate** button to change it); copy it to the other servers of the cluster. Turning it off and on again brings back the saved ID. **Custom cluster folder**: shared transfer folder, the same for every server, with no space in the path.
+
 **Never put a password in the extra arguments**: the server copies its whole command line into its log.
+
+Launch options are also in **Game settings**: a change made in one tab shows right away in the other, and **Save** counts the changes of both.
 
 ### Game settings
 
@@ -54,7 +52,7 @@ All the ARK: Survival Ascended settings (about 380), grouped by theme: rates and
 
 - A setting left **empty** keeps the game's default value and is **not written** to the files. A green dot marks a written setting; the ↺ button puts it back to the default (the line is removed).
 - Only the settings you change are written: the rest of the files (unknown keys, mod sections) stays as it is.
-- **Launch options** (`-ServerPlatform`, `-clusterid`…) are added to the command line. If the same option is already in the extra launch arguments (General tab), that one wins. Their values can't contain spaces or quotes.
+- **Launch options** (`-ServerPlatform`, `-clusterid`…) are added to the command line. If the same option is already in the extra launch arguments (Essentials tab), that one wins. Their values can't contain spaces or quotes.
 - **Other settings**: settings found in the files that Nexum doesn't know yet (added by a game update or by hand). You can change their value.
 - **Mod: [Section]**: one group per mod section of `GameUserSettings.ini` and `Game.ini` (`[ArkadeEssentials]`, `[Shiny]`…), with its settings one by one. Nexum doesn't check these values: the mod's documentation says what each key expects. Lists (keys written several times) stay in **Raw files**.
 
@@ -131,7 +129,7 @@ Use another game port **and** another query port (for example 7787 and 27016), p
 
 Stopping goes through RCON: Nexum asks the server to save, then sends `DoExit`; the server saves the world again and quits within about 20 seconds. Without RCON, the server can't be stopped cleanly (it ignores CTRL+Break, tested): Nexum stops it directly.
 
-The world is in `ShooterGame\Saved\SavedArks\<map>` (for example `TheIsland_WP\TheIsland_WP.ark`), or in `ShooterGame\Saved\<world folder>\<map>` when the **World folder** field (Configuration → General, Advanced) is set. The game also keeps there up to 4 full copies of the world (`.arkrbf` files) and an anti-corruption copy (`.bak`). Nexum's [backups](backups.md) leave these copies out: a backup only contains the world itself, about 6 times smaller. Player profiles (`<EOS ID>.arkprofile`) can also be backed up on their own and restored one player at a time: see [ARK: player profiles](backups.md#ark-player-profiles).
+The world is in `ShooterGame\Saved\SavedArks\<map>` (for example `TheIsland_WP\TheIsland_WP.ark`), or in `ShooterGame\Saved\<world folder>\<map>` when the **World folder** field (Configuration → Essentials, Advanced) is set. The game also keeps there up to 4 full copies of the world (`.arkrbf` files) and an anti-corruption copy (`.bak`). Nexum's [backups](backups.md) leave these copies out: a backup only contains the world itself, about 6 times smaller. Player profiles (`<EOS ID>.arkprofile`) can also be backed up on their own and restored one player at a time: see [ARK: player profiles](backups.md#ark-player-profiles).
 
 Good to know: a server started by Nexum stops when Nexum quits. Nexum asks first and stops it cleanly (see [Quitting Nexum with servers online](installation.md#quitting-nexum-with-servers-online)).
 

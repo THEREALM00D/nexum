@@ -22,7 +22,7 @@ import {
 
 interface Props {
   serverPath: string;
-  /** Serveur déjà dans Nexum (onglet Général), null à l'ajout. */
+  /** Serveur déjà dans Nexum (onglet Essentiels), null à l'ajout. */
   serverId?: string | null;
   onChange: (state: LaunchImportState | null) => void;
   /** Lecture ou aperçu en cours : le parent bloque son bouton. */

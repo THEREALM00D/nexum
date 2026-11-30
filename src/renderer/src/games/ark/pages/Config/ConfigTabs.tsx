@@ -2,11 +2,10 @@ import { createContext, useContext } from "react";
 import { Tab, Tabs } from "@mui/material";
 import { useTranslation } from "react-i18next";
 
-export type ConfigTab = "essentials" | "general" | "settings" | "lists" | "raw";
+export type ConfigTab = "essentials" | "settings" | "lists" | "raw";
 // Essentiels en premier : la page s'ouvre sur les réglages les plus modifiés.
 export const CONFIG_TABS: ConfigTab[] = [
   "essentials",
-  "general",
   "settings",
   "lists",
   "raw",

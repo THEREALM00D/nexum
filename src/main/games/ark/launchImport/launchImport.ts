@@ -84,7 +84,7 @@ export function applyLaunchImport(
   }
   const mapped = mapLine(serverPath, line);
   const launch = { ...mapped.launch, saveDirectory };
-  // Même contrôle que l'onglet Général (ports identiques, carte…) : rien
+  // Même contrôle que l'onglet Essentiels (ports identiques, carte…) : rien
   // n'est écrit si la config serait refusée là-bas.
   const invalid = validateArkLaunch(launch);
   if (invalid) throw new Error(invalid);

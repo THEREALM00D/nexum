@@ -1,15 +1,16 @@
 export default {
   arkConfigTabs: {
     essentials: "Essentiels",
-    general: "Général",
     settings: "Réglages de jeu",
     lists: "Listes",
     raw: "Fichiers bruts",
   },
   arkEssentials: {
     notice:
-      "Joueurs max, plateformes, ports, créatures et cluster. Les options de lancement sont les mêmes que dans Réglages de jeu : un changement fait ici y apparaît aussitôt, et un seul Enregistrer compte tout.",
+      "Nom, mots de passe, PvE et RCON sont écrits dans GameUserSettings.ini ; le reste passe par la ligne de commande. Les options de lancement sont aussi dans Réglages de jeu : un changement fait ici y apparaît aussitôt, et un seul Enregistrer compte tout.",
     groups: {
+      access: "Accès et administration",
+      advanced: "Avancé",
       server: "Serveur",
       ports: "Ports",
       creatures: "Créatures",

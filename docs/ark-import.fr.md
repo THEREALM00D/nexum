@@ -30,18 +30,18 @@ Le résumé montre ce que Nexum utilisera :
 
 | Sur la ligne de lancement                                   | Dans Nexum                                                             |
 | ----------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Carte (`TheIsland_WP`, carte moddée…)                       | **Configuration → Général**, Carte                                     |
+| Carte (`TheIsland_WP`, carte moddée…)                       | **Configuration → Essentiels**, Carte                                  |
 | `?Port=` ou `-port=`, `?QueryPort=`, `?RCONPort=`           | **Configuration → Essentiels**, Ports (`?Port` l'emporte sur `-port`)  |
-| `-WinLiveMaxPlayers=`, `-NoBattlEye`                        | **Configuration → Essentiels** (joueurs max), **Général** (BattlEye)   |
+| `-WinLiveMaxPlayers=`, `-NoBattlEye`                        | **Configuration → Essentiels**                                         |
 | `-mods=`                                                    | Page **Mods**, dans le même ordre                                      |
 | `-passivemods=`                                             | Page **Mods**, en mods passifs (actifs s'ils sont aussi dans `-mods=`) |
 | `-clusterid=`, `-ClusterDirOverride=`, `-ServerPlatform=`…  | **Configuration → Réglages de jeu**, options de lancement              |
 | `?SessionName=`, `?ServerAdminPassword=` et autres clés `?` | Écrits dans `GameUserSettings.ini`, comme le fait le serveur           |
-| Tout le reste (`-servergamelogincludetribelogs`…)           | **Configuration → Général**, arguments supplémentaires                 |
+| Tout le reste (`-servergamelogincludetribelogs`…)           | **Configuration → Essentiels**, arguments supplémentaires              |
 
 Le port RCON et le nombre de joueurs viennent de `GameUserSettings.ini` quand la ligne ne les donne pas.
 
-**Monde** : Nexum cherche le monde de la carte dans `SavedArks` et dans chaque dossier `AltSaveDirectoryName`, et choisit le plus récent. S'il en trouve plusieurs, choisissez dans le résumé : le `?AltSaveDirectoryName=` de la ligne ne décide pas, car un ancien outil a pu le laisser alors que le monde était enregistré ailleurs. Le dossier choisi est gardé dans le champ **Dossier du monde** de l'onglet Général.
+**Monde** : Nexum cherche le monde de la carte dans `SavedArks` et dans chaque dossier `AltSaveDirectoryName`, et choisit le plus récent. S'il en trouve plusieurs, choisissez dans le résumé : le `?AltSaveDirectoryName=` de la ligne ne décide pas, car un ancien outil a pu le laisser alors que le monde était enregistré ailleurs. Le dossier choisi est gardé dans le champ **Dossier du monde** de l'onglet Essentiels.
 
 Le résumé liste aussi les réglages des mods gardés en place : sections des mods dans les INI et fichiers que les mods écrivent dans `ShooterGame\Saved\SaveGames`. Ensuite, chaque section de mod est un groupe **Mod : [Section]** dans **Configuration → Réglages de jeu**, où vous pouvez changer ses réglages ([page ARK](ark.fr.md#réglages-de-jeu)). Les fichiers de `SaveGames` sont écrits par les mods eux-mêmes : ils continuent de fonctionner, mais Nexum ne les modifie pas.
 
@@ -55,4 +55,4 @@ Le résumé liste aussi les réglages des mods gardés en place : sections des m
 
 ## Serveur déjà ajouté
 
-Pour un serveur ARK ajouté avant cette fonction, ou pour reprendre une nouvelle ligne : **Configuration → Général → Reprendre une ligne de lancement**. La carte, les ports, les mods, les options de lancement et les arguments supplémentaires du serveur sont remplacés.
+Pour un serveur ARK ajouté avant cette fonction, ou pour reprendre une nouvelle ligne : **Configuration → Essentiels → Reprendre une ligne de lancement**. La carte, les ports, les mods, les options de lancement et les arguments supplémentaires du serveur sont remplacés.

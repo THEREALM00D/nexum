@@ -44,7 +44,7 @@ export const RAW_ONLY_LIST_KEYS = [
   "PreventTransferForClassNames",
 ];
 
-// [ServerSettings] de GameUserSettings.ini gérées par l'onglet Général
+// [ServerSettings] de GameUserSettings.ini gérées par l'onglet Essentiels
 // (gameUserSettingsIni.ts) ou obsolètes dans ASA (mods : -mods, page Mods).
 export const GENERAL_TAB_KEYS = [
   "ServerPassword",

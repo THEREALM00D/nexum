@@ -2,13 +2,6 @@ export default {
   arkConfig: {
     title: "Configuration",
     subtitle: "GameUserSettings.ini, Game.ini et ligne de commande",
-    notice:
-      "Nom de session, mots de passe, PvE et RCON sont écrits dans GameUserSettings.ini ; carte et BattlEye passent par la ligne de commande. Joueurs max et ports : onglet Essentiels. Les autres réglages de l'INI se modifient à la main, serveur arrêté : le serveur réécrit le fichier à l'arrêt.",
-    groups: {
-      server: "Serveur",
-      access: "Accès et administration",
-      advanced: "Avancé",
-    },
     maps: {
       TheIsland_WP: "The Island",
       TheCenter_WP: "The Center",

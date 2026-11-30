@@ -3,9 +3,9 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import {
   ARK_LAUNCH_FIELDS,
-  launchFieldDef,
-  launchFieldId,
-  type ArkLaunchField,
+  essentialFieldDef,
+  essentialFieldId,
+  type ArkEssentialField,
 } from "@shared/arkSettings/essentials";
 import type { ArkUnknownSetting } from "@shared/types";
 import {
@@ -64,24 +64,28 @@ export function catalogSettingItem(
   };
 }
 
-// Nom sur la ligne de commande : la recherche trouve « WinLiveMaxPlayers ».
-const LAUNCH_FIELD_KEYS: Record<ArkLaunchField, string> = {
+// Nom sur la ligne de commande ou dans l'INI : la recherche trouve
+// « WinLiveMaxPlayers ».
+const FIELD_KEYS: Partial<Record<ArkEssentialField, string>> = {
   maxPlayers: "WinLiveMaxPlayers",
   port: "Port",
   queryPort: "QueryPort",
   rconPort: "RCONPort",
+  saveDirectory: "AltSaveDirectoryName",
+  battlEye: "NoBattlEye",
 };
 
-/** Joueurs max ou un port (config de lancement de Nexum, Essentiels). */
-export function launchFieldItem(
-  field: ArkLaunchField,
+/** Champ hors catalogue de l'onglet Essentiels (config de Nexum, INI). */
+export function essentialFieldItem(
+  field: ArkEssentialField,
   t: TFunction,
 ): SettingItem {
+  const definition = essentialFieldDef(field);
   return {
-    id: launchFieldId(field),
-    file: "cli",
-    def: launchFieldDef(field),
-    key: LAUNCH_FIELD_KEYS[field],
+    id: essentialFieldId(field),
+    file: definition.file,
+    def: definition,
+    key: FIELD_KEYS[field] ?? field,
     label: t(`arkConfig.fields.${field}.label`),
     description: t(`arkConfig.fields.${field}.description`),
   };
@@ -105,7 +109,7 @@ export function useSettingsGroups(unknown: ArkUnknownSetting[]) {
     const add = (group: SettingsGroupId, item: SettingItem) =>
       byGroup.set(group, [...(byGroup.get(group) ?? []), item]);
     for (const field of ARK_LAUNCH_FIELDS)
-      add("launch", launchFieldItem(field, t));
+      add("launch", essentialFieldItem(field, t));
     for (const definition of ARK_SETTINGS)
       add(definition.group, catalogSettingItem(definition, t));
     for (const setting of unknown) {

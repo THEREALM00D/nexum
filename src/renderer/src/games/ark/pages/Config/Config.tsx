@@ -10,7 +10,6 @@ import EssentialsTab from "./essentials/EssentialsTab";
 import ListsTab from "./lists/ListsTab";
 import RawFilesTab from "./raw/RawFilesTab";
 import LaunchImportDialog from "../../components/launchImport/LaunchImportDialog";
-import GeneralTab, { PAGE_WIDTH, configFolder } from "./GeneralTab";
 import {
   ArkConfigTabs,
   ConfigSavedContext,
@@ -18,10 +17,14 @@ import {
 } from "./ConfigTabs";
 
 const hidden = { display: "none" };
+// Plus large que les autres pages de config : tableaux des Listes.
+const PAGE_WIDTH = 960;
+const configFolder = (serverPath: string) =>
+  `${serverPath}/ShooterGame/Saved/Config/WindowsServer`;
 
 /**
- * Configuration ARK : Essentiels (réglages les plus modifiés, même
- * brouillon que Réglages de jeu), Général (page partagée ConfigPage), Réglages de jeu
+ * Configuration ARK : Essentiels (serveur, accès, ports, cluster… : même
+ * brouillon que Réglages de jeu), Réglages de jeu
  * (catalogue complet), Listes (Game.ini) et Fichiers bruts. Le serveur
  * réécrit ses deux fichiers à l'arrêt : tout est bloqué tant qu'il tourne.
  * Un onglet est monté à sa 1re visite puis gardé (masqué) : une saisie non
@@ -91,13 +94,8 @@ export default function ArkConfig() {
               />
               <ArkConfigTabs tab={tab} onSelect={select} />
               <Box sx={shown("essentials")}>
-                <EssentialsTab />
+                <EssentialsTab onOpenImport={openImport} />
               </Box>
-              {mounted("general") && (
-                <Box sx={shown("general")}>
-                  <GeneralTab onOpenImport={openImport} />
-                </Box>
-              )}
               {mounted("settings") && (
                 <Box
                   sx={
