@@ -6,6 +6,7 @@ import type {
 import {
   ARK_SETTINGS,
   ARK_SETTINGS_BY_ID,
+  GUS_SECTION,
   arkSettingId,
   type ArkSettingDef,
 } from "../../../../shared/arkSettings";
@@ -68,12 +69,16 @@ function resolveSetting(id: unknown): ArkSettingDef {
  * Applique les changements (null = retirer, le jeu reprend sa valeur par
  * défaut) aux fichiers, copie `.backup` avant chaque écriture. Tout est
  * validé avant d'écrire quoi que ce soit. Renvoie les nouvelles options de
- * lancement (arkConfig.launchOptions).
+ * lancement (arkConfig.launchOptions). `serverSettings` : clés de
+ * `[ServerSettings]` posées dans la **même** écriture de
+ * GameUserSettings.ini (port RCON de l'onglet Essentiels) : deux écritures
+ * remplaçaient le `.backup` par un état intermédiaire.
  */
 export function writeArkSettings(
   serverPath: string,
   changes: ArkSettingChange[],
   launchOptions: Record<string, string>,
+  serverSettings: Record<string, string> = {},
 ): Record<string, string> {
   if (!Array.isArray(changes)) throw new AppError("ARK_SETTING_UNKNOWN");
   const prepared = changes.map((change) => {
@@ -107,6 +112,12 @@ export function writeArkSettings(
     touched.set(setting.file, file);
     if (value === null) file.doc.remove(setting.section, setting.key);
     else file.doc.set(setting.section, setting.key, value);
+  }
+  if (Object.keys(serverSettings).length > 0) {
+    const file = touched.get("gus") ?? readFile(serverPath, "gus");
+    touched.set("gus", file);
+    for (const [key, value] of Object.entries(serverSettings))
+      file.doc.set(GUS_SECTION, key, value);
   }
   for (const [kind, file] of touched) {
     writeArkIni(join(serverPath, FILE_PATHS[kind]), file);

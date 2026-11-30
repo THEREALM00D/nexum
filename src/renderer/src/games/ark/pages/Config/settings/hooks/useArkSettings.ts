@@ -107,6 +107,17 @@ export function useArkSettings() {
   );
   const isEdited = useCallback((id: string) => id in edits, [edits]);
   const discard = useCallback(() => setEdits({}), []);
+  /** Retire la modification d'un réglage : la valeur enregistrée revient. */
+  const revert = useCallback(
+    (id: string) =>
+      setEdits((current) => {
+        if (!(id in current)) return current;
+        const copy = { ...current };
+        delete copy[id];
+        return copy;
+      }),
+    [],
+  );
 
   // Objet stable : c'est la valeur du contexte de la page (Essentiels et
   // Réglages de jeu, en memo) ; recréé à chaque rendu, un simple changement
@@ -127,6 +138,7 @@ export function useArkSettings() {
       changeCount,
       save,
       discard,
+      revert,
     }),
     [
       loading,
@@ -141,6 +153,7 @@ export function useArkSettings() {
       changeCount,
       save,
       discard,
+      revert,
     ],
   );
 }

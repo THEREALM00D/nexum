@@ -19,14 +19,13 @@ import {
   useSettingsGroups,
   type SettingsFileFilter,
 } from "./hooks/useSettingsGroups";
-
-// Vue par fichier : comme les guides (« à mettre dans Game.ini »).
-const FILE_FILTERS: SettingsFileFilter[] = ["all", "gus", "game", "cli"];
 import SettingsGroupHeader from "./components/SettingsGroupHeader";
 import SettingsList from "./components/SettingsList";
 import SettingsSaveButtons from "./components/SettingsSaveButtons";
 
 const noop = () => {};
+// Vue par fichier : comme les guides (« à mettre dans Game.ini »).
+const FILE_FILTERS: SettingsFileFilter[] = ["all", "gus", "game", "cli"];
 
 /**
  * Onglet Réglages de jeu : tous les réglages ASA du catalogue

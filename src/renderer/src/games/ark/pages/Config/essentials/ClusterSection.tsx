@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Box, Button, Paper, Stack, TextField } from "@mui/material";
 import AutorenewIcon from "@mui/icons-material/Autorenew";
 import { useTranslation } from "react-i18next";
@@ -31,6 +31,14 @@ export default function ClusterSection() {
   // section.
   const [clusterOpen, setClusterOpen] = useState(false);
   const [dirOpen, setDirOpen] = useState(false);
+  // Brouillon annulé ou enregistré : l'état des interrupteurs revient à ce
+  // qui est écrit (sinon « Activé » restait affiché sans identifiant).
+  useEffect(() => {
+    if (settings.changeCount === 0) {
+      setClusterOpen(false);
+      setDirOpen(false);
+    }
+  }, [settings.changeCount]);
   const enabled = clusterOpen || clusterId !== "" || clusterDir !== "";
   const dirEnabled = dirOpen || clusterDir !== "";
   const noTransfer = ARK_SETTINGS_BY_ID.get(
@@ -40,7 +48,12 @@ export default function ClusterSection() {
   const toggleCluster = (on: boolean) => {
     setClusterOpen(on);
     if (on) {
-      if (!clusterId)
+      // Désactivé puis réactivé : l'identifiant enregistré revient, sinon un
+      // clic de trop sortait le serveur de son cluster.
+      if (settings.isWritten(ESSENTIAL_IDS.clusterId)) {
+        settings.revert(ESSENTIAL_IDS.clusterId);
+        settings.revert(ESSENTIAL_IDS.clusterDir);
+      } else if (!clusterId)
         settings.setValue(ESSENTIAL_IDS.clusterId, newClusterId());
       return;
     }
@@ -50,7 +63,8 @@ export default function ClusterSection() {
   };
   const toggleDir = (on: boolean) => {
     setDirOpen(on);
-    if (!on) settings.setValue(ESSENTIAL_IDS.clusterDir, null);
+    if (on) settings.revert(ESSENTIAL_IDS.clusterDir);
+    else settings.setValue(ESSENTIAL_IDS.clusterDir, null);
   };
 
   return (
@@ -110,6 +124,7 @@ export default function ClusterSection() {
                 onChange={(folder) =>
                   settings.setValue(ESSENTIAL_IDS.clusterDir, folder)
                 }
+                disabled={disabled}
               />
             )}
           </>

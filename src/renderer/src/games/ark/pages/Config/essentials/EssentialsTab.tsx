@@ -4,8 +4,6 @@ import { useTranslation } from "react-i18next";
 import { ARK_SETTINGS_BY_ID } from "@shared/arkSettings";
 import {
   ESSENTIAL_IDS,
-  launchFieldDef,
-  launchFieldId,
   type ArkLaunchField,
 } from "@shared/arkSettings/essentials";
 import LoadingSkeleton from "../../../../../components/common/LoadingSkeleton";
@@ -15,6 +13,7 @@ import SettingsSaveButtons from "../settings/components/SettingsSaveButtons";
 import CatalogSettingRow from "../settings/components/CatalogSettingRow";
 import {
   catalogSettingItem,
+  launchFieldItem,
   type SettingItem,
 } from "../settings/hooks/useSettingsGroups";
 import ClusterSection from "./ClusterSection";
@@ -50,17 +49,7 @@ function EssentialsTab() {
       SECTIONS.map(({ group, entries }) => ({
         group,
         items: entries.flatMap((entry): SettingItem[] => {
-          if (typeof entry === "string")
-            return [
-              {
-                id: launchFieldId(entry),
-                file: "cli",
-                def: launchFieldDef(entry),
-                key: entry,
-                label: t(`arkConfig.fields.${entry}.label`),
-                description: t(`arkConfig.fields.${entry}.description`),
-              },
-            ];
+          if (typeof entry === "string") return [launchFieldItem(entry, t)];
           const definition = ARK_SETTINGS_BY_ID.get(entry.catalog);
           return definition ? [catalogSettingItem(definition, t)] : [];
         }),

@@ -14,15 +14,18 @@ import { validateArkLaunch } from "../launchConfig";
 
 type LaunchPatch = Partial<Pick<ArkLaunchConfig, ArkLaunchField>>;
 
-/** Joueurs max et ports, sous leur identifiant `nexum:<champ>` (onglet Essentiels). */
+/**
+ * Joueurs max et ports, sous leur identifiant `nexum:<champ>` (onglet
+ * Essentiels). Valeur par défaut du serveur : absente, comme un réglage
+ * non écrit (champ vide avec le défaut en indication, pas de ↺).
+ */
 export function launchFieldValues(
   launch: ArkLaunchConfig,
 ): Record<string, string> {
   return Object.fromEntries(
-    ARK_LAUNCH_FIELDS.map((field) => [
-      launchFieldId(field),
-      String(launch[field]),
-    ]),
+    ARK_LAUNCH_FIELDS.filter(
+      (field) => launch[field] !== ARK_LAUNCH_FIELD_DEFAULTS[field],
+    ).map((field) => [launchFieldId(field), String(launch[field])]),
   );
 }
 

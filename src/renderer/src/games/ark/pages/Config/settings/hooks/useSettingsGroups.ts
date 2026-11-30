@@ -1,6 +1,12 @@
 import { useCallback, useDeferredValue, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
+import {
+  ARK_LAUNCH_FIELDS,
+  launchFieldDef,
+  launchFieldId,
+  type ArkLaunchField,
+} from "@shared/arkSettings/essentials";
 import type { ArkUnknownSetting } from "@shared/types";
 import {
   ARK_SETTINGS,
@@ -58,6 +64,29 @@ export function catalogSettingItem(
   };
 }
 
+// Nom sur la ligne de commande : la recherche trouve « WinLiveMaxPlayers ».
+const LAUNCH_FIELD_KEYS: Record<ArkLaunchField, string> = {
+  maxPlayers: "WinLiveMaxPlayers",
+  port: "Port",
+  queryPort: "QueryPort",
+  rconPort: "RCONPort",
+};
+
+/** Joueurs max ou un port (config de lancement de Nexum, Essentiels). */
+export function launchFieldItem(
+  field: ArkLaunchField,
+  t: TFunction,
+): SettingItem {
+  return {
+    id: launchFieldId(field),
+    file: "cli",
+    def: launchFieldDef(field),
+    key: LAUNCH_FIELD_KEYS[field],
+    label: t(`arkConfig.fields.${field}.label`),
+    description: t(`arkConfig.fields.${field}.description`),
+  };
+}
+
 const normalize = (text: string) => text.toLowerCase().replace(/[\s_-]+/g, "");
 
 /**
@@ -75,6 +104,8 @@ export function useSettingsGroups(unknown: ArkUnknownSetting[]) {
     const byGroup = new Map<SettingsGroupId, SettingItem[]>();
     const add = (group: SettingsGroupId, item: SettingItem) =>
       byGroup.set(group, [...(byGroup.get(group) ?? []), item]);
+    for (const field of ARK_LAUNCH_FIELDS)
+      add("launch", launchFieldItem(field, t));
     for (const definition of ARK_SETTINGS)
       add(definition.group, catalogSettingItem(definition, t));
     for (const setting of unknown) {

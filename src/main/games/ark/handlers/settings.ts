@@ -14,7 +14,6 @@ import { backupBeforeWrite } from "../../../utils/ini";
 import {
   GAME_INI_REL_PATH,
   GAME_USER_SETTINGS_REL_PATH,
-  writeGameUserSettings,
 } from "../gameUserSettingsIni";
 import { launchFieldValues, splitLaunchChanges } from "../config/launchFields";
 import { readArkSettings, writeArkSettings } from "../config/settingsStore";
@@ -68,17 +67,16 @@ export function registerArkSettingsHandlers(ctx: IpcContext): void {
           Array.isArray(changes) ? changes : [],
           current,
         );
+        // Le port RCON est aussi lu dans l'INI (readRconSettings) : même
+        // valeur que sur la ligne, écrite avec les autres réglages GUS.
         const launchOptions = writeArkSettings(
           serverPath,
           rest,
           current.launchOptions,
+          patch.rconPort !== undefined
+            ? { RCONPort: String(patch.rconPort) }
+            : {},
         );
-        // Le port RCON est aussi lu dans l'INI (readRconSettings) : même
-        // valeur que sur la ligne, comme l'onglet Général le faisait.
-        if (patch.rconPort !== undefined)
-          writeGameUserSettings(serverPath, {
-            RCONPort: String(patch.rconPort),
-          });
         ctx.updateArkConfig(serverId, { ...patch, launchOptions });
         return { success: true };
       } catch (error) {
