@@ -50,7 +50,7 @@ Les réglages essentiels, venant de deux endroits :
 
 ### Réglages de jeu
 
-Tous les réglages d'ARK: Survival Ascended (environ 380), rangés par thème : taux et difficulté, joueurs, créatures, élevage, structures, PvP et PvE, tribus, monde et jour/nuit, fabrication, transferts, cryopods et bunkers, administration, interface, et options de lancement. Recherche par nom, description ou clé, et filtre par fichier (**Tous**, **GameUserSettings.ini**, **Game.ini**, **Ligne de commande**) : en vue **Tous**, chaque ligne indique son fichier, pratique pour suivre un guide qui dit « à mettre dans Game.ini ». Survolez survolez l'icône ⓘ pour la description et la valeur par défaut du jeu.
+Tous les réglages d'ARK: Survival Ascended (environ 380), rangés par thème : taux et difficulté, joueurs, créatures, élevage, structures, PvP et PvE, tribus, monde et jour/nuit, fabrication, transferts, cryopods et bunkers, administration, interface, et options de lancement. Recherche par nom, description ou clé, et filtre par fichier (**Tous**, **GameUserSettings.ini**, **Game.ini**, **Ligne de commande**) : en vue **Tous**, chaque ligne indique son fichier, pratique pour suivre un guide qui dit « à mettre dans Game.ini ». Survolez l'icône ⓘ pour la description et la valeur par défaut du jeu.
 
 - Un réglage laissé **vide** garde la valeur par défaut du jeu et n'est **pas écrit** dans les fichiers. Un point vert signale un réglage écrit ; le bouton ↺ le remet à sa valeur par défaut (la ligne est retirée).
 - Seuls les réglages que vous modifiez sont écrits : le reste des fichiers (clés inconnues, sections des mods) ne bouge pas.

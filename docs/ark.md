@@ -50,7 +50,7 @@ The essential settings, from two places:
 
 ### Game settings
 
-All the ARK: Survival Ascended settings (about 380), grouped by theme: rates and difficulty, players, creatures, breeding, structures, PvP and PvE, tribes, world and day/night, crafting, transfers, cryopods and bunkers, administration, interface, and launch options. Search by name, description or key; hover the ⓘ icon for the description and the game's default value.
+All the ARK: Survival Ascended settings (about 380), grouped by theme: rates and difficulty, players, creatures, breeding, structures, PvP and PvE, tribes, world and day/night, crafting, transfers, cryopods and bunkers, administration, interface, and launch options. Search by name, description or key, and filter by file (**All**, **GameUserSettings.ini**, **Game.ini**, **Command line**): in the **All** view, each row shows its file, handy to follow a guide that says "put this in Game.ini". Hover the ⓘ icon for the description and the game's default value.
 
 - A setting left **empty** keeps the game's default value and is **not written** to the files. A green dot marks a written setting; the ↺ button puts it back to the default (the line is removed).
 - Only the settings you change are written: the rest of the files (unknown keys, mod sections) stays as it is.
