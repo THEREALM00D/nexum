@@ -1,6 +1,32 @@
 import { APP_ERRORS_EN } from "@shared/appErrors/en";
 
 export default {
+  // Éditeur INI (components/common/IniEditor : textes de CodeMirror).
+  iniEditor: {
+    find: "Find",
+    replace: "Replace",
+    next: "next",
+    previous: "previous",
+    all: "all",
+    matchCase: "match case",
+    regexp: "regexp",
+    byWord: "by word",
+    replaceOne: "replace",
+    replaceAll: "replace all",
+    close: "close",
+    currentMatch: "current match",
+    onLine: "on line",
+    replacedMatchOnLine: "replaced match on line $",
+    replacedMatches: "replaced $ matches",
+    goToLine: "Go to line",
+    go: "go",
+    foldLine: "Fold section",
+    unfoldLine: "Unfold section",
+    unfold: "unfold",
+    foldedCode: "folded section",
+    to: "to",
+    controlCharacter: "Control character",
+  },
   common: {
     save: "Save",
     cancel: "Cancel",

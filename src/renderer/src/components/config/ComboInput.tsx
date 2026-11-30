@@ -22,7 +22,7 @@ interface Props {
   sx?: SxProps<Theme>;
 }
 
-// Liste qui accepte aussi une valeur tapée (`allowCustom`) : carte moddée
+// Liste qui accepte aussi une valeur tapée : carte moddée
 // d'ARK. La valeur reste brute (nom de la ligne de commande) ; un libellé
 // traduit tapé en entier redonne la valeur de son option.
 export default function ComboInput({

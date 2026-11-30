@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
 import { Box } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
-import { Annotation, Compartment, EditorState } from "@codemirror/state";
+import { useTranslation } from "react-i18next";
+import { Compartment, EditorState, type Extension } from "@codemirror/state";
 import {
   EditorView,
   drawSelection,
@@ -20,8 +21,12 @@ import {
 } from "@codemirror/language";
 import { highlightSelectionMatches, searchKeymap } from "@codemirror/search";
 import { properties } from "@codemirror/legacy-modes/mode/properties";
-import { FONT_MONO } from "../../theme";
-import { iniFolding, iniHighlight } from "./iniEditorStyle";
+import {
+  iniEditorTheme,
+  iniFolding,
+  iniHighlight,
+  iniPhrases,
+} from "./iniEditorStyle";
 
 // Fin de ligne la plus fréquente du fichier (CRLF pour les INI d'ARK).
 function lineEnding(text: string): string {
@@ -31,9 +36,6 @@ function lineEnding(text: string): string {
 }
 const textOf = (state: EditorState, eol: string) =>
   state.doc.sliceString(0, state.doc.length, eol);
-// Texte remplacé par le composant (autre fichier, relecture) : pas une
-// saisie, donc pas d'onChange.
-const external = Annotation.define<boolean>();
 
 const contentLabel = (label: string) =>
   EditorView.contentAttributes.of({ "aria-label": label, spellcheck: "false" });
@@ -60,74 +62,81 @@ export default function IniEditor({
   placeholder,
 }: Props) {
   const theme = useTheme();
+  const { t, i18n } = useTranslation();
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const editable = useRef(new Compartment());
   const labelled = useRef(new Compartment());
-  // Dernier onChange : l'écouteur de CodeMirror est créé une seule fois.
-  const onChangeRef = useRef(onChange);
-  onChangeRef.current = onChange;
+  const translated = useRef(new Compartment());
+  // Valeurs courantes lues par l'écouteur et par `extensions()`, créés une
+  // seule fois.
+  const current = useRef({ onChange, readOnly, ariaLabel, placeholder, t });
+  current.current = { onChange, readOnly, ariaLabel, placeholder, t };
   // ⚠️ CodeMirror garde les lignes sans leur fin : une saisie rend le texte
-  // avec celle du fichier (CRLF pour les INI d'ARK). Le texte chargé n'est
-  // jamais renvoyé (annotation `external`) : un fichier aux fins mélangées
-  // différait sinon dès l'ouverture et l'onglet se croyait modifié.
+  // avec celle du fichier (CRLF pour les INI d'ARK).
   const eolRef = useRef(lineEnding(value));
+
+  const extensions = (): Extension[] => {
+    const props = current.current;
+    return [
+      lineNumbers(),
+      foldGutter(),
+      highlightActiveLineGutter(),
+      highlightActiveLine(),
+      drawSelection(),
+      history(),
+      highlightSelectionMatches(),
+      StreamLanguage.define(properties),
+      iniFolding,
+      syntaxHighlighting(iniHighlight(theme)),
+      iniEditorTheme(theme),
+      keymap.of([
+        ...defaultKeymap,
+        ...historyKeymap,
+        ...searchKeymap,
+        ...foldKeymap,
+      ]),
+      editable.current.of(EditorState.readOnly.of(props.readOnly)),
+      labelled.current.of(contentLabel(props.ariaLabel)),
+      translated.current.of([
+        iniPhrases(props.t),
+        placeholderExtension(props.placeholder ?? ""),
+      ]),
+      EditorView.updateListener.of((update) => {
+        if (update.docChanged)
+          current.current.onChange(textOf(update.state, eolRef.current));
+      }),
+    ];
+  };
 
   useEffect(() => {
     if (!hostRef.current) return;
     const view = new EditorView({
       parent: hostRef.current,
-      state: EditorState.create({
-        doc: value,
-        extensions: [
-          lineNumbers(),
-          foldGutter(),
-          highlightActiveLineGutter(),
-          highlightActiveLine(),
-          drawSelection(),
-          history(),
-          highlightSelectionMatches(),
-          StreamLanguage.define(properties),
-          iniFolding,
-          syntaxHighlighting(iniHighlight(theme)),
-          keymap.of([
-            ...defaultKeymap,
-            ...historyKeymap,
-            ...searchKeymap,
-            ...foldKeymap,
-          ]),
-          placeholderExtension(placeholder ?? ""),
-          editable.current.of(EditorState.readOnly.of(readOnly)),
-          labelled.current.of(contentLabel(ariaLabel)),
-          EditorView.updateListener.of((update) => {
-            const typed = update.transactions.some(
-              (transaction) =>
-                transaction.docChanged && !transaction.annotation(external),
-            );
-            if (typed)
-              onChangeRef.current(textOf(update.state, eolRef.current));
-          }),
-        ],
-      }),
+      state: EditorState.create({ doc: value, extensions: extensions() }),
     });
     viewRef.current = view;
     return () => {
       view.destroy();
       viewRef.current = null;
     };
-    // Créé une fois ; valeur, lecture seule et libellé suivis ci-dessous.
+    // Créé une fois ; valeur, lecture seule, libellé et langue suivis
+    // ci-dessous.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Valeur changée de l'extérieur (autre fichier, relecture) : remplacée.
+  // ⚠️ Valeur changée de l'extérieur (autre fichier, relecture à l'arrêt) :
+  // un **nouveau document** (historique, sélection et replis à zéro). Un
+  // simple remplacement entrait dans l'historique : Ctrl+Z ramenait le texte
+  // de l'autre fichier, qu'Enregistrer écrivait à la place de celui-ci.
+  // `setState` ne déclenche pas l'écouteur : le texte chargé n'est jamais
+  // renvoyé (un fichier aux fins de ligne mélangées se croyait modifié).
   useEffect(() => {
     eolRef.current = lineEnding(value);
     const view = viewRef.current;
     if (!view || textOf(view.state, eolRef.current) === value) return;
-    view.dispatch({
-      changes: { from: 0, to: view.state.doc.length, insert: value },
-      annotations: external.of(true),
-    });
+    view.setState(EditorState.create({ doc: value, extensions: extensions() }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value]);
 
   useEffect(() => {
@@ -143,6 +152,15 @@ export default function IniEditor({
     });
   }, [ariaLabel]);
 
+  useEffect(() => {
+    viewRef.current?.dispatch({
+      effects: translated.current.reconfigure([
+        iniPhrases(t),
+        placeholderExtension(placeholder ?? ""),
+      ]),
+    });
+  }, [t, i18n.language, placeholder]);
+
   return (
     <Box
       ref={hostRef}
@@ -152,30 +170,8 @@ export default function IniEditor({
         borderRadius: 1,
         overflow: "hidden",
         opacity: readOnly ? 0.7 : 1,
-        "& .cm-editor": {
-          height: "clamp(320px, 60vh, 720px)",
-          bgcolor: "background.paper",
-          color: "text.primary",
-        },
-        "& .cm-editor.cm-focused": { outline: "none" },
-        "& .cm-scroller": { typography: "code", fontFamily: FONT_MONO },
-        "& .cm-gutters": {
-          bgcolor: "background.paper",
-          color: "text.disabled",
-          borderRight: 1,
-          borderColor: "divider",
-        },
-        "& .cm-activeLine, & .cm-activeLineGutter": {
-          bgcolor: "action.hover",
-        },
-        "& .cm-selectionBackground, & .cm-focused .cm-selectionBackground": {
-          bgcolor: "action.selected",
-        },
-        "& .cm-cursor": { borderLeftColor: "text.primary" },
-        "& .cm-panels": {
-          bgcolor: "background.default",
-          color: "text.primary",
-        },
+        // Focus clavier visible : CodeMirror retire son contour.
+        "&:focus-within": { borderColor: "primary.main" },
       }}
     />
   );

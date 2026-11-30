@@ -24,7 +24,7 @@ const repo = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const catalogDir = join(repo, "src", "shared", "arkSettings");
 const ROW = /\[\s*"([A-Za-z_]\w*)",\s*"(?:bool|int|float|string|flag|enum)"/g;
 
-// Clés connues ailleurs que dans le catalogue (onglet Général, listes).
+// Clés connues ailleurs que dans le catalogue (onglet Essentiels, listes).
 const OTHER_KNOWN = readFileSync(
   join(repo, "src", "main", "games", "ark", "config", "listKeys.ts"),
   "utf8",

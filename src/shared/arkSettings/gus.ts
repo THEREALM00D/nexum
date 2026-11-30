@@ -1,7 +1,7 @@
 import { GUS_SECTION, settingsOf, type ArkSettingDef } from "./types";
 
 // GameUserSettings.ini [ServerSettings]. Absents (gérés ailleurs) : mots de
-// passe, RCON, ServerPVE, SessionName (onglet Général), ActiveMods (ASA :
+// passe, RCON, ServerPVE, SessionName (onglet Essentiels), ActiveMods (ASA :
 // -mods, page Mods). Valeurs par défaut du wiki.
 const gus = (
   group: Parameters<typeof settingsOf>[2],

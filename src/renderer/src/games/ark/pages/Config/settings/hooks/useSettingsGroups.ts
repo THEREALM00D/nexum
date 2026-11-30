@@ -71,8 +71,6 @@ const FIELD_KEYS: Partial<Record<ArkEssentialField, string>> = {
   port: "Port",
   queryPort: "QueryPort",
   rconPort: "RCONPort",
-  saveDirectory: "AltSaveDirectoryName",
-  battlEye: "NoBattlEye",
 };
 
 /** Champ hors catalogue de l'onglet Essentiels (config de Nexum, INI). */
