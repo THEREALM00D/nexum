@@ -4,6 +4,8 @@ import {
   InputAdornment,
   Stack,
   TextField,
+  ToggleButton,
+  ToggleButtonGroup,
   Typography,
 } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
@@ -13,7 +15,13 @@ import LoadingSkeleton, {
 } from "../../../../../components/common/LoadingSkeleton";
 import ScrollPanel from "../../../../../components/common/ScrollPanel";
 import { useArkSettingsDraft } from "./ArkSettingsContext";
-import { useSettingsGroups } from "./hooks/useSettingsGroups";
+import {
+  useSettingsGroups,
+  type SettingsFileFilter,
+} from "./hooks/useSettingsGroups";
+
+// Vue par fichier : comme les guides (« à mettre dans Game.ini »).
+const FILE_FILTERS: SettingsFileFilter[] = ["all", "gus", "game", "cli"];
 import SettingsGroupHeader from "./components/SettingsGroupHeader";
 import SettingsList from "./components/SettingsList";
 import SettingsSaveButtons from "./components/SettingsSaveButtons";
@@ -55,6 +63,28 @@ function SettingsTab() {
         }}
         sx={{ flex: "1 1 280px" }}
       />
+      <ToggleButtonGroup
+        exclusive
+        size="small"
+        value={groups.fileFilter}
+        onChange={(_, next: SettingsFileFilter | null) =>
+          next && groups.setFileFilter(next)
+        }
+        aria-label={t("arkSettingsUi.fileFilter.label")}
+        sx={{ flexWrap: "wrap" }}
+      >
+        {FILE_FILTERS.map((filter) => (
+          <ToggleButton
+            key={filter}
+            value={filter}
+            sx={{ textTransform: "none" }}
+          >
+            {filter === "all"
+              ? t("arkSettingsUi.fileFilter.all")
+              : t(`arkSettingsUi.sources.${filter}`)}
+          </ToggleButton>
+        ))}
+      </ToggleButtonGroup>
       <SettingsSaveButtons />
     </Stack>
   );
@@ -93,7 +123,8 @@ function SettingsTab() {
             groups={groups.groups}
             isExpanded={groups.isExpanded}
             onToggle={groups.toggle}
-            resetKey={groups.search}
+            resetKey={`${groups.search}|${groups.fileFilter}`}
+            showSource={groups.fileFilter === "all"}
           />
         )}
       </ScrollPanel>

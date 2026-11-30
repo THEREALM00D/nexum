@@ -7,6 +7,7 @@ import {
   Switch,
   TextField,
   Tooltip,
+  Typography,
 } from "@mui/material";
 import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import { useTranslation } from "react-i18next";
@@ -30,6 +31,8 @@ export interface SettingRowProps {
   /** Présent dans le fichier (ou les options de lancement) à la lecture. */
   written: boolean;
   edited: boolean;
+  /** Fichier du réglage, affiché après le libellé (vue « Tous »). */
+  source?: string;
   disabled: boolean;
   onChange: (id: string, value: string | null) => void;
 }
@@ -144,6 +147,15 @@ function SettingRow(props: SettingRowProps) {
             .filter(Boolean)
             .join(" — ")}
         />
+        {props.source && (
+          <Typography
+            variant="micro"
+            noWrap
+            sx={{ color: "text.disabled", flexShrink: 0 }}
+          >
+            {props.source}
+          </Typography>
+        )}
       </Stack>
       <Stack
         direction="row"

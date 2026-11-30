@@ -54,6 +54,7 @@ function EssentialsTab() {
             return [
               {
                 id: launchFieldId(entry),
+                file: "cli",
                 def: launchFieldDef(entry),
                 key: entry,
                 label: t(`arkConfig.fields.${entry}.label`),

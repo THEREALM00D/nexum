@@ -9,6 +9,7 @@ import {
   GUS_SECTION,
   arkSettingId,
   type ArkSettingDef,
+  type ArkSettingFile,
 } from "@shared/arkSettings";
 
 /** Thème du catalogue, « other » (clés inconnues du jeu) ou section de mod. */
@@ -24,8 +25,13 @@ const unknownGroup = (setting: ArkUnknownSetting): SettingsGroupId =>
     ? "other"
     : `mod:${setting.file}:${setting.section}`;
 
+/** Filtre de l'onglet : tous les réglages, ou ceux d'un fichier. */
+export type SettingsFileFilter = "all" | ArkSettingFile;
+
 export interface SettingItem {
   id: string;
+  /** Où le réglage est écrit (filtre par fichier, nom sur la ligne). */
+  file: ArkSettingFile;
   /** Réglage du catalogue ; null pour un réglage inconnu (« Autres réglages »). */
   def: ArkSettingDef | null;
   key: string;
@@ -40,6 +46,7 @@ export function catalogSettingItem(
 ): SettingItem {
   return {
     id: arkSettingId(definition),
+    file: definition.file,
     def: definition,
     key: definition.key,
     label: t(`arkSettings.${definition.key}.label`, {
@@ -62,6 +69,7 @@ export function useSettingsGroups(unknown: ArkUnknownSetting[]) {
   const [search, setSearch] = useState("");
   const deferredSearch = useDeferredValue(search);
   const [expanded, setExpanded] = useState<Set<SettingsGroupId>>(new Set());
+  const [fileFilter, setFileFilter] = useState<SettingsFileFilter>("all");
 
   const items = useMemo(() => {
     const byGroup = new Map<SettingsGroupId, SettingItem[]>();
@@ -72,6 +80,7 @@ export function useSettingsGroups(unknown: ArkUnknownSetting[]) {
     for (const setting of unknown) {
       add(unknownGroup(setting), {
         id: setting.id,
+        file: setting.file,
         def: null,
         key: setting.key,
         label: setting.key,
@@ -96,6 +105,7 @@ export function useSettingsGroups(unknown: ArkUnknownSetting[]) {
       .map((group) => ({
         group,
         items: (items.get(group) ?? []).filter((item) => {
+          if (fileFilter !== "all" && item.file !== fileFilter) return false;
           if (words.length === 0) return true;
           const haystack = normalize(
             `${item.label} ${item.description} ${item.key}`,
@@ -104,7 +114,7 @@ export function useSettingsGroups(unknown: ArkUnknownSetting[]) {
         }),
       }))
       .filter((entry) => entry.items.length > 0);
-  }, [items, deferredSearch]);
+  }, [items, deferredSearch, fileFilter]);
   const searching = normalize(deferredSearch).length > 0;
 
   // Stable (en-têtes en memo) ; pendant une recherche, les groupes sont
@@ -126,6 +136,8 @@ export function useSettingsGroups(unknown: ArkUnknownSetting[]) {
     search,
     setSearch,
     searching,
+    fileFilter,
+    setFileFilter,
     groups,
     isExpanded: (group: SettingsGroupId) => searching || expanded.has(group),
     toggle,

@@ -51,6 +51,11 @@ export default {
     sources: {
       gus: "GameUserSettings.ini",
       game: "Game.ini",
+      cli: "Command line",
+    },
+    fileFilter: {
+      label: "File",
+      all: "All",
     },
     modGroup: "Mod: [{{section}}] ({{file}})",
     modHint:

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { SettingItem } from "../hooks/useSettingsGroups";
 import { useArkSettingsDraft } from "../ArkSettingsContext";
 import SettingRow from "./SettingRow";
@@ -7,7 +8,15 @@ import SettingRow from "./SettingRow";
  * la même ligne dans Essentiels et Réglages de jeu, une nouvelle prop de
  * `SettingRow` ne peut pas être oubliée d'un côté.
  */
-export default function CatalogSettingRow({ item }: { item: SettingItem }) {
+export default function CatalogSettingRow({
+  item,
+  showSource = false,
+}: {
+  item: SettingItem;
+  /** Nom du fichier après le libellé (Réglages de jeu, vue « Tous »). */
+  showSource?: boolean;
+}) {
+  const { t } = useTranslation();
   const settings = useArkSettingsDraft();
   const value = settings.valueOf(item.id);
   return (
@@ -24,6 +33,7 @@ export default function CatalogSettingRow({ item }: { item: SettingItem }) {
       overridden={value !== ""}
       written={settings.isWritten(item.id)}
       edited={settings.isEdited(item.id)}
+      source={showSource ? t(`arkSettingsUi.sources.${item.file}`) : undefined}
       disabled={settings.locked || settings.saving}
       onChange={settings.setValue}
     />

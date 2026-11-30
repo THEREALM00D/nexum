@@ -9,8 +9,10 @@ interface Props {
   groups: { group: SettingsGroupId; items: SettingItem[] }[];
   isExpanded: (group: SettingsGroupId) => boolean;
   onToggle: (group: SettingsGroupId) => void;
-  /** Quand elle change (recherche), la liste revient en haut. */
+  /** Quand elle change (recherche, filtre), la liste revient en haut. */
   resetKey: string;
+  /** Nom du fichier sur chaque ligne (vue « Tous »). */
+  showSource: boolean;
 }
 
 /**
@@ -23,6 +25,7 @@ export default function SettingsList({
   isExpanded,
   onToggle,
   resetKey,
+  showSource,
 }: Props) {
   const listRef = useRef<GroupedVirtuosoHandle>(null);
   const visible = groups.map(({ group, items }) =>
@@ -50,7 +53,7 @@ export default function SettingsList({
       )}
       itemContent={(index) => (
         <Box sx={{ px: 2, borderBottom: 1, borderColor: "divider" }}>
-          <CatalogSettingRow item={rows[index]} />
+          <CatalogSettingRow item={rows[index]} showSource={showSource} />
         </Box>
       )}
     />
