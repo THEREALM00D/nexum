@@ -21,11 +21,14 @@ The **Configuration** page has five tabs: **Essentials**, **General**, **Game se
 
 ### Essentials
 
-The tab that opens first: the most changed settings, by theme (XP, taming and harvest rates, stack size, creatures, breeding, food and water, structure damage, day and night, interface). They are the same settings as in **Game settings**: a change made in one tab shows right away in the other, and **Save** counts the changes of both.
+The tab that opens first, with the most used launch settings:
 
-**Max wild creature level**: type the level you want (150 as on official servers). Nexum writes `OverrideOfficialDifficulty` (level ÷ 30) and sets `DifficultyOffset` to 1, using the ARK wiki formula. Both keys stay visible in **Game settings**. Empty field: the game's default difficulty.
+- **Server**: max players and accepted platforms (`ALL`: PC and consoles, crossplay; `PC`: PC only).
+- **Ports**: game port (UDP 7777), query port (UDP 27015), RCON port (TCP 27020).
+- **Creatures**: respawn wild creatures at each start (`-ForceRespawnDinos`).
+- **Cluster**: **Enable the cluster** creates an ID (**Generate** button to change it); copy it to the other servers of the cluster. **Custom cluster folder**: shared transfer folder, the same for every server, with no space in the path. **Block non-cluster transfers** (`-NoTransferFromFiltering`).
 
-The server name, PvE mode and passwords are in **General**.
+Launch options are the same as in **Game settings**: a change made in one tab shows right away in the other, and **Save** counts the changes of both.
 
 ### General
 
@@ -33,9 +36,8 @@ The essential settings, from two places:
 
 | Section                   | What it contains                                                        | Where it goes             |
 | ------------------------- | ----------------------------------------------------------------------- | ------------------------- |
-| Server                    | Session name, map, max players, PvE mode                                | INI file and command line |
+| Server                    | Session name, map, PvE mode                                             | INI file and command line |
 | Access and administration | Server password, admin password, RCON                                   | `GameUserSettings.ini`    |
-| Network                   | Game port (UDP 7777), query port (UDP 27015), RCON port (TCP 27020)     | Command line              |
 | Advanced                  | BattlEye, world folder (`AltSaveDirectoryName`), extra launch arguments | Command line              |
 
 `GameUserSettings.ini` is in `ShooterGame\Saved\Config\WindowsServer`. The session name, passwords, PvE mode and RCON are written there; the map, max players, ports and BattlEye go on the command line. Max players only works on the command line: the server ignores and overwrites the value in the INI file.

@@ -14,7 +14,9 @@ import { backupBeforeWrite } from "../../../utils/ini";
 import {
   GAME_INI_REL_PATH,
   GAME_USER_SETTINGS_REL_PATH,
+  writeGameUserSettings,
 } from "../gameUserSettingsIni";
+import { launchFieldValues, splitLaunchChanges } from "../config/launchFields";
 import { readArkSettings, writeArkSettings } from "../config/settingsStore";
 import { readGameLists, writeGameList } from "../config/lists/gameLists";
 
@@ -36,11 +38,21 @@ const isRawFile = (file: unknown): file is RawFile =>
 export function registerArkSettingsHandlers(ctx: IpcContext): void {
   const lockedError = (serverId: string) => arkConfigLockedError(ctx, serverId);
 
-  ipcMain.handle("ark:settings:read", (_, serverId: string): ArkSettingsState =>
-    readArkSettings(
-      ctx.getServerPath(serverId),
-      ctx.getArkConfig(serverId).launchOptions,
-    ),
+  // Joueurs max et ports (config de Nexum) arrivent avec les réglages du
+  // catalogue : l'onglet Essentiels les modifie dans le même brouillon.
+  ipcMain.handle(
+    "ark:settings:read",
+    (_, serverId: string): ArkSettingsState => {
+      const launch = ctx.getArkConfig(serverId);
+      const state = readArkSettings(
+        ctx.getServerPath(serverId),
+        launch.launchOptions,
+      );
+      return {
+        ...state,
+        values: { ...state.values, ...launchFieldValues(launch) },
+      };
+    },
   );
 
   ipcMain.handle(
@@ -49,12 +61,25 @@ export function registerArkSettingsHandlers(ctx: IpcContext): void {
       const locked = lockedError(serverId);
       if (locked) return { success: false, error: locked };
       try {
-        const launchOptions = writeArkSettings(
-          ctx.getServerPath(serverId),
+        const current = ctx.getArkConfig(serverId);
+        const serverPath = ctx.getServerPath(serverId);
+        // Tout est validé avant la 1re écriture (ports distincts, bornes).
+        const { patch, rest } = splitLaunchChanges(
           Array.isArray(changes) ? changes : [],
-          ctx.getArkConfig(serverId).launchOptions,
+          current,
         );
-        ctx.updateArkConfig(serverId, { launchOptions });
+        const launchOptions = writeArkSettings(
+          serverPath,
+          rest,
+          current.launchOptions,
+        );
+        // Le port RCON est aussi lu dans l'INI (readRconSettings) : même
+        // valeur que sur la ligne, comme l'onglet Général le faisait.
+        if (patch.rconPort !== undefined)
+          writeGameUserSettings(serverPath, {
+            RCONPort: String(patch.rconPort),
+          });
+        ctx.updateArkConfig(serverId, { ...patch, launchOptions });
         return { success: true };
       } catch (error) {
         return { success: false, error: String((error as Error).message) };

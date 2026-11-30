@@ -1,92 +1,71 @@
-import { GAME_SECTION, GUS_SECTION, type ArkSettingGroup } from "./types";
-
-const gus = (key: string) => `gus:${GUS_SECTION}:${key}`;
-const game = (key: string) => `game:${GAME_SECTION}:${key}`;
+import type { ArkLaunchConfig } from "../types";
+import type { ArkSettingDef } from "./types";
 
 /**
- * Onglet Essentiels de la page Config ARK : les réglages les plus modifiés,
- * par thème. Ce sont des identifiants du catalogue (`arkSettingId`) : ils
- * passent par le même brouillon que Réglages de jeu, jamais par une copie.
+ * Champs de la config de lancement de Nexum (`arkConfig`) montrés dans
+ * l'onglet Essentiels. Ils passent par le même brouillon que les réglages
+ * du catalogue (`ark:settings:read` / `write`), sous un identifiant
+ * `nexum:<champ>` : un seul Enregistrer, aucune copie.
  */
-export const ARK_ESSENTIALS: { group: ArkSettingGroup; ids: string[] }[] = [
-  {
-    group: "rates",
-    ids: [
-      gus("XPMultiplier"),
-      gus("TamingSpeedMultiplier"),
-      gus("HarvestAmountMultiplier"),
-      gus("ResourcesRespawnPeriodMultiplier"),
-      gus("ItemStackSizeMultiplier"),
-    ],
-  },
-  {
-    group: "creatures",
-    ids: [
-      gus("DinoCountMultiplier"),
-      gus("MaxTamedDinos"),
-      gus("AllowFlyerCarryPvE"),
-    ],
-  },
-  {
-    group: "breeding",
-    ids: [
-      game("MatingIntervalMultiplier"),
-      game("EggHatchSpeedMultiplier"),
-      game("BabyMatureSpeedMultiplier"),
-      game("BabyCuddleIntervalMultiplier"),
-    ],
-  },
-  {
-    group: "players",
-    ids: [
-      gus("PlayerCharacterFoodDrainMultiplier"),
-      gus("PlayerCharacterWaterDrainMultiplier"),
-      gus("StructureDamageMultiplier"),
-    ],
-  },
-  {
-    group: "world",
-    ids: [
-      gus("DayCycleSpeedScale"),
-      gus("DayTimeSpeedScale"),
-      gus("NightTimeSpeedScale"),
-    ],
-  },
-  {
-    group: "interface",
-    ids: [
-      gus("ServerCrosshair"),
-      gus("AllowThirdPersonPlayer"),
-      gus("ShowMapPlayerLocation"),
-    ],
-  },
-];
+export const ARK_LAUNCH_FIELDS = [
+  "maxPlayers",
+  "port",
+  "queryPort",
+  "rconPort",
+] as const satisfies readonly (keyof ArkLaunchConfig)[];
+export type ArkLaunchField = (typeof ARK_LAUNCH_FIELDS)[number];
 
-/** Les deux clés qui donnent le niveau max des créatures sauvages. */
-export const WILD_LEVEL_IDS = {
-  offset: gus("DifficultyOffset"),
-  override: gus("OverrideOfficialDifficulty"),
-};
+const LAUNCH_FIELD_PREFIX = "nexum:";
+export const launchFieldId = (field: ArkLaunchField) =>
+  `${LAUNCH_FIELD_PREFIX}${field}`;
 
-// D'après le wiki ARK (non vérifiable sans client) : difficulté =
-// DifficultyOffset × (OverrideOfficialDifficulty − 0,5) + 0,5, niveau max =
-// 30 × difficulté. Avec DifficultyOffset = 1, niveau = 30 × Override.
-const LEVELS_PER_DIFFICULTY = 30;
-
-/**
- * Niveau max affiché, ou `null` si Override n'est pas réglé (0 ou vide :
- * le jeu garde sa difficulté par défaut).
- */
-export function maxWildLevel(offset: string, override: string): number | null {
-  const overrideValue = Number(override);
-  if (!override || !Number.isFinite(overrideValue) || overrideValue <= 0)
-    return null;
-  const offsetValue = offset === "" ? 1 : Number(offset);
-  if (!Number.isFinite(offsetValue)) return null;
-  const difficulty = offsetValue * (overrideValue - 0.5) + 0.5;
-  return Math.round(LEVELS_PER_DIFFICULTY * difficulty);
+/** Champ de lancement d'un identifiant, ou null pour un réglage du catalogue. */
+export function launchFieldOf(id: string): ArkLaunchField | null {
+  if (!id.startsWith(LAUNCH_FIELD_PREFIX)) return null;
+  const field = id.slice(LAUNCH_FIELD_PREFIX.length);
+  return (ARK_LAUNCH_FIELDS as readonly string[]).includes(field)
+    ? (field as ArkLaunchField)
+    : null;
 }
 
-/** Valeur d'Override pour un niveau max, avec DifficultyOffset = 1. */
-export const overrideForLevel = (level: number): string =>
-  String(Math.round((level / LEVELS_PER_DIFFICULTY) * 10000) / 10000);
+// Valeurs par défaut du serveur (vérifiées) et bornes, lues aussi par le
+// main (DEFAULT_ARK_CONFIG, validateArkLaunch). Joueurs max : borne de
+// sécurité, pas une limite vérifiée du jeu.
+const PORT = { min: 1, max: 65535 };
+export const ARK_LAUNCH_FIELD_DEFAULTS: Record<ArkLaunchField, number> = {
+  maxPlayers: 70,
+  port: 7777,
+  queryPort: 27015,
+  rconPort: 27020,
+};
+export const ARK_LAUNCH_FIELD_LIMITS: Record<
+  ArkLaunchField,
+  { min: number; max: number }
+> = {
+  maxPlayers: { min: 1, max: 255 },
+  port: PORT,
+  queryPort: PORT,
+  rconPort: PORT,
+};
+
+/** Forme d'un réglage pour la ligne commune (`SettingRow`). */
+export const launchFieldDef = (field: ArkLaunchField): ArkSettingDef => ({
+  key: field,
+  file: "cli",
+  section: "",
+  type: "int",
+  default: String(ARK_LAUNCH_FIELD_DEFAULTS[field]),
+  group: "launch",
+  ...ARK_LAUNCH_FIELD_LIMITS[field],
+});
+
+const cli = (key: string) => `cli::${key}`;
+
+/** Options de lancement du catalogue utilisées par l'onglet Essentiels. */
+export const ESSENTIAL_IDS = {
+  serverPlatform: cli("ServerPlatform"),
+  forceRespawnDinos: cli("ForceRespawnDinos"),
+  clusterId: cli("clusterid"),
+  clusterDir: cli("ClusterDirOverride"),
+  noTransferFromFiltering: cli("NoTransferFromFiltering"),
+};

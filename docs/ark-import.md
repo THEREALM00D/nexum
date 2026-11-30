@@ -28,16 +28,16 @@ You can edit the line before saving.
 
 The summary shows what Nexum will use:
 
-| On the launch line                                          | In Nexum                                                         |
-| ----------------------------------------------------------- | ---------------------------------------------------------------- |
-| Map (`TheIsland_WP`, modded map…)                           | **Configuration → General**, Map                                 |
-| `?Port=` or `-port=`, `?QueryPort=`, `?RCONPort=`           | **Configuration → General**, Network (`?Port` wins over `-port`) |
-| `-WinLiveMaxPlayers=`, `-NoBattlEye`                        | **Configuration → General**                                      |
-| `-mods=`                                                    | **Mods** page, in the same order                                 |
-| `-passivemods=`                                             | **Mods** page, as passive mods (active if also in `-mods=`)      |
-| `-clusterid=`, `-ClusterDirOverride=`, `-ServerPlatform=`…  | **Configuration → Game settings**, launch options                |
-| `?SessionName=`, `?ServerAdminPassword=` and other `?` keys | Written to `GameUserSettings.ini`, as the server itself does     |
-| Anything else (`-servergamelogincludetribelogs`…)           | **Configuration → General**, extra arguments                     |
+| On the launch line                                          | In Nexum                                                             |
+| ----------------------------------------------------------- | -------------------------------------------------------------------- |
+| Map (`TheIsland_WP`, modded map…)                           | **Configuration → General**, Map                                     |
+| `?Port=` or `-port=`, `?QueryPort=`, `?RCONPort=`           | **Configuration → Essentials**, Ports (`?Port` wins over `-port`)    |
+| `-WinLiveMaxPlayers=`, `-NoBattlEye`                        | **Configuration → Essentials** (max players), **General** (BattlEye) |
+| `-mods=`                                                    | **Mods** page, in the same order                                     |
+| `-passivemods=`                                             | **Mods** page, as passive mods (active if also in `-mods=`)          |
+| `-clusterid=`, `-ClusterDirOverride=`, `-ServerPlatform=`…  | **Configuration → Game settings**, launch options                    |
+| `?SessionName=`, `?ServerAdminPassword=` and other `?` keys | Written to `GameUserSettings.ini`, as the server itself does         |
+| Anything else (`-servergamelogincludetribelogs`…)           | **Configuration → General**, extra arguments                         |
 
 The RCON port and max players come from `GameUserSettings.ini` when the line doesn't set them.
 

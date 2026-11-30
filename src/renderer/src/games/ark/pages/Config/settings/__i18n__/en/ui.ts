@@ -8,11 +8,21 @@ export default {
   },
   arkEssentials: {
     notice:
-      "The most changed settings. They are the same as in Game settings: a change made here shows there right away, and the other way around. A setting left empty keeps the game's value.",
-    wildLevel: {
-      label: "Max wild creature level",
-      description:
-        "Writes OverrideOfficialDifficulty (level ÷ 30) and sets DifficultyOffset to 1, per the ARK wiki: 150 as on official servers. Empty: the game's default difficulty.",
+      "Max players, platforms, ports, creatures and cluster. Launch options are the same as in Game settings: a change made here shows there right away, and one Save counts everything.",
+    groups: {
+      server: "Server",
+      ports: "Ports",
+      creatures: "Creatures",
+      cluster: "Cluster",
+    },
+    cluster: {
+      enable: "Enable the cluster",
+      enableHelper:
+        "Servers with the same cluster ID share survivor, creature and item transfers. An ID is created when you enable it: copy it to the other servers.",
+      generate: "Generate",
+      customDir: "Custom cluster folder",
+      customDirHelper:
+        "Shared transfer folder, the same for every server of the cluster. Path without spaces (command line).",
     },
   },
   arkRawUi: {

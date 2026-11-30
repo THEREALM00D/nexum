@@ -2,35 +2,65 @@ import { memo, useMemo } from "react";
 import { Alert, Box, Divider, Paper, Stack } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { ARK_SETTINGS_BY_ID } from "@shared/arkSettings";
-import { ARK_ESSENTIALS } from "@shared/arkSettings/essentials";
+import {
+  ESSENTIAL_IDS,
+  launchFieldDef,
+  launchFieldId,
+  type ArkLaunchField,
+} from "@shared/arkSettings/essentials";
 import LoadingSkeleton from "../../../../../components/common/LoadingSkeleton";
 import SectionTitle from "../../../../../components/common/SectionTitle";
 import { useArkSettingsDraft } from "../settings/ArkSettingsContext";
-import SettingRow from "../settings/components/SettingRow";
 import SettingsSaveButtons from "../settings/components/SettingsSaveButtons";
 import CatalogSettingRow from "../settings/components/CatalogSettingRow";
-import { catalogSettingItem } from "../settings/hooks/useSettingsGroups";
-import { useWildLevel } from "./useWildLevel";
+import {
+  catalogSettingItem,
+  type SettingItem,
+} from "../settings/hooks/useSettingsGroups";
+import ClusterSection from "./ClusterSection";
 
-const WILD_LEVEL_ID = "essentials:wildLevel";
+type Entry = ArkLaunchField | { catalog: string };
+
+// Joueurs max et ports : config de lancement de Nexum (identifiants
+// `nexum:<champ>`, libellés de l'onglet Général) ; le reste vient du
+// catalogue des options de lancement.
+const SECTIONS: { group: string; entries: Entry[] }[] = [
+  {
+    group: "server",
+    entries: ["maxPlayers", { catalog: ESSENTIAL_IDS.serverPlatform }],
+  },
+  { group: "ports", entries: ["port", "queryPort", "rconPort"] },
+  {
+    group: "creatures",
+    entries: [{ catalog: ESSENTIAL_IDS.forceRespawnDinos }],
+  },
+];
 
 /**
- * Onglet Essentiels : les réglages les plus modifiés, par thème. Mêmes
- * lignes (`SettingRow`) et même brouillon que Réglages de jeu : une
- * modification faite ici y apparaît aussitôt, et inversement.
+ * Onglet Essentiels : joueurs max, plateformes, ports, créatures et cluster.
+ * Même brouillon que Réglages de jeu (`ArkSettingsProvider`) : un seul
+ * Enregistrer, aucune copie des valeurs.
  */
 function EssentialsTab() {
   const { t, i18n } = useTranslation();
   const settings = useArkSettingsDraft();
-  const wildLevel = useWildLevel(settings);
-  const disabled = settings.locked || settings.saving;
 
-  const groups = useMemo(
+  const sections = useMemo(
     () =>
-      ARK_ESSENTIALS.map(({ group, ids }) => ({
+      SECTIONS.map(({ group, entries }) => ({
         group,
-        items: ids.flatMap((id) => {
-          const definition = ARK_SETTINGS_BY_ID.get(id);
+        items: entries.flatMap((entry): SettingItem[] => {
+          if (typeof entry === "string")
+            return [
+              {
+                id: launchFieldId(entry),
+                def: launchFieldDef(entry),
+                key: entry,
+                label: t(`arkConfig.fields.${entry}.label`),
+                description: t(`arkConfig.fields.${entry}.description`),
+              },
+            ];
+          const definition = ARK_SETTINGS_BY_ID.get(entry.catalog);
           return definition ? [catalogSettingItem(definition, t)] : [];
         }),
       })),
@@ -52,31 +82,13 @@ function EssentialsTab() {
       >
         <SettingsSaveButtons />
       </Stack>
-      {groups.map(({ group, items }) => (
+      {sections.map(({ group, items }) => (
         <LoadingSkeleton key={group} loading={settings.loading} fullWidth>
           <Paper sx={{ p: 2.5 }}>
             <SectionTitle sx={{ mb: 1 }}>
-              {t(`arkSettingsUi.groups.${group}`)}
+              {t(`arkEssentials.groups.${group}`)}
             </SectionTitle>
             <Stack divider={<Divider flexItem />}>
-              {group === "creatures" && (
-                <Box>
-                  <SettingRow
-                    id={WILD_LEVEL_ID}
-                    label={t("arkEssentials.wildLevel.label")}
-                    description={t("arkEssentials.wildLevel.description")}
-                    type="int"
-                    defaultValue=""
-                    min={1}
-                    value={wildLevel.value}
-                    overridden={wildLevel.value !== ""}
-                    written={wildLevel.written}
-                    edited={wildLevel.edited}
-                    disabled={disabled}
-                    onChange={wildLevel.onChange}
-                  />
-                </Box>
-              )}
               {items.map((item) => (
                 <Box key={item.id}>
                   <CatalogSettingRow item={item} />
@@ -86,6 +98,9 @@ function EssentialsTab() {
           </Paper>
         </LoadingSkeleton>
       ))}
+      <LoadingSkeleton loading={settings.loading} fullWidth>
+        <ClusterSection />
+      </LoadingSkeleton>
     </Stack>
   );
 }

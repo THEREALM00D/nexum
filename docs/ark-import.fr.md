@@ -31,8 +31,8 @@ Le résumé montre ce que Nexum utilisera :
 | Sur la ligne de lancement                                   | Dans Nexum                                                             |
 | ----------------------------------------------------------- | ---------------------------------------------------------------------- |
 | Carte (`TheIsland_WP`, carte moddée…)                       | **Configuration → Général**, Carte                                     |
-| `?Port=` ou `-port=`, `?QueryPort=`, `?RCONPort=`           | **Configuration → Général**, Réseau (`?Port` l'emporte sur `-port`)    |
-| `-WinLiveMaxPlayers=`, `-NoBattlEye`                        | **Configuration → Général**                                            |
+| `?Port=` ou `-port=`, `?QueryPort=`, `?RCONPort=`           | **Configuration → Essentiels**, Ports (`?Port` l'emporte sur `-port`)  |
+| `-WinLiveMaxPlayers=`, `-NoBattlEye`                        | **Configuration → Essentiels** (joueurs max), **Général** (BattlEye)   |
 | `-mods=`                                                    | Page **Mods**, dans le même ordre                                      |
 | `-passivemods=`                                             | Page **Mods**, en mods passifs (actifs s'ils sont aussi dans `-mods=`) |
 | `-clusterid=`, `-ClusterDirOverride=`, `-ServerPlatform=`…  | **Configuration → Réglages de jeu**, options de lancement              |

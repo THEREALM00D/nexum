@@ -3,11 +3,10 @@ export default {
     title: "Configuration",
     subtitle: "GameUserSettings.ini, Game.ini and command line",
     notice:
-      "Session name, passwords, PvE and RCON are written to GameUserSettings.ini; map, max players, ports and BattlEye go on the command line. Other INI settings are edited by hand while the server is stopped: the server rewrites the file when it stops.",
+      "Session name, passwords, PvE and RCON are written to GameUserSettings.ini; map and BattlEye go on the command line. Max players and ports: Essentials tab. Other INI settings are edited by hand while the server is stopped: the server rewrites the file when it stops.",
     groups: {
       server: "Server",
       access: "Access and administration",
-      network: "Network",
       advanced: "Advanced",
     },
     maps: {

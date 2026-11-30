@@ -2,6 +2,10 @@ import type { ArkLaunchConfig, ArkMod } from "../../../shared/types";
 import { appError } from "../../utils/appError";
 import { sanitizeLaunchOptions } from "./config/launchOptions";
 import { isModId, mergeLineMods, parseModIds } from "./mods/modIds";
+import {
+  ARK_LAUNCH_FIELD_DEFAULTS,
+  ARK_LAUNCH_FIELD_LIMITS,
+} from "../../../shared/arkSettings/essentials";
 
 // Nom d'une carte sur la ligne de commande (« TheIsland_WP ») : lettres,
 // chiffres et « _ » seulement. Sinon il casserait la chaîne d'options `?`
@@ -10,15 +14,12 @@ export const ARK_MAP_NAME = /^[A-Za-z0-9_]+$/;
 
 // Borne de sécurité (pas une limite vérifiée du jeu) : le serveur annonce
 // 70 par défaut.
-export const ARK_MAX_PLAYERS = 255;
+export const ARK_MAX_PLAYERS = ARK_LAUNCH_FIELD_LIMITS.maxPlayers.max;
 
 // Ports et joueurs max par défaut du serveur (vérifiés).
 export const DEFAULT_ARK_CONFIG: ArkLaunchConfig = {
   map: "TheIsland_WP",
-  port: 7777,
-  queryPort: 27015,
-  rconPort: 27020,
-  maxPlayers: 70,
+  ...ARK_LAUNCH_FIELD_DEFAULTS,
   battlEye: true,
   customArgs: "",
   saveDirectory: "",

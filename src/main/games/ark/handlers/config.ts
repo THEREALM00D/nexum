@@ -66,13 +66,17 @@ export function registerArkHandlers(ctx: IpcContext): void {
       return { success: false, error: appError("CONFIG_LOCKED") };
     }
     // Sans les mods (page Mods) ni les options de lancement (Réglages de jeu) :
-    // la mise à jour fusionne, elles restent.
+    // la mise à jour fusionne, elles restent. ⚠️ Joueurs max et ports se
+    // règlent dans l'onglet Essentiels : ceux enregistrés sont gardés, sinon
+    // un formulaire Général ouvert avant les réécrivait avec ses anciennes
+    // valeurs.
+    const stored = ctx.getArkConfig();
     const launch: Omit<ArkLaunchConfig, "mods" | "launchOptions"> = {
       map: String(settings.map ?? "").trim(),
-      port: Number(settings.port),
-      queryPort: Number(settings.queryPort),
-      rconPort: Number(settings.rconPort),
-      maxPlayers: Number(settings.maxPlayers),
+      port: stored.port,
+      queryPort: stored.queryPort,
+      rconPort: stored.rconPort,
+      maxPlayers: stored.maxPlayers,
       battlEye: settings.battlEye === true,
       customArgs: String(settings.customArgs ?? ""),
       saveDirectory: String(settings.saveDirectory ?? "").trim(),

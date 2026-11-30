@@ -30,7 +30,6 @@ export const FIELD_GROUPS: FieldGroup[] = [
           labelKey: `arkConfig.maps.${map}`,
         })),
       },
-      { key: "maxPlayers", type: "number", min: 1, max: 255 },
       { key: "ServerPVE", type: "boolean" },
     ],
   },
@@ -40,14 +39,6 @@ export const FIELD_GROUPS: FieldGroup[] = [
       { key: "ServerPassword", type: "text" },
       { key: "ServerAdminPassword", type: "text" },
       { key: "RCONEnabled", type: "boolean" },
-    ],
-  },
-  {
-    labelKey: "arkConfig.groups.network",
-    fields: [
-      { key: "port", type: "number", min: 1, max: 65535 },
-      { key: "queryPort", type: "number", min: 1, max: 65535 },
-      { key: "rconPort", type: "number", min: 1, max: 65535 },
     ],
   },
   {

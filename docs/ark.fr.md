@@ -21,11 +21,14 @@ La page **Configuration** a cinq onglets : **Essentiels**, **Général**, **Rég
 
 ### Essentiels
 
-L'onglet ouvert à l'arrivée : les réglages les plus modifiés, par thème (taux d'XP, d'apprivoisement et de récolte, taille des piles, créatures, élevage, faim et soif, dégâts aux structures, jour et nuit, interface). Ce sont les mêmes réglages que dans **Réglages de jeu** : un changement fait dans un onglet apparaît aussitôt dans l'autre, et **Enregistrer** compte toutes les modifications des deux.
+L'onglet ouvert à l'arrivée, avec les réglages de lancement les plus utilisés :
 
-**Niveau max des créatures sauvages** : tapez le niveau voulu (150 comme sur les serveurs officiels). Nexum écrit `OverrideOfficialDifficulty` (niveau ÷ 30) et met `DifficultyOffset` à 1, d'après la formule du wiki ARK. Les deux clés restent visibles dans **Réglages de jeu**. Champ vide : difficulté par défaut du jeu.
+- **Serveur** : joueurs max et plateformes acceptées (`ALL` : PC et consoles, cross-plateforme ; `PC` : PC seulement).
+- **Ports** : port de jeu (UDP 7777), port de requête (UDP 27015), port RCON (TCP 27020).
+- **Créatures** : recréer les créatures sauvages à chaque démarrage (`-ForceRespawnDinos`).
+- **Cluster** : **Activer le cluster** crée un identifiant (bouton **Générer** pour en changer) ; copiez-le sur les autres serveurs du cluster. **Dossier du cluster personnalisé** : dossier partagé des transferts, le même pour tous les serveurs, sans espace dans le chemin. **Bloquer les transferts hors cluster** (`-NoTransferFromFiltering`).
 
-Le nom du serveur, le mode PvE et les mots de passe sont dans **Général**.
+Les options de lancement sont les mêmes que dans **Réglages de jeu** : un changement fait dans un onglet apparaît aussitôt dans l'autre, et **Enregistrer** compte toutes les modifications des deux.
 
 ### Général
 
@@ -33,9 +36,8 @@ Les réglages essentiels, venant de deux endroits :
 
 | Section                 | Contenu                                                                                     | Où c'est écrit                   |
 | ----------------------- | ------------------------------------------------------------------------------------------- | -------------------------------- |
-| Serveur                 | Nom de session, carte, joueurs max, mode PvE                                                | Fichier INI et ligne de commande |
+| Serveur                 | Nom de session, carte, mode PvE                                                             | Fichier INI et ligne de commande |
 | Accès et administration | Mot de passe du serveur, mot de passe admin, RCON                                           | `GameUserSettings.ini`           |
-| Réseau                  | Port de jeu (UDP 7777), port de requête (UDP 27015), port RCON (TCP 27020)                  | Ligne de commande                |
 | Avancé                  | BattlEye, dossier du monde (`AltSaveDirectoryName`), arguments de lancement supplémentaires | Ligne de commande                |
 
 `GameUserSettings.ini` se trouve dans `ShooterGame\Saved\Config\WindowsServer`. Le nom de session, les mots de passe, le mode PvE et RCON y sont écrits ; la carte, les joueurs max, les ports et BattlEye passent par la ligne de commande. Les joueurs max ne fonctionnent que sur la ligne de commande : le serveur ignore et réécrit la valeur du fichier INI.

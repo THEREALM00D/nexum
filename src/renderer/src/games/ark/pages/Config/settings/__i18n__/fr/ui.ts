@@ -8,11 +8,21 @@ export default {
   },
   arkEssentials: {
     notice:
-      "Les réglages les plus modifiés. Ce sont les mêmes que dans Réglages de jeu : un changement fait ici y apparaît aussitôt, et inversement. Un réglage laissé vide garde la valeur du jeu.",
-    wildLevel: {
-      label: "Niveau max des créatures sauvages",
-      description:
-        "Écrit OverrideOfficialDifficulty (niveau ÷ 30) et met DifficultyOffset à 1, d'après le wiki ARK : 150 comme sur les serveurs officiels. Vide : difficulté par défaut du jeu.",
+      "Joueurs max, plateformes, ports, créatures et cluster. Les options de lancement sont les mêmes que dans Réglages de jeu : un changement fait ici y apparaît aussitôt, et un seul Enregistrer compte tout.",
+    groups: {
+      server: "Serveur",
+      ports: "Ports",
+      creatures: "Créatures",
+      cluster: "Cluster",
+    },
+    cluster: {
+      enable: "Activer le cluster",
+      enableHelper:
+        "Les serveurs qui ont le même identifiant de cluster partagent les transferts de survivants, créatures et objets. Un identifiant est créé à l'activation : copiez-le sur les autres serveurs.",
+      generate: "Générer",
+      customDir: "Dossier du cluster personnalisé",
+      customDirHelper:
+        "Dossier partagé des transferts, le même pour tous les serveurs du cluster. Chemin sans espace (ligne de commande).",
     },
   },
   arkRawUi: {
