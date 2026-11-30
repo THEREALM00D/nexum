@@ -70,7 +70,7 @@ Enregistrer une liste réécrit ses entrées : les champs que Nexum ne modifie p
 
 ### Fichiers bruts
 
-`GameUserSettings.ini` ou `Game.ini` tels quels, pour tout ce que les autres onglets ne couvrent pas (autres listes de `Game.ini`, sections des mods).
+`GameUserSettings.ini` ou `Game.ini` tels quels, pour tout ce que les autres onglets ne couvrent pas (autres listes de `Game.ini`, sections des mods). Les sections `[…]` sont en vert, les clés en clair, les valeurs en gris et les commentaires en italique ; les lignes sont numérotées, chaque section se replie (flèche à côté de son numéro) et **Ctrl+F** cherche dans le fichier. Les lignes longues ne sont pas coupées : faites défiler horizontalement.
 
 ### Avant d'enregistrer
 

@@ -70,7 +70,7 @@ Saving a list rewrites its entries: the fields Nexum doesn't edit (spawn chances
 
 ### Raw files
 
-`GameUserSettings.ini` or `Game.ini` as they are, for everything the other tabs don't cover (other `Game.ini` lists, mod sections).
+`GameUserSettings.ini` or `Game.ini` as they are, for everything the other tabs don't cover (other `Game.ini` lists, mod sections). `[…]` sections are green, keys light, values grey and comments in italics; lines are numbered, each section folds (arrow next to its number) and **Ctrl+F** searches the file. Long lines aren't wrapped: scroll horizontally.
 
 ### Before saving
 

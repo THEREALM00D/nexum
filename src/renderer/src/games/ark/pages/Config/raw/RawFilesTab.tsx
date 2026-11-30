@@ -3,7 +3,6 @@ import {
   Alert,
   Button,
   Stack,
-  TextField,
   ToggleButton,
   ToggleButtonGroup,
 } from "@mui/material";
@@ -18,7 +17,7 @@ import {
   appErrorMessage,
   errorMessage,
 } from "../../../../../utils/appErrorMessage";
-import { FONT_MONO } from "../../../../../theme";
+import IniEditor from "../../../../../components/common/IniEditor";
 
 type RawFile = "gus" | "game";
 
@@ -145,22 +144,12 @@ function RawFilesTab() {
         </Stack>
       </Stack>
       <LoadingSkeleton loading={loading} fullWidth>
-        <TextField
-          multiline
-          minRows={18}
-          maxRows={40}
+        <IniEditor
           value={text}
-          disabled={readOnly}
-          onChange={(event) => setText(event.target.value)}
+          onChange={setText}
+          readOnly={readOnly}
           placeholder={t("arkRawUi.empty")}
-          slotProps={{
-            htmlInput: {
-              spellCheck: false,
-              "aria-label":
-                file === "gus" ? "GameUserSettings.ini" : "Game.ini",
-            },
-          }}
-          sx={{ "& textarea": { typography: "code", fontFamily: FONT_MONO } }}
+          ariaLabel={file === "gus" ? "GameUserSettings.ini" : "Game.ini"}
         />
       </LoadingSkeleton>
     </Stack>
