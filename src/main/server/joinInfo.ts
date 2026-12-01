@@ -1,7 +1,8 @@
 import { networkInterfaces } from "os";
 import type { IpcContext } from "../ipc/context";
 import type { JoinInfo } from "../../shared/types";
-import { getGamePorts, getGameSearchName } from "../games/registry";
+import { getGamePorts } from "../games/registry";
+import { getGameSearchName } from "../games/searchNames";
 import { formatPortRange } from "../games/ports";
 import { AppError, networkError } from "../utils/appError";
 

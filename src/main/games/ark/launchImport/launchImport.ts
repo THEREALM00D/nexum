@@ -11,13 +11,9 @@ import {
   isSaveDirectory,
   validateArkLaunch,
 } from "../launchConfig";
-import {
-  lineSavedDirSuffix,
-  mapLaunchLine,
-  toInt,
-  type IniSetting,
-} from "./mapLaunchLine";
-import { parseLaunchLine } from "./parseLaunchLine";
+import { mapLaunchLine, type IniSetting } from "./mapLaunchLine";
+import { lineSavedDirSuffix } from "./lineSavedDir";
+import { parseLaunchLine, toInt } from "./parseLaunchLine";
 import { findWorldLocations } from "./worldLocations";
 import { findModSettings } from "./modSettings";
 
@@ -47,13 +43,13 @@ function mapLine(serverPath: string, line: string) {
 /**
  * Aperçu de l'import : config obtenue, monde le plus récent présélectionné
  * (sinon le dossier de la ligne), réglages qui iront dans l'INI.
- * Les conflits de ports sont ajoutés par le handler (il connaît les autres
- * serveurs).
+ * Les conflits de ports et de dossier de données sont ajoutés par le handler
+ * (il connaît les autres serveurs).
  */
 export function previewLaunchImport(
   serverPath: string,
   line: string,
-): Omit<ArkLaunchImport, "conflicts"> {
+): Omit<ArkLaunchImport, "conflicts" | "savedDirInUse"> {
   const mapped = mapLine(serverPath, line);
   const suffix = mapped.launch.savedDirSuffix;
   const worlds = findWorldLocations(serverPath, suffix, mapped.launch.map);

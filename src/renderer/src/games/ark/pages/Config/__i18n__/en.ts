@@ -76,7 +76,7 @@ export default {
       savedDirSuffix: {
         label: "Data folder (Saved_<name>)",
         description:
-          "Empty: the server uses ShooterGame/Saved. Otherwise ShooterGame/Saved_<name> (config, logs, worlds): several maps share one game install, each with its own settings and world. Letters, digits and _ only. Changing this name makes the server use another folder: nothing is moved.",
+          "Empty: the server uses ShooterGame/Saved. Otherwise ShooterGame/Saved_<name> (config, logs, worlds): several maps share one game install, each with its own settings and world. Letters, digits and _ only. A new folder takes over the current config, but not the world: nothing is moved.",
       },
       customArgs: {
         label: "Extra arguments",

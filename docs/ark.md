@@ -23,14 +23,14 @@ The **Configuration** page has four tabs: **Essentials**, **Game settings**, **L
 
 The tab that opens first, with everything you change most often:
 
-| Section                   | What it contains                                                        | Where it goes             |
-| ------------------------- | ----------------------------------------------------------------------- | ------------------------- |
-| Server                    | Session name, map, max players, PvE mode, accepted platforms            | INI file and command line |
-| Access and administration | Server password, admin password, RCON                                   | `GameUserSettings.ini`    |
-| Ports                     | Game port (UDP 7777), query port (UDP 27015), RCON port (TCP 27020)     | Command line              |
-| Creatures                 | Respawn wild creatures at each start (`-ForceRespawnDinos`)             | Command line              |
-| Cluster                   | ID, custom folder, block non-cluster transfers                          | Command line              |
-| Advanced                  | BattlEye, world folder (`AltSaveDirectoryName`), extra launch arguments | Command line              |
+| Section                   | What it contains                                                                                                                                                          | Where it goes             |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| Server                    | Session name, map, max players, PvE mode, accepted platforms                                                                                                              | INI file and command line |
+| Access and administration | Server password, admin password, RCON                                                                                                                                     | `GameUserSettings.ini`    |
+| Ports                     | Game port (UDP 7777), query port (UDP 27015), RCON port (TCP 27020)                                                                                                       | Command line              |
+| Creatures                 | Respawn wild creatures at each start (`-ForceRespawnDinos`)                                                                                                               | Command line              |
+| Cluster                   | ID, custom folder, block non-cluster transfers                                                                                                                            | Command line              |
+| Advanced                  | BattlEye, world folder (`AltSaveDirectoryName`), data folder (`-saveddirsuffix`, see [Several maps in one install](#several-maps-in-one-install)), extra launch arguments | Command line              |
 
 `GameUserSettings.ini` is in `ShooterGame\Saved\Config\WindowsServer` (`Saved_<name>` with a data folder, see [Several maps in one install](#several-maps-in-one-install)). Max players only works on the command line: the server ignores and overwrites the value in the INI file. A field left **empty** keeps the default value, shown in grey.
 
@@ -129,9 +129,9 @@ Each ARK install weighs 10 to 30 GB, and a map's world only a few GB. Several se
 2. In **Configuration → Essentials → Advanced**, give each one a different **Data folder** (for example `TheIsland`, `Ragnarok`). When two servers of the folder use the same one, a banner says so and suggests a name based on the map.
 3. Give them different ports (see below).
 
-With the data folder `Ragnarok`, the server uses `ShooterGame\Saved_Ragnarok\` instead of `ShooterGame\Saved\`: its own config (`GameUserSettings.ini`, `Game.ini`), its own log and its own worlds. Each map keeps its settings, and you can change or restart one without touching the others. Still shared: the game files, so updates (stop every server of the folder to update), and downloaded mods.
+With the data folder `Ragnarok`, the server uses `ShooterGame\Saved_Ragnarok\` instead of `ShooterGame\Saved\`: its own config (`GameUserSettings.ini`, `Game.ini`), its own log and its own worlds. Each map keeps its settings, and you can change or restart one without touching the others. Still shared: the game files and downloaded mods. Updating the game or verifying its files is refused while another server of the folder runs (SteamCMD would write over files in use): stop every server of the folder, update once (**Installation** page, or **Update stopped servers** on the **Servers** page), then start them again. A scheduled restart with update, or an update found while the server runs, waits in the same way: the server restarts without updating, and the log says why.
 
-Empty field: the server uses `Saved`, as before. Changing the name makes the server use another folder: nothing is moved. To merge existing installs, by hand for now: update one install, copy each other install's `ShooterGame\Saved` folder into it as `ShooterGame\Saved_<name>`, point the Nexum server to that folder and put `<name>` in its **Data folder**. Check that it starts and finds its world before deleting the old install.
+Empty field: the server uses `Saved`, as before. Changing the name makes the server use another folder, and nothing is moved: a new folder takes over the current config (name, passwords, settings) but starts a **new world**. To keep the world, copy the `SavedArks` folder (or your world folder) from the old folder into the new one before starting the server. To merge existing installs, by hand for now: update one install, copy each other install's `ShooterGame\Saved` folder into it as `ShooterGame\Saved_<name>`, point the Nexum server to that folder and put `<name>` in its **Data folder**. Check that it starts and finds its world before deleting the old install.
 
 ## Second server on the same PC
 
@@ -141,13 +141,13 @@ Use another game port **and** another query port (for example 7787 and 27016), p
 
 Stopping goes through RCON: Nexum asks the server to save, then sends `DoExit`; the server saves the world again and quits within about 20 seconds. Without RCON, the server can't be stopped cleanly (it ignores CTRL+Break, tested): Nexum stops it directly.
 
-The world is in `ShooterGame\Saved\SavedArks\<map>` (for example `TheIsland_WP\TheIsland_WP.ark`), or in `ShooterGame\Saved\<world folder>\<map>` when the **World folder** field (Configuration → Essentials, Advanced) is set. The game also keeps there up to 4 full copies of the world (`.arkrbf` files) and an anti-corruption copy (`.bak`). Nexum's [backups](backups.md) leave these copies out: a backup only contains the world itself, about 6 times smaller. Player profiles (`<EOS ID>.arkprofile`) can also be backed up on their own and restored one player at a time: see [ARK: player profiles](backups.md#ark-player-profiles).
+The world is in `ShooterGame\Saved\SavedArks\<map>` (for example `TheIsland_WP\TheIsland_WP.ark`), or in `ShooterGame\Saved\<world folder>\<map>` when the **World folder** field (Configuration → Essentials, Advanced) is set. With a data folder, `Saved` becomes `Saved_<name>`. The game also keeps there up to 4 full copies of the world (`.arkrbf` files) and an anti-corruption copy (`.bak`). Nexum's [backups](backups.md) leave these copies out: a backup only contains the world itself, about 6 times smaller. Player profiles (`<EOS ID>.arkprofile`) can also be backed up on their own and restored one player at a time: see [ARK: player profiles](backups.md#ark-player-profiles).
 
 Good to know: a server started by Nexum stops when Nexum quits. Nexum asks first and stops it cleanly (see [Quitting Nexum with servers online](installation.md#quitting-nexum-with-servers-online)).
 
 ## Logs
 
-Nexum follows the game's own log (`ShooterGame\Saved\Logs\ShooterGame.log`): the server writes nothing useful to its console. The debug lines of the game's analytics module are hidden on screen, and the usual Steam messages of a dedicated server are not shown as errors. The session file and the export (**Copy**, **Save**) contain everything. When you copy or save a log for a bug report, public IPs, player IDs and passwords found in the command line are hidden.
+Nexum follows the game's own log (`ShooterGame\Saved\Logs\ShooterGame.log`, `Saved_<name>` with a data folder): the server writes nothing useful to its console. The debug lines of the game's analytics module are hidden on screen, and the usual Steam messages of a dedicated server are not shown as errors. The session file and the export (**Copy**, **Save**) contain everything. When you copy or save a log for a bug report, public IPs, player IDs and passwords found in the command line are hidden.
 
 ## Players
 

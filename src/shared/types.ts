@@ -591,6 +591,7 @@ export type AppErrorCode =
   | "CONFIG_BACKUP_FAILED"
   | "CONFIG_RESTORE_FAILED"
   | "STEAMCMD_VERIFY_SERVER_RUNNING"
+  | "INSTALL_FOLDER_IN_USE"
   | "STEAMCMD_VERIFY_UPDATE_AVAILABLE"
   | "STEAMCMD_VERIFY_STEAM_LIBRARY"
   | "STEAMCMD_VERIFY_VERSION_UNKNOWN"
@@ -804,6 +805,8 @@ export interface ArkLaunchImport {
   worlds: ArkWorldLocation[];
   notices: ArkImportNotice[];
   conflicts: ArkImportPortConflict[];
+  /** Autre serveur de l'installation qui utilise déjà le dossier de données de la ligne. */
+  savedDirInUse: string | null;
   modSettings: ArkModSettings;
 }
 

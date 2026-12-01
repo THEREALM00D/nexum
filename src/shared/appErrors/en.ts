@@ -52,6 +52,8 @@ export const APP_ERRORS_EN: Record<AppErrorCode, string> = {
   ARK_SETTING_UNKNOWN: "Unknown setting: {{key}}",
   ARK_PROFILE_SERVER_RUNNING: "Stop the server to restore a player profile.",
   ARK_PROFILE_NOT_FOUND: "This profile backup no longer exists.",
+  INSTALL_FOLDER_IN_USE:
+    '"{{server}}" uses the same install and is still running: stop it before updating the game or verifying its files.',
   STEAMCMD_VERIFY_SERVER_RUNNING: "Stop the server to verify its files.",
   STEAMCMD_VERIFY_UPDATE_AVAILABLE:
     "A game update is available (build {{build}}): SteamCMD can only verify the latest version. Use Update, which also verifies the files.",

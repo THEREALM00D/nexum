@@ -18,6 +18,7 @@ import {
   arkGameUserSettingsPath,
 } from "../savedDir";
 import { savedDirInUseError } from "../config/savedDirInUse";
+import { seedConfigDir } from "../config/seedConfigDir";
 import { serversSharingFolder } from "../mods/usedMods";
 import {
   essentialFieldValues,
@@ -85,13 +86,16 @@ export function registerArkSettingsHandlers(ctx: IpcContext): void {
           patch.savedDirSuffix !== undefined &&
           savedDirInUseError(ctx, serverId, patch.savedDirSuffix);
         if (inUse) return { success: false, error: inUse };
+        const serverPath = ctx.getServerPath(serverId);
+        const suffix = patch.savedDirSuffix ?? current.savedDirSuffix;
+        // Nouveau dossier encore vide : il part de la config actuelle (nom,
+        // mots de passe, réglages), pas du défaut du jeu.
+        if (suffix !== current.savedDirSuffix)
+          seedConfigDir(serverPath, current.savedDirSuffix, suffix);
         // ⚠️ Dossier de la NOUVELLE config : un changement de dossier de
         // données et des réglages enregistrés ensemble vont dans le nouveau.
         const launchOptions = writeArkSettings(
-          arkConfigDir(
-            ctx.getServerPath(serverId),
-            patch.savedDirSuffix ?? current.savedDirSuffix,
-          ),
+          arkConfigDir(serverPath, suffix),
           rest,
           current.launchOptions,
           ini,

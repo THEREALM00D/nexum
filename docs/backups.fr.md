@@ -167,7 +167,7 @@ Le niveau, l'expérience et les engrammes d'un joueur sont dans son propre fichi
 - **Sauvegardes à garder par joueur** : de 1 à 100, 10 par défaut.
 - **Annoncer chaque sauvegarde en jeu** : un court message dans le chat (RCON) après une sauvegarde planifiée ou **Sauvegarder maintenant**, pas après une déconnexion.
 
-Chaque version contient le `.arkprofile` du joueur, son `.arktributetribe` et le fichier `.arktribe` de sa tribu, copiés tels quels dans `<dossier de sauvegarde>\player-profiles\<dossier du monde>\<carte>\<EOS ID>\<date>\` (`SavedArks`, ou le champ **Dossier du monde**). Les profils sont propres à chaque monde : une autre carte ou un autre dossier du monde affiche ses propres joueurs.
+Chaque version contient le `.arkprofile` du joueur, son `.arktributetribe` et le fichier `.arktribe` de sa tribu, copiés tels quels dans `<dossier de sauvegarde>\player-profiles\<dossier du monde>\<carte>\<EOS ID>\<date>\` (`SavedArks`, ou le champ **Dossier du monde**), sous `player-profiles\Saved_<nom>\` pour un serveur avec un [dossier de données](ark.fr.md#plusieurs-cartes-dans-une-seule-installation). Les profils sont propres à chaque monde : une autre carte ou un autre dossier du monde affiche ses propres joueurs.
 
 ### Restaurer un joueur
 

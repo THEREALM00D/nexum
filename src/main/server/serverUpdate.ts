@@ -3,6 +3,7 @@ import { isSteamLibraryInstall, STEAM_APP_IDS } from "../steamcmd/SteamCMD";
 import { backupBeforeUpdate } from "../backup/serverBackup";
 import { appError, appErrorLogText } from "../utils/appError";
 import { lt, managerLine } from "../i18n/logStrings";
+import { installInUseError } from "../servers/sharedInstall";
 
 // Mise à jour du jeu d'un serveur donné (pas du serveur actif) : redémarrage
 // planifié, mise à jour trouvée pendant que le serveur tourne, actions
@@ -87,6 +88,13 @@ export async function updateStoppedServer(
   onProgress?: (line: string) => void,
 ): Promise<ServerUpdateResult> {
   const report: string[] = [];
+  // Autre serveur lancé depuis la même installation (ARK, un `Saved_<nom>`
+  // par carte) : SteamCMD écrirait sur ses fichiers ouverts.
+  const inUse = installInUseError(ctx, ctx.getServerPath(serverId), serverId);
+  if (inUse) {
+    report.push(managerLine(lt().updateFailed(appErrorLogText(inUse))));
+    return { report, updated: false, error: inUse };
+  }
   try {
     await backupBeforeUpdate(ctx, serverId, (line) => report.push(line));
   } catch (error) {

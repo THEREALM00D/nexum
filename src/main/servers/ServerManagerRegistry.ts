@@ -4,7 +4,8 @@ import type { GameType, ServerConfig, ServerStatus } from "../../shared/types";
 import type { ServerRegistry } from "./ServerRegistry";
 import type { SessionLogStore } from "../logs/SessionLogStore";
 import { findServerProcess, type ProcInfo } from "./processMatch";
-import { getGameLogFile, matchesGameCommand } from "../games/registry";
+import { getGameLogFile } from "../games/registry";
+import { matchesGameCommand } from "../games/processCommands";
 import { AppError } from "../utils/appError";
 
 // Préfixe du nom de processus du serveur de chaque jeu (lanceur et
@@ -129,9 +130,9 @@ export class ServerManagerRegistry {
       // dossiers de données) : leur ligne de commande les départage.
       const proc = findServerProcess(
         procs.filter(
-          (p) =>
-            !adopted.has(p.pid) &&
-            matchesGameCommand(server.gameType, config, p.command),
+          (candidate) =>
+            !adopted.has(candidate.pid) &&
+            matchesGameCommand(server.gameType, config, candidate.command),
         ),
         prefix,
         server.path,

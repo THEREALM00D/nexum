@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { MenuItem, Stack, TextField, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import type { ArkLaunchImport, ArkWorldLocation } from "@shared/types";
+import { arkSavedDirName } from "@shared/arkSavedDir";
 import { formatDay } from "../../../../utils/format";
 import SectionTitle from "../../../../components/common/SectionTitle";
 import LaunchImportWarnings from "./LaunchImportWarnings";
@@ -115,6 +116,9 @@ export default function LaunchImportSummary({
         })}
       </Row>
       <Row label={t("arkLaunchImport.players")}>{launch.maxPlayers}</Row>
+      <Row label={t("arkLaunchImport.savedDir")}>
+        {arkSavedDirName(launch.savedDirSuffix)}
+      </Row>
       <Row label={t("arkLaunchImport.battlEye")}>
         {t(launch.battlEye ? "arkLaunchImport.yes" : "arkLaunchImport.no")}
       </Row>

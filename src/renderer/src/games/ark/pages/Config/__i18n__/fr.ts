@@ -78,7 +78,7 @@ export default {
       savedDirSuffix: {
         label: "Dossier de données (Saved_<nom>)",
         description:
-          "Vide : le serveur utilise ShooterGame/Saved. Sinon ShooterGame/Saved_<nom> (config, logs, mondes) : plusieurs cartes partagent une seule installation du jeu, chacune avec ses réglages et son monde. Lettres, chiffres et _ seulement. Changer ce nom fait utiliser un autre dossier : rien n'est déplacé.",
+          "Vide : le serveur utilise ShooterGame/Saved. Sinon ShooterGame/Saved_<nom> (config, logs, mondes) : plusieurs cartes partagent une seule installation du jeu, chacune avec ses réglages et son monde. Lettres, chiffres et _ seulement. Un nouveau dossier reprend la config actuelle, mais pas le monde : rien n'est déplacé.",
       },
       customArgs: {
         label: "Arguments supplémentaires",

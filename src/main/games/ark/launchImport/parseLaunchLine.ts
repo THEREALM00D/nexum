@@ -113,3 +113,15 @@ export function parseLaunchLine(line: string): ParsedLaunchLine {
   }
   return parsed;
 }
+
+/** Entier de la ligne ou de l'INI dans ses bornes, sinon undefined. */
+export const toInt = (
+  value: string | null | undefined,
+  min: number,
+  max: number,
+) => {
+  const number = Number((value ?? "").trim());
+  return Number.isInteger(number) && number >= min && number <= max
+    ? number
+    : undefined;
+};

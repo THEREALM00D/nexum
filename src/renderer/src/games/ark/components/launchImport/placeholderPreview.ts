@@ -22,5 +22,6 @@ export const PLACEHOLDER_PREVIEW: ArkLaunchImport = {
   ],
   notices: [],
   conflicts: [],
+  savedDirInUse: null,
   modSettings: { iniSections: [], files: [], serverApiPlugins: [] },
 };

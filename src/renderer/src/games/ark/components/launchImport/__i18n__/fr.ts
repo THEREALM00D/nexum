@@ -29,6 +29,7 @@ export default {
     ports: "Ports",
     portsValue: "jeu {{game}}/UDP, requête {{query}}/UDP, RCON {{rcon}}/TCP",
     players: "Joueurs max",
+    savedDir: "Dossier de données",
     battlEye: "BattlEye",
     yes: "Activé",
     no: "Désactivé",
@@ -46,6 +47,8 @@ export default {
     portLabels: { game: "jeu", query: "requête", rcon: "RCON" },
     conflictsHint:
       "Les deux serveurs ne pourront pas tourner en même temps : changez un des ports dans la page Configuration.",
+    savedDirInUse:
+      "« {{server}} » utilise déjà le dossier de données {{folder}} de cette installation : la reprise est refusée, sinon les deux serveurs partageraient leur config et leur monde. Choisissez une autre ligne, ou changez d'abord le dossier de données de « {{server}} ».",
     notices: "Non repris tel quel :",
     notice: {
       noMap: "La ligne n'indique pas de carte : TheIsland_WP par défaut.",

@@ -1,10 +1,12 @@
 import { Alert, Box } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import type { ArkLaunchImport } from "@shared/types";
+import { arkSavedDirName } from "@shared/arkSavedDir";
 
 /**
- * Ce que l'import signale : ports déjà pris par un serveur de Nexum,
- * plugins ServerAPI non chargés, options non reprises telles quelles.
+ * Ce que l'import signale : dossier de données ou ports déjà pris par un
+ * serveur de Nexum, plugins ServerAPI non chargés, options non reprises
+ * telles quelles.
  */
 export default function LaunchImportWarnings({
   preview,
@@ -28,6 +30,14 @@ export default function LaunchImportWarnings({
 
   return (
     <>
+      {preview.savedDirInUse && (
+        <Alert severity="error">
+          {t("arkLaunchImport.savedDirInUse", {
+            server: preview.savedDirInUse,
+            folder: arkSavedDirName(preview.launch.savedDirSuffix),
+          })}
+        </Alert>
+      )}
       {preview.conflicts.length > 0 && (
         <Alert severity="warning">
           {t("arkLaunchImport.conflicts", { list: conflicts })}{" "}

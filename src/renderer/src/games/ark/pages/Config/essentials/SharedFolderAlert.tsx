@@ -44,6 +44,7 @@ export default function SharedFolderAlert() {
   }, [serverId, settings.loading, settings.saving]);
 
   const mine = settings.valueOf(SUFFIX_ID).toLowerCase();
+  const folder = arkSavedDirName(settings.valueOf(SUFFIX_ID));
   const sharing = others.filter(
     (other) => other.savedDirSuffix.toLowerCase() === mine,
   );
@@ -75,9 +76,11 @@ export default function SharedFolderAlert() {
       }
     >
       {t("arkEssentials.sharedFolder.warning", {
+        count: sharing.length,
         servers: sharing.map((other) => other.name).join(", "),
-        folder: arkSavedDirName(mine ? settings.valueOf(SUFFIX_ID) : ""),
-      })}
+        folder,
+      })}{" "}
+      {t("arkEssentials.sharedFolder.newFolder", { folder })}
     </Alert>
   );
 }

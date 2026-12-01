@@ -13,6 +13,7 @@ import type { IpcContext } from "../../../ipc/context";
 import type { ArkProfileVersion } from "../../../../shared/types";
 import { getGameSavePath } from "../../registry";
 import { EOS_ID } from "./profileFile";
+import { arkSavedDirName } from "../../../../shared/arkSavedDir";
 
 /** Dossier d'une version : heure UTC, comme les ZIP du monde. */
 const VERSION_ID = /^(\d{4}-\d{2}-\d{2})_(\d{2})-(\d{2})-(\d{2})(?:-\d+)?$/;
@@ -30,16 +31,21 @@ export function worldDir(ctx: IpcContext, serverId: string): string {
 }
 
 /**
- * `<dossier des sauvegardes>/player-profiles/<dossier du monde>/<Carte>/`
- * (`SavedArks` ou `AltSaveDirectoryName`) : les profils d'un autre monde,
- * même de la même carte, sont d'autres personnages.
+ * `<dossier des sauvegardes>/player-profiles/[Saved_<nom>/]<dossier du
+ * monde>/<Carte>/` (`SavedArks` ou `AltSaveDirectoryName`) : les profils d'un
+ * autre monde, même de la même carte, sont d'autres personnages. Le dossier
+ * de données n'est ajouté que s'il y en a un : deux serveurs d'une
+ * installation avec un dossier de sauvegardes commun ne mélangent pas leurs
+ * versions, et celles d'un serveur sur `Saved` restent où elles étaient.
  * `BackupManager.list` ne lit que les `.zip` : ce dossier ne s'y mêle pas.
  */
 export function profilesDir(ctx: IpcContext, serverId: string): string {
   const world = worldDir(ctx, serverId);
+  const { savedDirSuffix } = ctx.getArkConfig(serverId);
   return join(
     ctx.getBackupDir(serverId),
     "player-profiles",
+    ...(savedDirSuffix ? [arkSavedDirName(savedDirSuffix)] : []),
     basename(dirname(world)),
     basename(world),
   );

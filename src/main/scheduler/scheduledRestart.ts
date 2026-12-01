@@ -6,6 +6,7 @@ import {
   type PendingUpdate,
 } from "../server/serverUpdate";
 import { appErrorLogText } from "../utils/appError";
+import { runningServerInFolder } from "../servers/sharedInstall";
 import { lt, managerLine } from "../i18n/logStrings";
 import {
   runCountdown,
@@ -47,7 +48,14 @@ export async function runScheduledRestart(
     // Arrêté à la main pendant la vérification (jusqu'à 30 s) : un
     // redémarrage le relancerait.
     if (manager.getStatus() !== "running" || manager.getPid() !== pid) return;
-    if (!pendingUpdate) {
+    // Autre serveur lancé depuis la même installation : la mise à jour
+    // attend (SteamCMD écrirait sur ses fichiers ouverts), simple redémarrage.
+    const folderBusy =
+      pendingUpdate &&
+      runningServerInFolder(ctx, ctx.getServerPath(serverId), serverId);
+    if (folderBusy)
+      manager.log(managerLine(lt().updateSkippedFolderInUse(folderBusy)));
+    if (!pendingUpdate || folderBusy) {
       await restartServer(ctx, serverId, log, stopConfig);
       return;
     }

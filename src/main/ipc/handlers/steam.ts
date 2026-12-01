@@ -5,6 +5,7 @@ import { isSteamLibraryInstall, STEAM_APP_IDS } from "../../steamcmd/SteamCMD";
 import { isVerifyingFiles, verifyGame } from "../../steamcmd/verifyFiles";
 import { backupBeforeUpdate } from "../../backup/serverBackup";
 import { appError } from "../../utils/appError";
+import { installInUseError } from "../../servers/sharedInstall";
 
 /**
  * Sauvegarde le monde du serveur actif avant de lancer SteamCMD (rien pour
@@ -46,6 +47,12 @@ export function registerSteamHandlers(ctx: IpcContext): void {
         };
       }
       ctx.setActiveServerPath(installPath);
+      const inUse = installInUseError(
+        ctx,
+        installPath,
+        ctx.getActiveServer()?.id,
+      );
+      if (inUse) return { success: false, error: inUse };
       const onProgress = (line: string) =>
         event.sender.send("steamcmd:progress", line);
       // Dossier qui contient déjà le serveur : c'est une mise à jour.
@@ -62,6 +69,14 @@ export function registerSteamHandlers(ctx: IpcContext): void {
     if (!installPath) {
       return { success: false, error: appError("NO_SERVER_PATH") };
     }
+    // Autre serveur lancé depuis la même installation (ARK, une carte par
+    // `Saved_<nom>`) : SteamCMD écrirait sur ses fichiers ouverts.
+    const inUse = installInUseError(
+      ctx,
+      installPath,
+      ctx.getActiveServer()?.id,
+    );
+    if (inUse) return { success: false, error: inUse };
     const onProgress = (line: string) =>
       event.sender.send("steamcmd:progress", line);
     const backupError = await backupActiveServer(ctx, onProgress);
@@ -84,6 +99,8 @@ export function registerSteamHandlers(ctx: IpcContext): void {
           success: false,
           error: appError("STEAMCMD_VERIFY_SERVER_RUNNING"),
         };
+      const inUse = installInUseError(ctx, installPath, serverId);
+      if (inUse) return { success: false, error: inUse };
       return verifyGame(
         ctx.steamcmd,
         serverId,

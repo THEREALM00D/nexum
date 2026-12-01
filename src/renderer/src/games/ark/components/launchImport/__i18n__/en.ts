@@ -29,6 +29,7 @@ export default {
     ports: "Ports",
     portsValue: "game {{game}}/UDP, query {{query}}/UDP, RCON {{rcon}}/TCP",
     players: "Max players",
+    savedDir: "Data folder",
     battlEye: "BattlEye",
     yes: "On",
     no: "Off",
@@ -46,6 +47,8 @@ export default {
     portLabels: { game: "game", query: "query", rcon: "RCON" },
     conflictsHint:
       "Both servers can't run at the same time: change one of the ports on the Configuration page.",
+    savedDirInUse:
+      '"{{server}}" already uses the data folder {{folder}} of this install: the import is refused, otherwise both servers would share their config and world. Pick another line, or change the data folder of "{{server}}" first.',
     notices: "Not taken over as is:",
     notice: {
       noMap: "The line has no map: TheIsland_WP by default.",

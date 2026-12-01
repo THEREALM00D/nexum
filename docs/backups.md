@@ -167,7 +167,7 @@ A player's level, experience and engrams are in their own profile file (`<EOS ID
 - **Backups to keep per player**: 1 to 100, 10 by default.
 - **Announce each backup in game**: a short chat message (RCON) after a scheduled backup or **Back up now**, not after a disconnection.
 
-Each version holds the player's `.arkprofile`, their `.arktributetribe` and their tribe's `.arktribe` file, copied as is in `<backup folder>\player-profiles\<world folder>\<map>\<EOS ID>\<date>\` (`SavedArks`, or the **World folder** field). Profiles are per world: another map or world folder shows its own players.
+Each version holds the player's `.arkprofile`, their `.arktributetribe` and their tribe's `.arktribe` file, copied as is in `<backup folder>\player-profiles\<world folder>\<map>\<EOS ID>\<date>\` (`SavedArks`, or the **World folder** field), under `player-profiles\Saved_<name>\` for a server with a [data folder](ark.md#several-maps-in-one-install). Profiles are per world: another map or world folder shows its own players.
 
 ### Restore one player
 

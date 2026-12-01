@@ -10,6 +10,11 @@ import { isNexumLaunchLine } from "../launchImport/parseLaunchLine";
 import { readServerPorts } from "../../../server/startServer";
 import { findPortClashes } from "../../../servers/portConflicts";
 import { arkServerConfig } from "../serverConfig";
+import { savedDirInUseError, savedDirOwner } from "../config/savedDirInUse";
+import {
+  launchLineSavedDirSuffix,
+  logSavedDirSuffix,
+} from "../launchImport/lineSavedDir";
 import {
   launchLineFromLogs,
   launchLineFromScript,
@@ -29,6 +34,8 @@ const isText = (value: unknown): value is string => typeof value === "string";
 export function registerArkLaunchImportHandlers(ctx: IpcContext): void {
   // Serveur déjà ajouté (onglet Essentiels) : ses logs écrits depuis son ajout
   // contiennent souvent la ligne de Nexum, pas celle de l'ancien outil.
+  // Logs d'un `Saved_<nom>` d'un autre serveur de Nexum de l'installation :
+  // écartés, sinon le nouveau serveur reprenait sa ligne et son dossier.
   ipcMain.handle(
     "ark:launchImport:fromLog",
     (
@@ -43,9 +50,15 @@ export function registerArkLaunchImportHandlers(ctx: IpcContext): void {
       return launchLineFromLogs(
         serverPath,
         (source) =>
-          server !== undefined &&
-          source.modifiedAt >= server.createdAt &&
-          isNexumLaunchLine(source.line),
+          savedDirOwner(
+            ctx,
+            serverPath,
+            logSavedDirSuffix(source.file),
+            serverId,
+          ) !== null ||
+          (server !== undefined &&
+            source.modifiedAt >= server.createdAt &&
+            isNexumLaunchLine(source.line)),
       );
     },
   );
@@ -82,7 +95,16 @@ export function registerArkLaunchImportHandlers(ctx: IpcContext): void {
         protocol,
         label,
       }));
-      return { ...preview, conflicts };
+      return {
+        ...preview,
+        conflicts,
+        savedDirInUse: savedDirOwner(
+          ctx,
+          serverPath,
+          preview.launch.savedDirSuffix,
+          serverId,
+        ),
+      };
     },
   );
 
@@ -97,6 +119,11 @@ export function registerArkLaunchImportHandlers(ctx: IpcContext): void {
       if (!serverPath) {
         return { success: false, error: appError("NO_SERVER_PATH") };
       }
+      // Avant toute écriture : l'INI irait dans le dossier d'un autre serveur.
+      const inUse =
+        isText(line) &&
+        savedDirInUseError(ctx, serverId, launchLineSavedDirSuffix(line));
+      if (inUse) return { success: false, error: inUse };
       try {
         const launch = applyLaunchImport(serverPath, line, saveDirectory);
         ctx.updateArkConfig(serverId, launch);
