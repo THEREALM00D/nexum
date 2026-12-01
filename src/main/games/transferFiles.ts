@@ -8,9 +8,10 @@ import {
 import { INI_REL_PATH as DW_INI } from "./dragonwilds/dedicatedServerIni";
 import { SERVER_JSON } from "./enshrouded/serverJson";
 import {
-  GAME_INI_REL_PATH,
-  GAME_USER_SETTINGS_REL_PATH,
-} from "./ark/gameUserSettingsIni";
+  arkConfigDir,
+  arkGameIniPath,
+  arkGameUserSettingsPath,
+} from "./ark/savedDir";
 import { arkServerConfig } from "./ark/serverConfig";
 import { valheimServerConfig } from "./valheim/serverConfig";
 import { ValheimModsManager } from "./valheim/ValheimModsManager";
@@ -107,13 +108,18 @@ const GAME_TRANSFERS: Record<GameType, GameTransfer> = {
     ],
   },
   ark: {
-    configFiles: (serverPath) => [
-      file(
-        "GameUserSettings.ini",
-        join(serverPath, GAME_USER_SETTINGS_REL_PATH),
-      ),
-      file("Game.ini", join(serverPath, GAME_INI_REL_PATH)),
-    ],
+    // Ceux du dossier de données du serveur (`Saved_<nom>`) : deux serveurs
+    // d'une même installation ont chacun les leurs.
+    configFiles: (serverPath, config) => {
+      const configDir = arkConfigDir(
+        serverPath,
+        config.arkConfig.savedDirSuffix,
+      );
+      return [
+        file("GameUserSettings.ini", arkGameUserSettingsPath(configDir)),
+        file("Game.ini", arkGameIniPath(configDir)),
+      ];
+    },
     // La carte choisie seulement, sans les copies de retour arrière du jeu.
     worldFilter: () => arkServerConfig.keepWorldFile,
   },

@@ -1,4 +1,3 @@
-import { join } from "path";
 import type {
   ArkSettingChange,
   ArkSettingsState,
@@ -11,11 +10,10 @@ import {
 } from "../../../../shared/arkSettings";
 import { AppError } from "../../../utils/appError";
 import {
-  GAME_INI_REL_PATH,
-  GAME_USER_SETTINGS_REL_PATH,
   setGameUserSettings,
   type GameUserSettingsKey,
 } from "../gameUserSettingsIni";
+import { arkGameIniPath, arkGameUserSettingsPath } from "../savedDir";
 import { readArkIni, writeArkIni, type ArkIniFile } from "./arkIniFile";
 import { normalizeSettingValue } from "./settingValue";
 import {
@@ -24,22 +22,24 @@ import {
   type IniFileKind,
 } from "./otherSettings";
 
-const FILE_PATHS: Record<IniFileKind, string> = {
-  gus: GAME_USER_SETTINGS_REL_PATH,
-  game: GAME_INI_REL_PATH,
+const FILE_PATHS: Record<IniFileKind, (configDir: string) => string> = {
+  gus: arkGameUserSettingsPath,
+  game: arkGameIniPath,
 };
 
-const readFile = (serverPath: string, kind: IniFileKind): ArkIniFile =>
-  readArkIni(join(serverPath, FILE_PATHS[kind]));
+// `configDir` : dossier de config du serveur (`arkConfigDir`, qui suit son
+// dossier de données `Saved_<nom>`).
+const readFile = (configDir: string, kind: IniFileKind): ArkIniFile =>
+  readArkIni(FILE_PATHS[kind](configDir));
 
 /** Valeurs écrites des réglages du catalogue, et réglages inconnus des fichiers. */
 export function readArkSettings(
-  serverPath: string,
+  configDir: string,
   launchOptions: Record<string, string>,
 ): ArkSettingsState {
   const files = {
-    gus: readFile(serverPath, "gus"),
-    game: readFile(serverPath, "game"),
+    gus: readFile(configDir, "gus"),
+    game: readFile(configDir, "game"),
   };
   const values: Record<string, string> = {};
   for (const setting of ARK_SETTINGS) {
@@ -76,7 +76,7 @@ function resolveSetting(id: unknown): ArkSettingDef {
  * remplaçaient le `.backup` par un état intermédiaire.
  */
 export function writeArkSettings(
-  serverPath: string,
+  configDir: string,
   changes: ArkSettingChange[],
   launchOptions: Record<string, string>,
   gameUserSettings: Partial<Record<GameUserSettingsKey, string>> = {},
@@ -108,19 +108,18 @@ export function writeArkSettings(
       else nextOptions[setting.key] = value;
       continue;
     }
-    const file =
-      touched.get(setting.file) ?? readFile(serverPath, setting.file);
+    const file = touched.get(setting.file) ?? readFile(configDir, setting.file);
     touched.set(setting.file, file);
     if (value === null) file.doc.remove(setting.section, setting.key);
     else file.doc.set(setting.section, setting.key, value);
   }
   if (Object.keys(gameUserSettings).length > 0) {
-    const file = touched.get("gus") ?? readFile(serverPath, "gus");
+    const file = touched.get("gus") ?? readFile(configDir, "gus");
     touched.set("gus", file);
     setGameUserSettings(file.doc, gameUserSettings);
   }
   for (const [kind, file] of touched) {
-    writeArkIni(join(serverPath, FILE_PATHS[kind]), file);
+    writeArkIni(FILE_PATHS[kind](configDir), file);
   }
   return nextOptions;
 }

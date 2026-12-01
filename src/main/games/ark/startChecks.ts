@@ -12,8 +12,8 @@ import {
  * choisi (clé absente), sans jamais repasser un `False` à `True`. RCON exige
  * un mot de passe admin : un mot de passe aléatoire est écrit s'il manque.
  */
-export function prepareArkStart(serverPath: string): string | null {
-  const values = readGameUserSettings(serverPath);
+export function prepareArkStart(configDir: string): string | null {
+  const values = readGameUserSettings(configDir);
   const changes: Partial<Record<GameUserSettingsKey, string>> = {};
   if (values.RCONEnabled === "") changes.RCONEnabled = "True";
   const rconEnabled =
@@ -22,7 +22,7 @@ export function prepareArkStart(serverPath: string): string | null {
     changes.ServerAdminPassword = randomBytes(12).toString("base64url");
   }
   if (Object.keys(changes).length > 0) {
-    writeGameUserSettings(serverPath, changes);
+    writeGameUserSettings(configDir, changes);
   }
   return null;
 }

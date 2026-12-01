@@ -1,4 +1,3 @@
-import { join } from "path";
 import type {
   ArkCraftingCost,
   ArkEngramLists,
@@ -8,7 +7,7 @@ import type {
   ArkSpawnLists,
   ArkStackSize,
 } from "../../../../../shared/types";
-import { GAME_INI_REL_PATH } from "../../gameUserSettingsIni";
+import { arkGameIniPath } from "../../savedDir";
 import { readArkIni, writeArkIni } from "../arkIniFile";
 import { readEngrams, writeEngrams } from "./engrams";
 import { writeSpawns } from "./spawns";
@@ -21,11 +20,9 @@ import {
   writeStats,
 } from "./statsAndStacks";
 
-const gameIniPath = (serverPath: string) => join(serverPath, GAME_INI_REL_PATH);
-
 /** Les listes éditables de Game.ini, et les entrées illisibles. */
-export function readGameLists(serverPath: string): ArkGameLists {
-  const { doc } = readArkIni(gameIniPath(serverPath));
+export function readGameLists(configDir: string): ArkGameLists {
+  const { doc } = readArkIni(arkGameIniPath(configDir));
   const stacks = readStackSizes(doc);
   const engrams = readEngrams(doc);
   const spawns = readSpawns(doc);
@@ -51,11 +48,11 @@ export function readGameLists(serverPath: string): ArkGameLists {
  * renderer ne les renvoie pas.
  */
 export function writeGameList(
-  serverPath: string,
+  configDir: string,
   list: ArkListName,
   data: unknown,
 ): void {
-  const path = gameIniPath(serverPath);
+  const path = arkGameIniPath(configDir);
   const file = readArkIni(path);
   const { doc } = file;
   switch (list) {

@@ -32,7 +32,7 @@ L'onglet ouvert à l'arrivée, avec tout ce qu'on règle le plus souvent :
 | Cluster                 | Identifiant, dossier personnalisé, blocage des transferts hors cluster                      | Ligne de commande                |
 | Avancé                  | BattlEye, dossier du monde (`AltSaveDirectoryName`), arguments de lancement supplémentaires | Ligne de commande                |
 
-`GameUserSettings.ini` se trouve dans `ShooterGame\Saved\Config\WindowsServer`. Les joueurs max ne fonctionnent que sur la ligne de commande : le serveur ignore et réécrit la valeur du fichier INI. Un champ laissé **vide** garde la valeur par défaut, affichée en gris.
+`GameUserSettings.ini` se trouve dans `ShooterGame\Saved\Config\WindowsServer` (`Saved_<nom>` avec un dossier de données, voir [Plusieurs cartes dans une seule installation](#plusieurs-cartes-dans-une-seule-installation)). Les joueurs max ne fonctionnent que sur la ligne de commande : le serveur ignore et réécrit la valeur du fichier INI. Un champ laissé **vide** garde la valeur par défaut, affichée en gris.
 
 **Plateformes acceptées** : `ALL` (défaut) = PC et consoles, cross-plateforme ; `PC` = PC seulement.
 
@@ -120,6 +120,18 @@ La carte **Rejoindre le serveur** du Dashboard affiche tout ce qu'il faut donner
 - **Nom à chercher dans le jeu** : le nom de session, dans la liste des serveurs non officiels.
 - **Même réseau** : `IP:7777`.
 - **Depuis Internet** : redirigez **UDP 7777** (le port de jeu) sur votre box vers ce PC, et appliquez la règle de pare-feu de la page **Réseau**.
+
+## Plusieurs cartes dans une seule installation
+
+Chaque installation d'ARK pèse 10 à 30 Go, et le monde d'une carte quelques Go seulement. Plusieurs serveurs peuvent utiliser **le même dossier d'installation**, chacun avec son **dossier de données** :
+
+1. Ajoutez un serveur par carte dans **Serveurs**, tous avec le même dossier.
+2. Dans **Configuration → Essentiels → Avancé**, donnez à chacun un **Dossier de données** différent (par exemple `TheIsland`, `Ragnarok`). Quand deux serveurs du dossier utilisent le même, un bandeau le signale et propose un nom d'après la carte.
+3. Donnez-leur des ports différents (voir ci-dessous).
+
+Avec le dossier de données `Ragnarok`, le serveur utilise `ShooterGame\Saved_Ragnarok\` au lieu de `ShooterGame\Saved\` : sa propre config (`GameUserSettings.ini`, `Game.ini`), son propre journal et ses propres mondes. Chaque carte garde ses réglages, et on peut en modifier ou en redémarrer une sans toucher aux autres. Restent partagés : les fichiers du jeu, donc les mises à jour (arrêtez tous les serveurs du dossier pour mettre à jour), et les mods téléchargés.
+
+Champ vide : le serveur utilise `Saved`, comme avant. Changer le nom fait utiliser un autre dossier : rien n'est déplacé. Pour regrouper des installations existantes, à la main pour l'instant : mettez une installation à jour, copiez le dossier `ShooterGame\Saved` de chaque autre installation dans celle-ci sous le nom `ShooterGame\Saved_<nom>`, faites pointer le serveur Nexum vers ce dossier et mettez `<nom>` dans son **Dossier de données**. Vérifiez qu'il démarre et retrouve son monde avant de supprimer l'ancienne installation.
 
 ## Deuxième serveur sur le même PC
 

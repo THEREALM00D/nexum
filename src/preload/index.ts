@@ -486,6 +486,8 @@ const api = {
       ipcRenderer.invoke("ark:rawIni:read", serverId, file),
     writeRaw: (serverId: string, file: string, text: string) =>
       ipcRenderer.invoke("ark:rawIni:write", serverId, file, text),
+    sharedFolder: (serverId: string) =>
+      ipcRenderer.invoke("ark:sharedFolder", serverId),
   },
   // Import de la ligne de lancement d'un serveur ARK existant
   arkLaunchImport: {

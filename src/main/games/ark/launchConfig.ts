@@ -1,5 +1,6 @@
 import type { ArkLaunchConfig, ArkMod } from "../../../shared/types";
 import { appError } from "../../utils/appError";
+import { isArkSavedDirSuffix } from "../../../shared/arkSavedDir";
 import { sanitizeLaunchOptions } from "./config/launchOptions";
 import { isModId, mergeLineMods, parseModIds } from "./mods/modIds";
 import {
@@ -24,6 +25,7 @@ export const DEFAULT_ARK_CONFIG: ArkLaunchConfig = {
   battlEye: true,
   customArgs: "",
   saveDirectory: "",
+  savedDirSuffix: "",
   mods: [],
   launchOptions: {},
 };
@@ -93,6 +95,11 @@ export function validateArkLaunch(
       name: String(launch.saveDirectory),
     });
   }
+  if (!isArkSavedDirSuffix(launch.savedDirSuffix)) {
+    return appError("ARK_SAVED_DIR_INVALID", {
+      name: String(launch.savedDirSuffix),
+    });
+  }
   if (!isPlayerCount(launch.maxPlayers)) {
     return appError("ARK_MAX_PLAYERS_INVALID", { max: ARK_MAX_PLAYERS });
   }
@@ -133,6 +140,11 @@ export function sanitizeArkLaunch(
     saveDirectory: pick(
       isSaveDirectory(merged.saveDirectory),
       merged.saveDirectory,
+      "",
+    ),
+    savedDirSuffix: pick(
+      isArkSavedDirSuffix(merged.savedDirSuffix),
+      merged.savedDirSuffix,
       "",
     ),
     mods: withPassiveOption(sanitizeArkMods(merged.mods), merged.launchOptions),

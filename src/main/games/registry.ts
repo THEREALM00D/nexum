@@ -16,6 +16,7 @@ import type { GamePort } from "./ports";
 import type { LogNoiseRules } from "../logs/logNoise";
 import { ENSHROUDED_LOG_NOISE } from "./enshrouded/logNoise";
 import { arkServerConfig } from "./ark/serverConfig";
+import { arkConfigDir } from "./ark/savedDir";
 import { prepareArkStart } from "./ark/startChecks";
 import { readGameUserSettings } from "./ark/gameUserSettingsIni";
 import { ARK_LOG_NOISE } from "./ark/logNoise";
@@ -67,16 +68,41 @@ export function buildGameArgs(gameType: GameType, cfg: ServerConfig): string[] {
 
 // Fichier de log que le jeu écrit lui-même, suivi par Nexum à la place de
 // stdout quand celui-ci est incomplet (Dragonwilds).
-const LOG_FILES: Partial<Record<GameType, (serverPath: string) => string>> = {
+const LOG_FILES: Partial<
+  Record<GameType, (serverPath: string, cfg: ServerConfig) => string>
+> = {
   dragonwilds: (p) => dragonwildsServerConfig.getLogFilePath(p),
-  ark: (serverPath) => arkServerConfig.getLogFilePath(serverPath),
+  ark: (serverPath, cfg) =>
+    arkServerConfig.getLogFilePath(serverPath, cfg.arkConfig),
 };
 
 export function getGameLogFile(
   gameType: GameType,
   serverPath: string,
+  cfg: ServerConfig,
 ): string | undefined {
-  return LOG_FILES[gameType]?.(serverPath);
+  return LOG_FILES[gameType]?.(serverPath, cfg);
+}
+
+// Processus d'un serveur quand plusieurs serveurs d'un même jeu partagent un
+// dossier : ARK, un dossier de données par serveur (`-saveddirsuffix=`), sinon
+// l'un adoptait le processus de l'autre. Ligne de commande illisible : accepté.
+const PROCESS_COMMANDS: Partial<
+  Record<GameType, (cfg: ServerConfig, command: string) => boolean>
+> = {
+  ark: (cfg, command) =>
+    (
+      /-saveddirsuffix=([A-Za-z0-9_]*)/i.exec(command)?.[1] ?? ""
+    ).toLowerCase() === cfg.arkConfig.savedDirSuffix.toLowerCase(),
+};
+
+export function matchesGameCommand(
+  gameType: GameType,
+  cfg: ServerConfig,
+  command: string | undefined,
+): boolean {
+  const matches = PROCESS_COMMANDS[gameType];
+  return !matches || !command || matches(cfg, command);
 }
 
 // Lignes techniques masquées à l'écran (fichier de session et export bruts).
@@ -117,7 +143,8 @@ const PREPARE: Partial<
 > = {
   dragonwilds: (p, cfg) => prepareDragonwildsStart(p, cfg.dragonwildsConfig),
   enshrouded: (p) => prepareEnshroudedStart(p),
-  ark: (serverPath) => prepareArkStart(serverPath),
+  ark: (serverPath, cfg) =>
+    prepareArkStart(arkConfigDir(serverPath, cfg.arkConfig.savedDirSuffix)),
 };
 
 /**
@@ -133,7 +160,7 @@ export function getLaunchSpec(
     exeName: GAME_SERVER_CONFIGS[gameType].exeName,
     args: buildGameArgs(gameType, cfg),
     env: getGameEnv(gameType),
-    logFile: getGameLogFile(gameType, serverPath),
+    logFile: getGameLogFile(gameType, serverPath, cfg),
     logNoise: getGameLogNoise(gameType),
     prepare: PREPARE[gameType]
       ? () => PREPARE[gameType]!(serverPath, cfg)
@@ -221,18 +248,21 @@ export function getGamePorts(
 // Nom sous lequel les joueurs cherchent le serveur dans le jeu (carte
 // « Rejoindre ») : Dragonwilds, le monde dans « Mondes → Public » (sensible
 // à la casse) ; Enshrouded, le serveur dans la liste « dédiés ».
-const SEARCH_NAMES: Partial<Record<GameType, (serverPath: string) => string>> =
-  {
-    dragonwilds: (p) => readDedicatedServerIni(p).DefaultWorldName,
-    enshrouded: (p) => {
-      try {
-        return readEnshroudedSettings(p).name;
-      } catch {
-        return "";
-      }
-    },
-    ark: (serverPath) => readGameUserSettings(serverPath).SessionName,
-  };
+const SEARCH_NAMES: Partial<
+  Record<GameType, (serverPath: string, cfg: ServerConfig) => string>
+> = {
+  dragonwilds: (p) => readDedicatedServerIni(p).DefaultWorldName,
+  enshrouded: (p) => {
+    try {
+      return readEnshroudedSettings(p).name;
+    } catch {
+      return "";
+    }
+  },
+  ark: (serverPath, cfg) =>
+    readGameUserSettings(arkConfigDir(serverPath, cfg.arkConfig.savedDirSuffix))
+      .SessionName,
+};
 
 // Fichiers du dossier des mondes à mettre dans une sauvegarde (défaut : tous).
 const BACKUP_FILTERS: Partial<
@@ -250,6 +280,7 @@ export function getGameBackupFilter(
 export function getGameSearchName(
   gameType: GameType,
   serverPath: string,
+  cfg: ServerConfig,
 ): string | undefined {
-  return SEARCH_NAMES[gameType]?.(serverPath) || undefined;
+  return SEARCH_NAMES[gameType]?.(serverPath, cfg) || undefined;
 }

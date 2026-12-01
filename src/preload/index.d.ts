@@ -39,6 +39,7 @@ import type {
   ArkModsState,
   ArkSettingsState,
   ArkSettingChange,
+  ArkFolderServer,
   ArkGameLists,
   ArkListName,
   ArkModSearchParams,
@@ -491,6 +492,7 @@ interface API {
       file: "gus" | "game",
       text: string,
     ) => Promise<{ success: boolean; error?: string }>;
+    sharedFolder: (serverId: string) => Promise<ArkFolderServer[]>;
   };
   arkLaunchImport: {
     fromLog: (

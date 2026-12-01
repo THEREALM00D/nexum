@@ -41,6 +41,19 @@ function modifiedAt(path: string): number | null {
   }
 }
 
+// `Saved` et chaque `Saved_<nom>` (`-saveddirsuffix`) : un serveur lancé
+// avec un dossier de données n'écrit rien dans `Saved/Logs`.
+const SAVED_FOLDER = /^Saved(_[A-Za-z0-9_]+)?$/i;
+
+function logFolders(serverPath: string): string[] {
+  const shooterGame = join(serverPath, "ShooterGame");
+  if (!existsSync(shooterGame)) return [];
+  return readdirSync(shooterGame, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && SAVED_FOLDER.test(entry.name))
+    .map((entry) => join(shooterGame, entry.name, "Logs"))
+    .filter((logs) => existsSync(logs));
+}
+
 /**
  * Ligne du log le plus récent qui en contient une, null sinon. Un log
  * illisible (renommé par le serveur pendant la lecture) est sauté, comme
@@ -50,14 +63,13 @@ export function launchLineFromLogs(
   serverPath: string,
   skip: (source: ArkLaunchLineSource) => boolean = () => false,
 ): ArkLaunchLineSource | null {
-  const logs = join(serverPath, "ShooterGame", "Saved", "Logs");
-  if (!existsSync(logs)) return null;
-  const files = readdirSync(logs)
-    .filter((name) => LOG_FILE.test(name))
-    .map((name) => ({
-      path: join(logs, name),
-      modifiedAt: modifiedAt(join(logs, name)),
-    }))
+  const files = logFolders(serverPath)
+    .flatMap((logs) =>
+      readdirSync(logs)
+        .filter((name) => LOG_FILE.test(name))
+        .map((name) => join(logs, name)),
+    )
+    .map((path) => ({ path, modifiedAt: modifiedAt(path) }))
     .filter((file): file is { path: string; modifiedAt: number } =>
       Number.isFinite(file.modifiedAt),
     )

@@ -7,6 +7,7 @@ import { useArkSettingsDraft } from "../settings/ArkSettingsContext";
 import SettingsSaveButtons from "../settings/components/SettingsSaveButtons";
 import ClusterSection from "./ClusterSection";
 import EssentialsSection from "./EssentialsSection";
+import SharedFolderAlert from "./SharedFolderAlert";
 import { ADVANCED_SECTION, ESSENTIAL_SECTIONS } from "./sections";
 
 /**
@@ -22,6 +23,7 @@ function EssentialsTab({ onOpenImport }: { onOpenImport: () => void }) {
   return (
     <Stack spacing={2}>
       <Alert severity="info">{t("arkEssentials.notice")}</Alert>
+      <SharedFolderAlert />
       {settings.running && (
         <Alert severity="warning">{t("configPage.lockedWhileRunning")}</Alert>
       )}

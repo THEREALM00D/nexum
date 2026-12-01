@@ -32,7 +32,7 @@ The tab that opens first, with everything you change most often:
 | Cluster                   | ID, custom folder, block non-cluster transfers                          | Command line              |
 | Advanced                  | BattlEye, world folder (`AltSaveDirectoryName`), extra launch arguments | Command line              |
 
-`GameUserSettings.ini` is in `ShooterGame\Saved\Config\WindowsServer`. Max players only works on the command line: the server ignores and overwrites the value in the INI file. A field left **empty** keeps the default value, shown in grey.
+`GameUserSettings.ini` is in `ShooterGame\Saved\Config\WindowsServer` (`Saved_<name>` with a data folder, see [Several maps in one install](#several-maps-in-one-install)). Max players only works on the command line: the server ignores and overwrites the value in the INI file. A field left **empty** keeps the default value, shown in grey.
 
 **Accepted platforms**: `ALL` (default) = PC and consoles, crossplay; `PC` = PC only.
 
@@ -120,6 +120,18 @@ The **Join the server** card on the Dashboard shows everything to give to your f
 - **Name to search for in game**: the session name, in the list of unofficial servers.
 - **Same network**: `IP:7777`.
 - **From the Internet**: forward **UDP 7777** (the game port) on your router to this PC, and apply the firewall rule on the **Network** page.
+
+## Several maps in one install
+
+Each ARK install weighs 10 to 30 GB, and a map's world only a few GB. Several servers can use **the same install folder**, each with its own **data folder**:
+
+1. Add one server per map in **Servers**, all with the same folder.
+2. In **Configuration → Essentials → Advanced**, give each one a different **Data folder** (for example `TheIsland`, `Ragnarok`). When two servers of the folder use the same one, a banner says so and suggests a name based on the map.
+3. Give them different ports (see below).
+
+With the data folder `Ragnarok`, the server uses `ShooterGame\Saved_Ragnarok\` instead of `ShooterGame\Saved\`: its own config (`GameUserSettings.ini`, `Game.ini`), its own log and its own worlds. Each map keeps its settings, and you can change or restart one without touching the others. Still shared: the game files, so updates (stop every server of the folder to update), and downloaded mods.
+
+Empty field: the server uses `Saved`, as before. Changing the name makes the server use another folder: nothing is moved. To merge existing installs, by hand for now: update one install, copy each other install's `ShooterGame\Saved` folder into it as `ShooterGame\Saved_<name>`, point the Nexum server to that folder and put `<name>` in its **Data folder**. Check that it starts and finds its world before deleting the old install.
 
 ## Second server on the same PC
 

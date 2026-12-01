@@ -11,6 +11,7 @@ import {
   isSaveDirectory,
 } from "../launchConfig";
 import type { ParsedLaunchLine } from "./parseLaunchLine";
+import { isArkSavedDirSuffix } from "../../../../shared/arkSavedDir";
 import { mergeLineMods, parseModIds } from "../mods/modIds";
 
 export interface IniSetting {
@@ -148,6 +149,11 @@ export function mapLaunchLine(
       winLiveMaxPlayers = numberOf(option.value, ARK_MAX_PLAYERS, option.raw);
     } else if (lower === "nobattleye") {
       launch.battlEye = false;
+    } else if (lower === "saveddirsuffix") {
+      // Dossier de données Saved_<nom> : config, logs et mondes y sont.
+      if (option.value && isArkSavedDirSuffix(option.value))
+        launch.savedDirSuffix = option.value;
+      else invalid(option.raw);
     } else if (lower === "mods" || lower === "passivemods") {
       // Découpé aux virgules (`-mods="1, 2"` existe) ; un ID invalide
       // empêcherait le démarrage : écarté, mais signalé.
@@ -194,4 +200,15 @@ export function mapLaunchLine(
   launch.customArgs = customArgs.join(" ");
   launch.mods = mergeLineMods([], lineMods, linePassiveMods);
   return { launch, ini, lineSaveDirectory, notices };
+}
+
+/**
+ * Dossier de données de la ligne (`-saveddirsuffix=`), avant tout le reste :
+ * l'INI à relire (port RCON, joueurs max) est dans ce dossier.
+ */
+export function lineSavedDirSuffix(parsed: ParsedLaunchLine): string {
+  const option = parsed.dash.find(
+    (candidate) => candidate.name.toLowerCase() === "saveddirsuffix",
+  );
+  return option?.value && isArkSavedDirSuffix(option.value) ? option.value : "";
 }

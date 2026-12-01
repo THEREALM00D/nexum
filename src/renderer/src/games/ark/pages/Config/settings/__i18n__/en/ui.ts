@@ -16,6 +16,11 @@ export default {
       creatures: "Creatures",
       cluster: "Cluster",
     },
+    sharedFolder: {
+      warning:
+        "{{servers}} also uses {{folder}} in this install: these servers would share their config and world. Give each one its own data folder.",
+      use: "Use {{folder}}",
+    },
     cluster: {
       enable: "Enable the cluster",
       enableHelper:

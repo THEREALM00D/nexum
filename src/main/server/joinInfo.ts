@@ -59,7 +59,7 @@ export function getJoinInfo(ctx: IpcContext, id: string): JoinInfo {
     port: forwarded[0]?.port ?? 0,
     portRange: formatPortRange(forwarded.map((p) => p.port)),
     crossplay: gameType === "valheim" && cfg.valheimConfig.crossplay,
-    searchName: getGameSearchName(gameType, path),
+    searchName: getGameSearchName(gameType, path, cfg),
   };
 }
 

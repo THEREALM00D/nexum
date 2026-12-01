@@ -4,6 +4,7 @@ import { arkModState } from "../../../shared/arkMods";
 import type { StopConfig } from "../../server/ServerManager";
 import type { GamePort } from "../ports";
 import { readRconSettings } from "./gameUserSettingsIni";
+import { arkConfigDir, arkLogsDir, arkSavedDir } from "./savedDir";
 import { splitArgsMods } from "./mods/argsMods";
 import { launchOptionArgs } from "./config/launchOptions";
 
@@ -17,9 +18,7 @@ export const arkServerConfig = {
   // dossier validés à la lecture de la config (sanitizeArkLaunch).
   getSavePath(serverPath: string, launchConfig: ArkLaunchConfig): string {
     return join(
-      serverPath,
-      "ShooterGame",
-      "Saved",
+      arkSavedDir(serverPath, launchConfig.savedDirSuffix),
       launchConfig.saveDirectory || "SavedArks",
       launchConfig.map,
     );
@@ -35,8 +34,11 @@ export const arkServerConfig = {
   // stdout est vide et stderr ne reçoit que le débogage de GameAnalytics :
   // Nexum suit le log du jeu, renommé en ShooterGame-backup-<date>.log à
   // chaque démarrage.
-  getLogFilePath(serverPath: string): string {
-    return join(serverPath, "ShooterGame", "Saved", "Logs", "ShooterGame.log");
+  getLogFilePath(serverPath: string, launchConfig: ArkLaunchConfig): string {
+    return join(
+      arkLogsDir(serverPath, launchConfig.savedDirSuffix),
+      "ShooterGame.log",
+    );
   },
 
   // ⚠️ ShooterGame.log recopie la ligne de commande en entier : les mots de
@@ -63,6 +65,9 @@ export const arkServerConfig = {
       options.join("?"),
       `-WinLiveMaxPlayers=${launchConfig.maxPlayers}`,
     ];
+    // Après -WinLiveMaxPlayers (2e jeton attendu par isNexumLaunchLine).
+    if (launchConfig.savedDirSuffix)
+      args.push(`-saveddirsuffix=${launchConfig.savedDirSuffix}`);
     if (!launchConfig.battlEye) args.push("-NoBattlEye");
     // Un seul -mods= (actifs) et un seul -passivemods= (passifs) : ceux de
     // la liste dans l'ordre, puis ceux encore écrits dans les arguments perso
@@ -91,7 +96,10 @@ export const arkServerConfig = {
   // CTRL+Pause est ignoré et taskkill tue sans sauvegarder (vérifié) : sans
   // RCON, arrêt direct, perte max = AutoSavePeriodMinutes (15 min).
   getStopConfig(serverPath: string, launchConfig: ArkLaunchConfig): StopConfig {
-    const rcon = readRconSettings(serverPath, launchConfig.rconPort);
+    const rcon = readRconSettings(
+      arkConfigDir(serverPath, launchConfig.savedDirSuffix),
+      launchConfig.rconPort,
+    );
     return rcon.enabled
       ? { rcon: { port: rcon.port, password: rcon.password } }
       : {};

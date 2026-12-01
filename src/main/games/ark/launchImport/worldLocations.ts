@@ -2,6 +2,7 @@ import { existsSync, readdirSync, statSync } from "fs";
 import { join } from "path";
 import type { ArkWorldLocation } from "../../../../shared/types";
 import { isSaveDirectory } from "../launchConfig";
+import { arkSavedDir } from "../savedDir";
 
 // Dossiers de Saved qui ne sont jamais un dossier de monde.
 const NOT_WORLDS = new Set([
@@ -22,9 +23,10 @@ const NOT_WORLDS = new Set([
  */
 export function findWorldLocations(
   serverPath: string,
+  savedDirSuffix: string,
   map: string,
 ): ArkWorldLocation[] {
-  const saved = join(serverPath, "ShooterGame", "Saved");
+  const saved = arkSavedDir(serverPath, savedDirSuffix);
   if (!existsSync(saved)) return [];
   const locations: ArkWorldLocation[] = [];
   for (const entry of readdirSync(saved, { withFileTypes: true })) {

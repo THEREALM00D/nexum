@@ -1,7 +1,7 @@
-import { join } from "path";
 import { ipcMain } from "electron/main";
 import type { IpcContext } from "../../../ipc/context";
 import type {
+  ArkFolderServer,
   ArkGameLists,
   ArkListName,
   ArkSettingChange,
@@ -11,11 +11,14 @@ import { appError } from "../../../utils/appError";
 import { arkConfigLockedError } from "./configLock";
 import { readIniText, writeIniText } from "../../../utils/iniText";
 import { backupBeforeWrite } from "../../../utils/ini";
+import { readGameUserSettings } from "../gameUserSettingsIni";
 import {
-  GAME_INI_REL_PATH,
-  GAME_USER_SETTINGS_REL_PATH,
-  readGameUserSettings,
-} from "../gameUserSettingsIni";
+  arkConfigDir,
+  arkGameIniPath,
+  arkGameUserSettingsPath,
+} from "../savedDir";
+import { savedDirInUseError } from "../config/savedDirInUse";
+import { serversSharingFolder } from "../mods/usedMods";
 import {
   essentialFieldValues,
   splitEssentialChanges,
@@ -26,9 +29,9 @@ import { readGameLists, writeGameList } from "../config/lists/gameLists";
 type Result = { success: boolean; error?: string };
 type RawFile = "gus" | "game";
 
-const RAW_PATHS: Record<RawFile, string> = {
-  gus: GAME_USER_SETTINGS_REL_PATH,
-  game: GAME_INI_REL_PATH,
+const RAW_PATHS: Record<RawFile, (configDir: string) => string> = {
+  gus: arkGameUserSettingsPath,
+  game: arkGameIniPath,
 };
 // Object.hasOwn : `file in RAW_PATHS` acceptait `toString` ou `__proto__`.
 const isRawFile = (file: unknown): file is RawFile =>
@@ -40,6 +43,12 @@ const isRawFile = (file: unknown): file is RawFile =>
 // refusée tant qu'il tourne.
 export function registerArkSettingsHandlers(ctx: IpcContext): void {
   const lockedError = (serverId: string) => arkConfigLockedError(ctx, serverId);
+  // Dossier de config du serveur : `Saved_<nom>` s'il a un dossier de données.
+  const configDirOf = (serverId: string) =>
+    arkConfigDir(
+      ctx.getServerPath(serverId),
+      ctx.getArkConfig(serverId).savedDirSuffix,
+    );
 
   // Champs de l'onglet Essentiels hors catalogue (config de lancement de
   // Nexum, nom, mots de passe, PvE, RCON) avec les réglages du catalogue :
@@ -48,13 +57,13 @@ export function registerArkSettingsHandlers(ctx: IpcContext): void {
     "ark:settings:read",
     (_, serverId: string): ArkSettingsState => {
       const launch = ctx.getArkConfig(serverId);
-      const serverPath = ctx.getServerPath(serverId);
-      const state = readArkSettings(serverPath, launch.launchOptions);
+      const configDir = configDirOf(serverId);
+      const state = readArkSettings(configDir, launch.launchOptions);
       return {
         ...state,
         values: {
           ...state.values,
-          ...essentialFieldValues(launch, readGameUserSettings(serverPath)),
+          ...essentialFieldValues(launch, readGameUserSettings(configDir)),
         },
       };
     },
@@ -67,14 +76,22 @@ export function registerArkSettingsHandlers(ctx: IpcContext): void {
       if (locked) return { success: false, error: locked };
       try {
         const current = ctx.getArkConfig(serverId);
-        const serverPath = ctx.getServerPath(serverId);
         // Tout est validé avant la 1re écriture (carte, ports, bornes).
         const { patch, ini, rest } = splitEssentialChanges(
           Array.isArray(changes) ? changes : [],
           current,
         );
+        const inUse =
+          patch.savedDirSuffix !== undefined &&
+          savedDirInUseError(ctx, serverId, patch.savedDirSuffix);
+        if (inUse) return { success: false, error: inUse };
+        // ⚠️ Dossier de la NOUVELLE config : un changement de dossier de
+        // données et des réglages enregistrés ensemble vont dans le nouveau.
         const launchOptions = writeArkSettings(
-          serverPath,
+          arkConfigDir(
+            ctx.getServerPath(serverId),
+            patch.savedDirSuffix ?? current.savedDirSuffix,
+          ),
           rest,
           current.launchOptions,
           ini,
@@ -87,8 +104,20 @@ export function registerArkSettingsHandlers(ctx: IpcContext): void {
     },
   );
 
+  // Autres serveurs ARK de la même installation et leur dossier de données :
+  // l'onglet Essentiels prévient quand deux d'entre eux partagent `Saved`.
+  ipcMain.handle("ark:sharedFolder", (_, serverId: string): ArkFolderServer[] =>
+    serversSharingFolder(ctx, serverId)
+      .filter((id) => id !== serverId)
+      .map((id) => ({
+        id,
+        name: ctx.servers.list().find((server) => server.id === id)?.name ?? id,
+        savedDirSuffix: ctx.getArkConfig(id).savedDirSuffix,
+      })),
+  );
+
   ipcMain.handle("ark:lists:read", (_, serverId: string): ArkGameLists =>
-    readGameLists(ctx.getServerPath(serverId)),
+    readGameLists(configDirOf(serverId)),
   );
 
   ipcMain.handle(
@@ -97,7 +126,7 @@ export function registerArkSettingsHandlers(ctx: IpcContext): void {
       const locked = lockedError(serverId);
       if (locked) return { success: false, error: locked };
       try {
-        writeGameList(ctx.getServerPath(serverId), list, data);
+        writeGameList(configDirOf(serverId), list, data);
         return { success: true };
       } catch (error) {
         return { success: false, error: String((error as Error).message) };
@@ -109,7 +138,7 @@ export function registerArkSettingsHandlers(ctx: IpcContext): void {
     "ark:rawIni:read",
     (_, serverId: string, file: RawFile): string => {
       if (!isRawFile(file)) return "";
-      const path = join(ctx.getServerPath(serverId), RAW_PATHS[file]);
+      const path = RAW_PATHS[file](configDirOf(serverId));
       return readIniText(path)?.text ?? "";
     },
   );
@@ -128,7 +157,7 @@ export function registerArkSettingsHandlers(ctx: IpcContext): void {
         };
       }
       try {
-        const path = join(ctx.getServerPath(serverId), RAW_PATHS[file]);
+        const path = RAW_PATHS[file](configDirOf(serverId));
         const current = readIniText(path);
         backupBeforeWrite(path);
         writeIniText(path, text, current ?? { encoding: "utf8", eol: "\r\n" });

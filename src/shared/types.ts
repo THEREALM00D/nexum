@@ -573,6 +573,8 @@ export type AppErrorCode =
   | "ARK_MAP_INVALID"
   | "ARK_PORTS_SAME"
   | "ARK_SAVE_DIR_INVALID"
+  | "ARK_SAVED_DIR_INVALID"
+  | "ARK_SAVED_DIR_IN_USE"
   | "ARK_MAX_PLAYERS_INVALID"
   | "ARK_MOD_ID_INVALID"
   | "ARK_MOD_NOT_FOUND"
@@ -701,6 +703,12 @@ export interface ArkLaunchConfig {
    * au lieu de `Saved/SavedArks/<Carte>` ("" = SavedArks, vérifié).
    */
   saveDirectory: string;
+  /**
+   * `-saveddirsuffix=<nom>` : dossier de données `ShooterGame/Saved_<nom>`
+   * (config, logs, mondes) ; vide = `Saved`. Plusieurs serveurs partagent
+   * ainsi une seule installation du jeu.
+   */
+  savedDirSuffix: string;
   /** Mods CurseForge, dans l'ordre de chargement (-mods=). */
   mods: ArkMod[];
   /**
@@ -749,6 +757,14 @@ export interface ArkImportNotice {
   code: ArkImportNoticeCode;
   /** Option concernée, telle qu'écrite sur la ligne. */
   detail: string;
+}
+
+/** Autre serveur ARK installé dans le même dossier (onglet Essentiels). */
+export interface ArkFolderServer {
+  id: string;
+  name: string;
+  /** Son dossier de données (`Saved_<nom>`), vide = `Saved`. */
+  savedDirSuffix: string;
 }
 
 /** Dossier qui contient déjà le monde de la carte (`<Carte>.ark`). */

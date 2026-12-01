@@ -346,7 +346,9 @@ export async function registerIpcHandlers(): Promise<IpcContext> {
     );
   const adoption = skipAdoption
     ? Promise.resolve()
-    : serverManagers.tryAdoptAll(broadcastLog).catch(() => {});
+    : serverManagers
+        .tryAdoptAll(broadcastLog, (id) => getServerConfig(id))
+        .catch(() => {});
 
   const ctx: IpcContext = {
     app,

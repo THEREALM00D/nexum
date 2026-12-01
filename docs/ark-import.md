@@ -18,7 +18,7 @@ The files of the folder stay as they are: `GameUserSettings.ini`, `Game.ini`, mo
 
 What only exists on the **launch line** of the old tool (map, ports, mods, options) has to be taken over. Nexum finds it on its own:
 
-- **Server log**: the server writes its whole launch line in `ShooterGame\Saved\Logs\ShooterGame.log` every time it starts. Nexum reads the most recent log that has one, skipping the lines Nexum itself started the server with. Nothing to do.
+- **Server log**: the server writes its whole launch line in `ShooterGame\Saved\Logs\ShooterGame.log` (or `Saved_<name>\Logs` if it was started with `-saveddirsuffix=<name>`, taken over as the **Data folder**) every time it starts. Nexum reads the most recent log that has one, skipping the lines Nexum itself started the server with. Nothing to do.
 - **Paste**: paste the line yourself (copied from the old tool).
 - **.bat file**: choose the `.bat` or `.cmd` file that starts the server.
 

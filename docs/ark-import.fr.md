@@ -18,7 +18,7 @@ Les fichiers du dossier restent tels quels : `GameUserSettings.ini`, `Game.ini`,
 
 Ce qui n'existe que sur la **ligne de lancement** de l'ancien outil (carte, ports, mods, options) doit être repris. Nexum la trouve tout seul :
 
-- **Log du serveur** : le serveur écrit sa ligne de lancement complète dans `ShooterGame\Saved\Logs\ShooterGame.log` à chaque démarrage. Nexum lit le log le plus récent qui en contient une, en passant les lignes avec lesquelles Nexum lui-même a démarré le serveur. Rien à faire.
+- **Log du serveur** : le serveur écrit sa ligne de lancement complète dans `ShooterGame\Saved\Logs\ShooterGame.log` (ou `Saved_<nom>\Logs` s'il était lancé avec `-saveddirsuffix=<nom>`, repris comme **Dossier de données**) à chaque démarrage. Nexum lit le log le plus récent qui en contient une, en passant les lignes avec lesquelles Nexum lui-même a démarré le serveur. Rien à faire.
 - **Coller** : collez la ligne vous-même (copiée depuis l'ancien outil).
 - **Fichier .bat** : choisissez le fichier `.bat` ou `.cmd` qui lance le serveur.
 

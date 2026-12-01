@@ -15,12 +15,14 @@ import {
   ConfigSavedContext,
   type ConfigTab,
 } from "./ConfigTabs";
+import { arkSavedDirName } from "@shared/arkSavedDir";
+import { arkConfigService } from "../../services/configService";
 
 const hidden = { display: "none" };
 // Plus large que les autres pages de config : tableaux des Listes.
 const PAGE_WIDTH = 960;
-const configFolder = (serverPath: string) =>
-  `${serverPath}/ShooterGame/Saved/Config/WindowsServer`;
+const configFolder = (serverPath: string, savedDirSuffix: string) =>
+  `${serverPath}/ShooterGame/${arkSavedDirName(savedDirSuffix)}/Config/WindowsServer`;
 
 /**
  * Configuration ARK : Essentiels (serveur, accès, ports, cluster… : même
@@ -88,7 +90,16 @@ export default function ArkConfig() {
                 title={t("arkConfig.title")}
                 subtitle={t("arkConfig.subtitle")}
                 onOpenFolder={() =>
-                  window.api.shell.openPath(configFolder(state.serverPath))
+                  void arkConfigService
+                    .readConfig()
+                    .then(({ savedDirSuffix }) =>
+                      window.api.shell.openPath(
+                        configFolder(
+                          state.serverPath,
+                          String(savedDirSuffix ?? ""),
+                        ),
+                      ),
+                    )
                 }
                 folderTooltip={t("config.openFolder")}
               />
