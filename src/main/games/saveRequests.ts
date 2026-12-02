@@ -7,7 +7,6 @@ import type { PalConfigParser } from "./palworld/PalConfigParser";
 import { palworldServerConfig } from "./palworld/serverConfig";
 import { PalworldApiClient } from "./palworld/PalworldApiClient";
 import { readRconSettings } from "./ark/gameUserSettingsIni";
-import { arkConfigDir } from "./ark/savedDir";
 import { ArkRconClient } from "./ark/ArkRconClient";
 
 /**
@@ -49,11 +48,7 @@ const SAVE_REQUESTS: Record<
   enshrouded: () => NO_COMMAND,
   // SaveWorld en RCON (synchrone), seulement si RCON est activé dans l'INI.
   ark: (serverPath, _palParser, serverConfig) => {
-    const launch = serverConfig.arkConfig;
-    const rcon = readRconSettings(
-      arkConfigDir(serverPath, launch.savedDirSuffix),
-      launch.rconPort,
-    );
+    const rcon = readRconSettings(serverPath, serverConfig.arkConfig.rconPort);
     if (!rcon.enabled) return { unavailable: "rconDisabled" };
     const client = new ArkRconClient(rcon.port, rcon.password);
     return { run: () => client.save() };

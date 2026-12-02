@@ -23,16 +23,16 @@ La page **Configuration** a quatre onglets : **Essentiels**, **Réglages de jeu*
 
 L'onglet ouvert à l'arrivée, avec tout ce qu'on règle le plus souvent :
 
-| Section                 | Contenu                                                                                                                                                                                                                                 | Où c'est écrit                   |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| Serveur                 | Nom de session, carte, joueurs max, mode PvE, plateformes acceptées                                                                                                                                                                     | Fichier INI et ligne de commande |
-| Accès et administration | Mot de passe du serveur, mot de passe admin, RCON                                                                                                                                                                                       | `GameUserSettings.ini`           |
-| Ports                   | Port de jeu (UDP 7777), port de requête (UDP 27015), port RCON (TCP 27020)                                                                                                                                                              | Ligne de commande                |
-| Créatures               | Recréer les créatures sauvages à chaque démarrage (`-ForceRespawnDinos`)                                                                                                                                                                | Ligne de commande                |
-| Cluster                 | Identifiant, dossier personnalisé, blocage des transferts hors cluster                                                                                                                                                                  | Ligne de commande                |
-| Avancé                  | BattlEye, dossier du monde (`AltSaveDirectoryName`), dossier de données (`-saveddirsuffix`, voir [Plusieurs cartes dans une seule installation](#plusieurs-cartes-dans-une-seule-installation)), arguments de lancement supplémentaires | Ligne de commande                |
+| Section                 | Contenu                                                                                     | Où c'est écrit                   |
+| ----------------------- | ------------------------------------------------------------------------------------------- | -------------------------------- |
+| Serveur                 | Nom de session, carte, joueurs max, mode PvE, plateformes acceptées                         | Fichier INI et ligne de commande |
+| Accès et administration | Mot de passe du serveur, mot de passe admin, RCON                                           | `GameUserSettings.ini`           |
+| Ports                   | Port de jeu (UDP 7777), port de requête (UDP 27015), port RCON (TCP 27020)                  | Ligne de commande                |
+| Créatures               | Recréer les créatures sauvages à chaque démarrage (`-ForceRespawnDinos`)                    | Ligne de commande                |
+| Cluster                 | Identifiant, dossier personnalisé, blocage des transferts hors cluster                      | Ligne de commande                |
+| Avancé                  | BattlEye, dossier du monde (`AltSaveDirectoryName`), arguments de lancement supplémentaires | Ligne de commande                |
 
-`GameUserSettings.ini` se trouve dans `ShooterGame\Saved\Config\WindowsServer` (`Saved_<nom>` avec un dossier de données, voir [Plusieurs cartes dans une seule installation](#plusieurs-cartes-dans-une-seule-installation)). Les joueurs max ne fonctionnent que sur la ligne de commande : le serveur ignore et réécrit la valeur du fichier INI. Un champ laissé **vide** garde la valeur par défaut, affichée en gris.
+`GameUserSettings.ini` se trouve dans `ShooterGame\Saved\Config\WindowsServer`. Les joueurs max ne fonctionnent que sur la ligne de commande : le serveur ignore et réécrit la valeur du fichier INI. Un champ laissé **vide** garde la valeur par défaut, affichée en gris.
 
 **Plateformes acceptées** : `ALL` (défaut) = PC et consoles, cross-plateforme ; `PC` = PC seulement.
 
@@ -121,18 +121,6 @@ La carte **Rejoindre le serveur** du Dashboard affiche tout ce qu'il faut donner
 - **Même réseau** : `IP:7777`.
 - **Depuis Internet** : redirigez **UDP 7777** (le port de jeu) sur votre box vers ce PC, et appliquez la règle de pare-feu de la page **Réseau**.
 
-## Plusieurs cartes dans une seule installation
-
-Chaque installation d'ARK pèse 10 à 30 Go, et le monde d'une carte quelques Go seulement. Plusieurs serveurs peuvent utiliser **le même dossier d'installation**, chacun avec son **dossier de données** :
-
-1. Ajoutez un serveur par carte dans **Serveurs**, tous avec le même dossier.
-2. Dans **Configuration → Essentiels → Avancé**, donnez à chacun un **Dossier de données** différent (par exemple `TheIsland`, `Ragnarok`). Quand deux serveurs du dossier utilisent le même, un bandeau le signale et propose un nom d'après la carte.
-3. Donnez-leur des ports différents (voir ci-dessous).
-
-Avec le dossier de données `Ragnarok`, le serveur utilise `ShooterGame\Saved_Ragnarok\` au lieu de `ShooterGame\Saved\` : sa propre config (`GameUserSettings.ini`, `Game.ini`), son propre journal et ses propres mondes. Chaque carte garde ses réglages, et on peut en modifier ou en redémarrer une sans toucher aux autres. Restent partagés : les fichiers du jeu et les mods téléchargés. Mettre à jour le jeu ou vérifier ses fichiers est refusé tant qu'un autre serveur du dossier tourne (SteamCMD écrirait sur des fichiers ouverts) : arrêtez tous les serveurs du dossier, mettez à jour une fois (page **Installation**, ou **Mettre à jour les serveurs arrêtés** dans la page **Serveurs**), puis redémarrez-les. Un redémarrage planifié avec mise à jour, ou une mise à jour trouvée pendant que le serveur tourne, attend de la même façon : le serveur redémarre sans mettre à jour, et le journal dit pourquoi.
-
-Champ vide : le serveur utilise `Saved`, comme avant. Changer le nom fait utiliser un autre dossier, sans rien déplacer : un nouveau dossier reprend la config actuelle (nom, mots de passe, réglages) mais démarre un **nouveau monde**. Pour garder le monde, copiez le dossier `SavedArks` (ou votre dossier du monde) de l'ancien dossier vers le nouveau avant de démarrer le serveur. Pour regrouper des installations existantes, à la main pour l'instant : mettez une installation à jour, copiez le dossier `ShooterGame\Saved` de chaque autre installation dans celle-ci sous le nom `ShooterGame\Saved_<nom>`, faites pointer le serveur Nexum vers ce dossier et mettez `<nom>` dans son **Dossier de données**. Vérifiez qu'il démarre et retrouve son monde avant de supprimer l'ancienne installation.
-
 ## Deuxième serveur sur le même PC
 
 Utilisez un autre port de jeu **et** un autre port de requête (par exemple 7787 et 27016), ainsi qu'un autre port RCON. Nexum refuse de démarrer un serveur dont les ports sont déjà utilisés par un autre serveur lancé (tous jeux confondus) et vous dit lequel.
@@ -141,13 +129,13 @@ Utilisez un autre port de jeu **et** un autre port de requête (par exemple 7787
 
 L'arrêt passe par RCON : Nexum demande au serveur de sauvegarder, puis envoie `DoExit` ; le serveur sauvegarde à nouveau le monde et quitte en 20 secondes environ. Sans RCON, le serveur ne peut pas être arrêté proprement (il ignore CTRL+Pause, testé) : Nexum l'arrête directement.
 
-Le monde est dans `ShooterGame\Saved\SavedArks\<carte>` (par exemple `TheIsland_WP\TheIsland_WP.ark`), ou dans `ShooterGame\Saved\<dossier du monde>\<carte>` quand le champ **Dossier du monde** (Configuration → Essentiels, Avancé) est rempli. Avec un dossier de données, `Saved` devient `Saved_<nom>`. Le jeu y garde aussi jusqu'à 4 copies complètes du monde (fichiers `.arkrbf`) et une copie anti-corruption (`.bak`). Les [sauvegardes](backups.fr.md) de Nexum laissent ces copies de côté : une sauvegarde ne contient que le monde lui-même, environ 6 fois plus petite. Les profils des joueurs (`<EOS ID>.arkprofile`) peuvent aussi être sauvegardés à part et restaurés un joueur à la fois : voir [ARK : profils des joueurs](backups.fr.md#ark--profils-des-joueurs).
+Le monde est dans `ShooterGame\Saved\SavedArks\<carte>` (par exemple `TheIsland_WP\TheIsland_WP.ark`), ou dans `ShooterGame\Saved\<dossier du monde>\<carte>` quand le champ **Dossier du monde** (Configuration → Essentiels, Avancé) est rempli. Le jeu y garde aussi jusqu'à 4 copies complètes du monde (fichiers `.arkrbf`) et une copie anti-corruption (`.bak`). Les [sauvegardes](backups.fr.md) de Nexum laissent ces copies de côté : une sauvegarde ne contient que le monde lui-même, environ 6 fois plus petite. Les profils des joueurs (`<EOS ID>.arkprofile`) peuvent aussi être sauvegardés à part et restaurés un joueur à la fois : voir [ARK : profils des joueurs](backups.fr.md#ark--profils-des-joueurs).
 
 Bon à savoir : un serveur démarré par Nexum s'arrête quand Nexum se ferme. Nexum vous le demande d'abord et l'arrête proprement (voir [Quitter Nexum avec des serveurs en ligne](installation.fr.md#quitter-nexum-avec-des-serveurs-en-ligne)).
 
 ## Logs
 
-Nexum suit le journal du jeu lui-même (`ShooterGame\Saved\Logs\ShooterGame.log`, `Saved_<nom>` avec un dossier de données) : le serveur n'écrit rien d'utile dans sa console. Les lignes de débogage du module de statistiques du jeu sont masquées à l'écran, et les messages Steam habituels d'un serveur dédié ne sont pas affichés comme des erreurs. Le fichier de la session et l'export (**Copier**, **Enregistrer**) contiennent tout. Quand vous copiez ou enregistrez un log pour un rapport de bug, les IP publiques, les identifiants des joueurs et les mots de passe trouvés dans la ligne de commande sont masqués.
+Nexum suit le journal du jeu lui-même (`ShooterGame\Saved\Logs\ShooterGame.log`) : le serveur n'écrit rien d'utile dans sa console. Les lignes de débogage du module de statistiques du jeu sont masquées à l'écran, et les messages Steam habituels d'un serveur dédié ne sont pas affichés comme des erreurs. Le fichier de la session et l'export (**Copier**, **Enregistrer**) contiennent tout. Quand vous copiez ou enregistrez un log pour un rapport de bug, les IP publiques, les identifiants des joueurs et les mots de passe trouvés dans la ligne de commande sont masqués.
 
 ## Joueurs
 

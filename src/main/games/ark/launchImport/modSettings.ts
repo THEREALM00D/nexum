@@ -2,11 +2,9 @@ import { existsSync, readdirSync } from "fs";
 import { join } from "path";
 import type { ArkModSettings } from "../../../../shared/types";
 import {
-  arkConfigDir,
-  arkGameIniPath,
-  arkGameUserSettingsPath,
-  arkSavedDir,
-} from "../savedDir";
+  GAME_INI_REL_PATH,
+  GAME_USER_SETTINGS_REL_PATH,
+} from "../gameUserSettingsIni";
 import { readArkIni } from "../config/arkIniFile";
 import { isModSection } from "../config/modSections";
 
@@ -32,16 +30,12 @@ const entriesOf = (folder: string): string[] => {
  * `Saved/SaveGames`, plugins ServerAPI. Pour le résumé de l'import (vérifié
  * sur une vraie install moddée).
  */
-export function findModSettings(
-  serverPath: string,
-  savedDirSuffix: string,
-): ArkModSettings {
-  const saved = arkSavedDir(serverPath, savedDirSuffix);
-  const configDir = arkConfigDir(serverPath, savedDirSuffix);
+export function findModSettings(serverPath: string): ArkModSettings {
+  const saved = join(serverPath, "ShooterGame", "Saved");
   return {
     iniSections: [
-      ...modSections(arkGameUserSettingsPath(configDir)),
-      ...modSections(arkGameIniPath(configDir)),
+      ...modSections(join(serverPath, GAME_USER_SETTINGS_REL_PATH)),
+      ...modSections(join(serverPath, GAME_INI_REL_PATH)),
     ],
     files: entriesOf(join(saved, "SaveGames")).map(
       (name) => `SaveGames/${name}`,

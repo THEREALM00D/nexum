@@ -138,12 +138,8 @@ export function useLaunchImport(serverPath: string, serverId: string | null) {
   };
 
   const previewing = line.trim() !== "" && line !== previewedLine;
-  // Dossier de données d'un autre serveur : rien à appliquer (refusé par le
-  // main, l'aperçu dit pourquoi).
   const state: LaunchImportState | null =
-    preview && line.trim() && !previewing && !preview.savedDirInUse
-      ? { line, saveDirectory }
-      : null;
+    preview && line.trim() && !previewing ? { line, saveDirectory } : null;
 
   return {
     loading,

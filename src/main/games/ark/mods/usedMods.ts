@@ -1,7 +1,10 @@
+import { resolve } from "path";
 import type { IpcContext } from "../../../ipc/context";
-import { serversInFolder } from "../../../servers/sharedInstall";
 import { splitArgsMods } from "./argsMods";
 import { isModId } from "./modIds";
+
+const samePath = (first: string, second: string) =>
+  resolve(first).toLowerCase() === resolve(second).toLowerCase();
 
 /**
  * Serveurs ARK de Nexum installés dans le même dossier que celui-ci (lui
@@ -12,15 +15,17 @@ export function serversSharingFolder(
   ctx: IpcContext,
   serverId: string,
 ): string[] {
-  const arkIds = new Set(
-    ctx.servers
-      .list()
-      .filter((server) => server.gameType === "ark")
-      .map((server) => server.id),
-  );
-  return serversInFolder(ctx, ctx.getServerPath(serverId)).filter((id) =>
-    arkIds.has(id),
-  );
+  const serverPath = ctx.getServerPath(serverId);
+  if (!serverPath) return [];
+  return ctx.servers
+    .list()
+    .filter(
+      (server) =>
+        server.gameType === "ark" &&
+        (server.id === serverId ||
+          samePath(ctx.getServerPath(server.id), serverPath)),
+    )
+    .map((server) => server.id);
 }
 
 /**

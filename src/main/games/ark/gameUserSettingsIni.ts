@@ -1,5 +1,20 @@
+import { join } from "path";
 import { readArkIni, writeArkIni } from "./config/arkIniFile";
-import { arkGameUserSettingsPath } from "./savedDir";
+
+export const GAME_USER_SETTINGS_REL_PATH = join(
+  "ShooterGame",
+  "Saved",
+  "Config",
+  "WindowsServer",
+  "GameUserSettings.ini",
+);
+export const GAME_INI_REL_PATH = join(
+  "ShooterGame",
+  "Saved",
+  "Config",
+  "WindowsServer",
+  "Game.ini",
+);
 
 // Clés éditées par Nexum, par section. MaxPlayers n'en fait pas partie : le
 // serveur le réécrit au démarrage d'après -WinLiveMaxPlayers (vérifié), et
@@ -36,14 +51,17 @@ const DEFAULTS: Record<GameUserSettingsKey, string> = {
   SessionName: "",
 };
 
+const gameUserSettingsPath = (serverPath: string) =>
+  join(serverPath, GAME_USER_SETTINGS_REL_PATH);
+
 /**
  * Valeurs brutes (chaînes) des clés gérées de GameUserSettings.ini, sans
  * tenir compte de la casse (`serverPVE=True` est lu comme ServerPVE).
  */
 export function readGameUserSettings(
-  configDir: string,
+  serverPath: string,
 ): Record<GameUserSettingsKey, string> {
-  const { doc } = readArkIni(arkGameUserSettingsPath(configDir));
+  const { doc } = readArkIni(gameUserSettingsPath(serverPath));
   const values = { ...DEFAULTS };
   for (const [section, keys] of Object.entries(SECTION_KEYS)) {
     for (const key of keys) {
@@ -60,10 +78,10 @@ export function readGameUserSettings(
  * gère pas. Un retour à la ligne dans une valeur ajouterait une clé : retiré.
  */
 export function writeGameUserSettings(
-  configDir: string,
+  serverPath: string,
   pairs: Partial<Record<GameUserSettingsKey, string>>,
 ): void {
-  const path = arkGameUserSettingsPath(configDir);
+  const path = gameUserSettingsPath(serverPath);
   const file = readArkIni(path);
   setGameUserSettings(file.doc, pairs);
   writeArkIni(path, file);
@@ -97,10 +115,10 @@ export interface RconSettings {
  * sert si la clé manque.
  */
 export function readRconSettings(
-  configDir: string,
+  serverPath: string,
   fallbackPort: number,
 ): RconSettings {
-  const values = readGameUserSettings(configDir);
+  const values = readGameUserSettings(serverPath);
   const password = values.ServerAdminPassword;
   const port = Number(values.RCONPort);
   return {

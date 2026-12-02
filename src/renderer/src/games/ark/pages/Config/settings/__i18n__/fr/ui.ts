@@ -16,15 +16,6 @@ export default {
       creatures: "Créatures",
       cluster: "Cluster",
     },
-    sharedFolder: {
-      warning_one:
-        "{{servers}} utilise aussi {{folder}} dans cette installation : ces serveurs partagent leur config et leur monde. Donnez à chacun son dossier de données.",
-      warning_other:
-        "{{servers}} utilisent aussi {{folder}} dans cette installation : ces serveurs partagent leur config et leur monde. Donnez à chacun son dossier de données.",
-      newFolder:
-        "Un nouveau dossier reprend la config actuelle (nom, mots de passe, réglages) mais démarre un nouveau monde : l'ancien reste dans {{folder}}. Pour le garder, copiez son dossier SavedArks dans le nouveau avant de démarrer.",
-      use: "Utiliser {{folder}}",
-    },
     cluster: {
       enable: "Activer le cluster",
       enableHelper:

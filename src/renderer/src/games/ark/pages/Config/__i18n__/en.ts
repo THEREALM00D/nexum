@@ -71,12 +71,7 @@ export default {
       saveDirectory: {
         label: "World folder (AltSaveDirectoryName)",
         description:
-          "Empty: the world is in <data folder>/SavedArks/<map>. Otherwise in <data folder>/<folder>/<map>, for example for several servers of the same map in a cluster. Changing this folder doesn't move the world.",
-      },
-      savedDirSuffix: {
-        label: "Data folder (Saved_<name>)",
-        description:
-          "Empty: the server uses ShooterGame/Saved. Otherwise ShooterGame/Saved_<name> (config, logs, worlds): several maps share one game install, each with its own settings and world. Letters, digits and _ only. A new folder takes over the current config, but not the world: nothing is moved.",
+          "Empty: the world is in Saved/SavedArks/<map>. Otherwise in Saved/<folder>/<map>, for example for several servers of the same map in a cluster. Changing this folder doesn't move the world.",
       },
       customArgs: {
         label: "Extra arguments",

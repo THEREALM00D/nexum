@@ -184,10 +184,6 @@ const FR = {
     "Redémarrage pour la mise à jour annulé : le serveur a été arrêté ou relancé entre-temps, ou la vérification a été désactivée.",
   updateRetryPaused: (build: string) =>
     `La mise à jour vers le build ${build} a échoué : pas de nouvel essai automatique pendant que le serveur tourne (il reprendra pour un build plus récent, au redémarrage planifié si « Mettre à jour le jeu au moment du redémarrage » est coché, ou au prochain lancement de Nexum).`,
-  updateWaitsForFolder: (build: string, server: string) =>
-    `Mise à jour du jeu disponible (build ${build}), pas encore installée : « ${server} » utilise la même installation et tourne encore. Nouvel essai à la prochaine vérification.`,
-  updateSkippedFolderInUse: (server: string) =>
-    `Mise à jour du jeu ignorée : « ${server} » utilise la même installation et tourne encore. Simple redémarrage.`,
   updateFoundWhileRunning: (from: string, to: string, minutes: number) =>
     `Mise à jour du jeu disponible (build ${from} → ${to}) : redémarrage dans ${minutes} min.`,
   bulkStepFailed: (reason: string) =>
@@ -402,10 +398,6 @@ const EN: typeof FR = {
     "Restart for the update cancelled: the server was stopped or restarted in the meantime, or the check was turned off.",
   updateRetryPaused: (build) =>
     `The update to build ${build} failed: no new automatic attempt while the server runs (it resumes for a newer build, at the scheduled restart if "Update the game at restart time" is on, or the next time Nexum starts).`,
-  updateWaitsForFolder: (build, server) =>
-    `Game update available (build ${build}), not installed yet: "${server}" uses the same install and is still running. New attempt at the next check.`,
-  updateSkippedFolderInUse: (server) =>
-    `Game update skipped: "${server}" uses the same install and is still running. Plain restart.`,
   updateFoundWhileRunning: (from, to, minutes) =>
     `Game update available (build ${from} → ${to}): restarting in ${minutes} min.`,
   bulkStepFailed: (reason) => `Action on all servers failed: ${reason}`,

@@ -1,11 +1,10 @@
 import si from "systeminformation";
 import { ServerManager } from "../server/ServerManager";
-import type { GameType, ServerConfig, ServerStatus } from "../../shared/types";
+import type { GameType, ServerStatus } from "../../shared/types";
 import type { ServerRegistry } from "./ServerRegistry";
 import type { SessionLogStore } from "../logs/SessionLogStore";
 import { findServerProcess, type ProcInfo } from "./processMatch";
 import { getGameLogFile } from "../games/registry";
-import { matchesGameCommand } from "../games/processCommands";
 import { AppError } from "../utils/appError";
 
 // Préfixe du nom de processus du serveur de chaque jeu (lanceur et
@@ -108,7 +107,6 @@ export class ServerManagerRegistry {
    */
   async tryAdoptAll(
     onLog: (serverId: string, line: string) => void,
-    configOf: (serverId: string) => ServerConfig,
   ): Promise<void> {
     let procs: ProcInfo[];
     try {
@@ -125,15 +123,8 @@ export class ServerManagerRegistry {
       // accepté seulement s'il n'y a aucun doute sur le serveur concerné.
       const onlyOfItsGame =
         servers.filter((s) => s.gameType === server.gameType).length === 1;
-      const config = configOf(server.id);
-      // Plusieurs serveurs d'un jeu dans le même dossier (ARK et ses
-      // dossiers de données) : leur ligne de commande les départage.
       const proc = findServerProcess(
-        procs.filter(
-          (candidate) =>
-            !adopted.has(candidate.pid) &&
-            matchesGameCommand(server.gameType, config, candidate.command),
-        ),
+        procs.filter((p) => !adopted.has(p.pid)),
         prefix,
         server.path,
         onlyOfItsGame,
@@ -142,7 +133,7 @@ export class ServerManagerRegistry {
       const adoptedNow = this.getOrCreate(server.id).adopt(
         proc.pid,
         (line) => onLog(server.id, line),
-        getGameLogFile(server.gameType, server.path, config),
+        getGameLogFile(server.gameType, server.path),
       );
       if (adoptedNow) adopted.add(proc.pid);
     }

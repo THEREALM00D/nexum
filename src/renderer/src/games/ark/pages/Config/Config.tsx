@@ -4,8 +4,6 @@ import { useTranslation } from "react-i18next";
 import FormPage from "../../../../components/common/FormPage";
 import PageHeader from "../../../../components/common/PageHeader";
 import { useServer } from "../../../../context/ServerContext";
-import { useNotification } from "../../../../context/NotificationContext";
-import { errorMessage } from "../../../../utils/appErrorMessage";
 import SettingsTab from "./settings/SettingsTab";
 import { ArkSettingsProvider } from "./settings/ArkSettingsContext";
 import EssentialsTab from "./essentials/EssentialsTab";
@@ -17,14 +15,12 @@ import {
   ConfigSavedContext,
   type ConfigTab,
 } from "./ConfigTabs";
-import { arkSavedDirName } from "@shared/arkSavedDir";
-import { arkConfigService } from "../../services/configService";
 
 const hidden = { display: "none" };
 // Plus large que les autres pages de config : tableaux des Listes.
 const PAGE_WIDTH = 960;
-const configFolder = (serverPath: string, savedDirSuffix: string) =>
-  `${serverPath}/ShooterGame/${arkSavedDirName(savedDirSuffix)}/Config/WindowsServer`;
+const configFolder = (serverPath: string) =>
+  `${serverPath}/ShooterGame/Saved/Config/WindowsServer`;
 
 /**
  * Configuration ARK : Essentiels (serveur, accès, ports, cluster… : même
@@ -39,7 +35,6 @@ const configFolder = (serverPath: string, savedDirSuffix: string) =>
 export default function ArkConfig() {
   const { t } = useTranslation();
   const { state } = useServer();
-  const { notify } = useNotification();
   const [tab, setTab] = useState<ConfigTab>("essentials");
   const [visited, setVisited] = useState<Set<ConfigTab>>(
     () => new Set(["essentials"]),
@@ -93,18 +88,7 @@ export default function ArkConfig() {
                 title={t("arkConfig.title")}
                 subtitle={t("arkConfig.subtitle")}
                 onOpenFolder={() =>
-                  void arkConfigService
-                    .readConfig()
-                    .then(({ savedDirSuffix }) =>
-                      window.api.shell.openPath(
-                        configFolder(
-                          state.serverPath,
-                          String(savedDirSuffix ?? ""),
-                        ),
-                      ),
-                    )
-                    // INI illisible (verrouillé) : sinon le clic ne faisait rien.
-                    .catch((error) => notify(errorMessage(t, error), "error"))
+                  window.api.shell.openPath(configFolder(state.serverPath))
                 }
                 folderTooltip={t("config.openFolder")}
               />

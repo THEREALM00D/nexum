@@ -40,10 +40,6 @@ export const APP_ERRORS_FR: Record<AppErrorCode, string> = {
     "Impossible de joindre RCON sur le port {{port}}. Vérifiez que le serveur a fini de démarrer et que RCON est activé dans la page Configuration.",
   ARK_MAP_INVALID:
     "Nom de carte invalide : {{map}}. Lettres, chiffres et « _ » seulement, par exemple Svartalfheim_WP.",
-  ARK_SAVED_DIR_INVALID:
-    "Nom du dossier de données invalide : « {{name}} ». Lettres, chiffres et _ seulement.",
-  ARK_SAVED_DIR_IN_USE:
-    "Le dossier de données « {{name}} » est déjà utilisé par « {{server}} », dans la même installation.",
   ARK_SAVE_DIR_INVALID:
     "Dossier du monde invalide : {{name}}. Lettres, chiffres et « _ » seulement, ou vide pour SavedArks.",
   ARK_MAX_PLAYERS_INVALID: "Nombre de joueurs invalide (1 à {{max}}).",
@@ -57,8 +53,6 @@ export const APP_ERRORS_FR: Record<AppErrorCode, string> = {
   ARK_PROFILE_SERVER_RUNNING:
     "Arrêtez le serveur pour restaurer le profil d'un joueur.",
   ARK_PROFILE_NOT_FOUND: "Cette sauvegarde de profil n'existe plus.",
-  INSTALL_FOLDER_IN_USE:
-    "« {{server}} » utilise la même installation et tourne encore : arrêtez-le avant de mettre à jour le jeu ou de vérifier ses fichiers.",
   STEAMCMD_VERIFY_SERVER_RUNNING:
     "Arrêtez le serveur pour vérifier ses fichiers.",
   STEAMCMD_VERIFY_UPDATE_AVAILABLE:

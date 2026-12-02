@@ -66,6 +66,6 @@ Code NTSTATUS (≥ `0xC0000000`) affiché en hexadécimal et nommé (`crashNames
 
 IPC `server:getJoinInfo`, `server:getPublicIp` ; composant `components/server/JoinServerCard.tsx`.
 
-- IP locale + port de jeu + ports UDP à rediriger (`getGamePorts`, `forward: true` uniquement, jamais RCON/REST ; `formatPortRange` → `2456-2458` ou `7777, 8888`), code crossplay Valheim lu dans les logs (`join code X`), nom à chercher dans le jeu (`JoinInfo.searchName`, `SEARCH_NAMES` dans `src/main/games/searchNames.ts`).
+- IP locale + port de jeu + ports UDP à rediriger (`getGamePorts`, `forward: true` uniquement, jamais RCON/REST ; `formatPortRange` → `2456-2458` ou `7777, 8888`), code crossplay Valheim lu dans les logs (`join code X`), nom à chercher dans le jeu (`JoinInfo.searchName`, `SEARCH_NAMES` dans `src/main/games/registry.ts`).
 - **IP publique uniquement au clic** (`api.ipify.org`, cache 10 min, déclaré dans `docs/code-signing*.md`) : jamais automatiquement.
 - `localIpv4()` classe les cartes réseau au lieu d'exclure par nom : ⚠️ un commutateur Hyper-V **externe** « vEthernet (…) » porte la vraie IP du PC ; seuls « Default Switch », WSL, VirtualBox, VMware, VPN… sont pénalisés. Préférence 192.168.x.x > 10.x > 172.16-31.

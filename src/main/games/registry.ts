@@ -7,6 +7,8 @@ import { dragonwildsServerConfig } from "./dragonwilds/serverConfig";
 import { prepareDragonwildsStart } from "./dragonwilds/startChecks";
 import { enshroudedServerConfig } from "./enshrouded/serverConfig";
 import { prepareEnshroudedStart } from "./enshrouded/startChecks";
+import { readSettings as readEnshroudedSettings } from "./enshrouded/serverJson";
+import { readDedicatedServerIni } from "./dragonwilds/dedicatedServerIni";
 import type { PalConfigParser } from "./palworld/PalConfigParser";
 import type { AstroConfigParser } from "./astroneer/AstroConfigParser";
 import type { StopConfig } from "../server/ServerManager";
@@ -14,8 +16,8 @@ import type { GamePort } from "./ports";
 import type { LogNoiseRules } from "../logs/logNoise";
 import { ENSHROUDED_LOG_NOISE } from "./enshrouded/logNoise";
 import { arkServerConfig } from "./ark/serverConfig";
-import { arkConfigDir } from "./ark/savedDir";
 import { prepareArkStart } from "./ark/startChecks";
+import { readGameUserSettings } from "./ark/gameUserSettingsIni";
 import { ARK_LOG_NOISE } from "./ark/logNoise";
 
 // Chaque traitement par jeu est un Record<GameType, …> : ajouter un jeu à
@@ -65,21 +67,16 @@ export function buildGameArgs(gameType: GameType, cfg: ServerConfig): string[] {
 
 // Fichier de log que le jeu écrit lui-même, suivi par Nexum à la place de
 // stdout quand celui-ci est incomplet (Dragonwilds).
-const LOG_FILES: Partial<
-  Record<GameType, (serverPath: string, serverConfig: ServerConfig) => string>
-> = {
-  dragonwilds: (serverPath) =>
-    dragonwildsServerConfig.getLogFilePath(serverPath),
-  ark: (serverPath, serverConfig) =>
-    arkServerConfig.getLogFilePath(serverPath, serverConfig.arkConfig),
+const LOG_FILES: Partial<Record<GameType, (serverPath: string) => string>> = {
+  dragonwilds: (p) => dragonwildsServerConfig.getLogFilePath(p),
+  ark: (serverPath) => arkServerConfig.getLogFilePath(serverPath),
 };
 
 export function getGameLogFile(
   gameType: GameType,
   serverPath: string,
-  serverConfig: ServerConfig,
 ): string | undefined {
-  return LOG_FILES[gameType]?.(serverPath, serverConfig);
+  return LOG_FILES[gameType]?.(serverPath);
 }
 
 // Lignes techniques masquées à l'écran (fichier de session et export bruts).
@@ -120,10 +117,7 @@ const PREPARE: Partial<
 > = {
   dragonwilds: (p, cfg) => prepareDragonwildsStart(p, cfg.dragonwildsConfig),
   enshrouded: (p) => prepareEnshroudedStart(p),
-  ark: (serverPath, serverConfig) =>
-    prepareArkStart(
-      arkConfigDir(serverPath, serverConfig.arkConfig.savedDirSuffix),
-    ),
+  ark: (serverPath) => prepareArkStart(serverPath),
 };
 
 /**
@@ -139,7 +133,7 @@ export function getLaunchSpec(
     exeName: GAME_SERVER_CONFIGS[gameType].exeName,
     args: buildGameArgs(gameType, cfg),
     env: getGameEnv(gameType),
-    logFile: getGameLogFile(gameType, serverPath, cfg),
+    logFile: getGameLogFile(gameType, serverPath),
     logNoise: getGameLogNoise(gameType),
     prepare: PREPARE[gameType]
       ? () => PREPARE[gameType]!(serverPath, cfg)
@@ -224,6 +218,22 @@ export function getGamePorts(
   return PORTS[gameType](serverPath, cfg, readers);
 }
 
+// Nom sous lequel les joueurs cherchent le serveur dans le jeu (carte
+// « Rejoindre ») : Dragonwilds, le monde dans « Mondes → Public » (sensible
+// à la casse) ; Enshrouded, le serveur dans la liste « dédiés ».
+const SEARCH_NAMES: Partial<Record<GameType, (serverPath: string) => string>> =
+  {
+    dragonwilds: (p) => readDedicatedServerIni(p).DefaultWorldName,
+    enshrouded: (p) => {
+      try {
+        return readEnshroudedSettings(p).name;
+      } catch {
+        return "";
+      }
+    },
+    ark: (serverPath) => readGameUserSettings(serverPath).SessionName,
+  };
+
 // Fichiers du dossier des mondes à mettre dans une sauvegarde (défaut : tous).
 const BACKUP_FILTERS: Partial<
   Record<GameType, (entryName: string) => boolean>
@@ -235,4 +245,11 @@ export function getGameBackupFilter(
   gameType: GameType,
 ): ((entryName: string) => boolean) | undefined {
   return BACKUP_FILTERS[gameType];
+}
+
+export function getGameSearchName(
+  gameType: GameType,
+  serverPath: string,
+): string | undefined {
+  return SEARCH_NAMES[gameType]?.(serverPath) || undefined;
 }

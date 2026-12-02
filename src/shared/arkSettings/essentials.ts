@@ -20,7 +20,6 @@ export const ARK_LAUNCH_TEXT_FIELDS = [
   "map",
   "battlEye",
   "saveDirectory",
-  "savedDirSuffix",
   "customArgs",
 ] as const satisfies readonly (keyof ArkLaunchConfig)[];
 export type ArkLaunchTextField = (typeof ARK_LAUNCH_TEXT_FIELDS)[number];
@@ -107,7 +106,6 @@ const FIELD_SHAPES: Record<ArkEssentialField, FieldShape> = {
   map: text("cli", ARK_DEFAULT_MAP),
   battlEye: bool("cli", "True"),
   saveDirectory: text("cli"),
-  savedDirSuffix: text("cli"),
   customArgs: text("cli"),
   SessionName: text("gus"),
   ServerPassword: text("gus"),

@@ -35,7 +35,6 @@ export function essentialFieldValues(
   if (launch.map !== ARK_DEFAULT_MAP) values.map = launch.map;
   if (!launch.battlEye) values.battlEye = "False";
   if (launch.saveDirectory) values.saveDirectory = launch.saveDirectory;
-  if (launch.savedDirSuffix) values.savedDirSuffix = launch.savedDirSuffix;
   if (launch.customArgs) values.customArgs = launch.customArgs;
   for (const key of [
     "SessionName",
@@ -106,9 +105,6 @@ export function splitEssentialChanges(
         break;
       case "saveDirectory":
         patch.saveDirectory = value === null ? "" : value.trim();
-        break;
-      case "savedDirSuffix":
-        patch.savedDirSuffix = value === null ? "" : value.trim();
         break;
       case "customArgs":
         patch.customArgs = value === null ? "" : oneLine(value);

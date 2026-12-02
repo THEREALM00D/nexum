@@ -11,7 +11,6 @@ export const PLACEHOLDER_PREVIEW: ArkLaunchImport = {
     battlEye: true,
     customArgs: "",
     saveDirectory: "",
-    savedDirSuffix: "",
     mods: [],
     launchOptions: { ServerPlatform: "ALL" },
   },
@@ -22,6 +21,5 @@ export const PLACEHOLDER_PREVIEW: ArkLaunchImport = {
   ],
   notices: [],
   conflicts: [],
-  savedDirInUse: null,
   modSettings: { iniSections: [], files: [], serverApiPlugins: [] },
 };

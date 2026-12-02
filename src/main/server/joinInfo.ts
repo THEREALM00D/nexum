@@ -1,8 +1,7 @@
 import { networkInterfaces } from "os";
 import type { IpcContext } from "../ipc/context";
 import type { JoinInfo } from "../../shared/types";
-import { getGamePorts } from "../games/registry";
-import { getGameSearchName } from "../games/searchNames";
+import { getGamePorts, getGameSearchName } from "../games/registry";
 import { formatPortRange } from "../games/ports";
 import { AppError, networkError } from "../utils/appError";
 
@@ -60,7 +59,7 @@ export function getJoinInfo(ctx: IpcContext, id: string): JoinInfo {
     port: forwarded[0]?.port ?? 0,
     portRange: formatPortRange(forwarded.map((p) => p.port)),
     crossplay: gameType === "valheim" && cfg.valheimConfig.crossplay,
-    searchName: getGameSearchName(gameType, path, cfg),
+    searchName: getGameSearchName(gameType, path),
   };
 }
 

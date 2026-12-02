@@ -29,7 +29,7 @@ Ce dossier contient :
 
 **Enshrouded** : Nexum zippe le dossier des sauvegardes du serveur (`savegame` par défaut, ou le dossier choisi dans **Configuration → Avancé**) : le monde `world0.ksd` et les copies que le jeu garde dans `savegame/backup`. Voir [Enshrouded](enshrouded.fr.md).
 
-**ARK: Survival Ascended** : Nexum zippe le dossier du monde de la carte choisie (`ShooterGame\Saved\SavedArks\<carte>`, ou `ShooterGame\Saved\<dossier du monde>\<carte>` quand le champ **Dossier du monde** est rempli ; `Saved_<nom>` au lieu de `Saved` avec un **Dossier de données**), sans les copies complètes que le jeu garde à côté (fichiers `.arkrbf` et `.bak`, environ 6 fois la taille du monde). Avec RCON activé, Nexum demande au serveur de sauvegarder (`SaveWorld`) juste avant de zipper un serveur lancé. Voir [ARK: Survival Ascended](ark.fr.md).
+**ARK: Survival Ascended** : Nexum zippe le dossier du monde de la carte choisie (`ShooterGame\Saved\SavedArks\<carte>`, ou `ShooterGame\Saved\<dossier du monde>\<carte>` quand le champ **Dossier du monde** est rempli), sans les copies complètes que le jeu garde à côté (fichiers `.arkrbf` et `.bak`, environ 6 fois la taille du monde). Avec RCON activé, Nexum demande au serveur de sauvegarder (`SaveWorld`) juste avant de zipper un serveur lancé. Voir [ARK: Survival Ascended](ark.fr.md).
 
 ## Configuration
 
@@ -167,7 +167,7 @@ Le niveau, l'expérience et les engrammes d'un joueur sont dans son propre fichi
 - **Sauvegardes à garder par joueur** : de 1 à 100, 10 par défaut.
 - **Annoncer chaque sauvegarde en jeu** : un court message dans le chat (RCON) après une sauvegarde planifiée ou **Sauvegarder maintenant**, pas après une déconnexion.
 
-Chaque version contient le `.arkprofile` du joueur, son `.arktributetribe` et le fichier `.arktribe` de sa tribu, copiés tels quels dans `<dossier de sauvegarde>\player-profiles\<dossier du monde>\<carte>\<EOS ID>\<date>\` (`SavedArks`, ou le champ **Dossier du monde**), sous `player-profiles\Saved_<nom>\` pour un serveur avec un [dossier de données](ark.fr.md#plusieurs-cartes-dans-une-seule-installation). Les profils sont propres à chaque monde : une autre carte ou un autre dossier du monde affiche ses propres joueurs.
+Chaque version contient le `.arkprofile` du joueur, son `.arktributetribe` et le fichier `.arktribe` de sa tribu, copiés tels quels dans `<dossier de sauvegarde>\player-profiles\<dossier du monde>\<carte>\<EOS ID>\<date>\` (`SavedArks`, ou le champ **Dossier du monde**). Les profils sont propres à chaque monde : une autre carte ou un autre dossier du monde affiche ses propres joueurs.
 
 ### Restaurer un joueur
 

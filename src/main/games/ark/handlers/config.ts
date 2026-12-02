@@ -9,7 +9,6 @@ import {
 } from "../gameUserSettingsIni";
 import { validateArkLaunch } from "../launchConfig";
 import { appError } from "../../../utils/appError";
-import { arkConfigDir } from "../savedDir";
 
 const BOOLEAN_KEYS: GameUserSettingsKey[] = ["ServerPVE", "RCONEnabled"];
 const isTrue = (value: unknown) => String(value).toLowerCase() === "true";
@@ -31,7 +30,6 @@ export function registerArkHandlers(ctx: IpcContext): void {
       battlEye,
       customArgs,
       saveDirectory,
-      savedDirSuffix,
     } = ctx.getArkConfig();
     const launch = {
       map,
@@ -42,11 +40,8 @@ export function registerArkHandlers(ctx: IpcContext): void {
       battlEye,
       customArgs,
       saveDirectory,
-      savedDirSuffix,
     };
-    const ini = readGameUserSettings(
-      arkConfigDir(ctx.getActiveServerPath(), savedDirSuffix),
-    );
+    const ini = readGameUserSettings(ctx.getActiveServerPath());
     return {
       ...launch,
       SessionName: ini.SessionName,
@@ -81,7 +76,6 @@ export function registerArkHandlers(ctx: IpcContext): void {
       queryPort: stored.queryPort,
       rconPort: stored.rconPort,
       maxPlayers: stored.maxPlayers,
-      savedDirSuffix: stored.savedDirSuffix,
       battlEye: settings.battlEye === true,
       customArgs: String(settings.customArgs ?? ""),
       saveDirectory: String(settings.saveDirectory ?? "").trim(),
@@ -101,10 +95,7 @@ export function registerArkHandlers(ctx: IpcContext): void {
       // Le port RCON se règle avec les autres ports (ligne de commande) : le
       // fichier reçoit la même valeur.
       pairs.RCONPort = String(launch.rconPort);
-      writeGameUserSettings(
-        arkConfigDir(serverPath, stored.savedDirSuffix),
-        pairs,
-      );
+      writeGameUserSettings(serverPath, pairs);
       ctx.updateArkConfig(undefined, launch);
       return { success: true };
     } catch (error) {

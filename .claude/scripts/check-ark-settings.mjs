@@ -13,11 +13,9 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const serverPath = process.argv[2];
-// Dossier de données du serveur (`-saveddirsuffix=<nom>` → Saved_<nom>).
-const savedDirSuffix = process.argv[3] ?? "";
 if (!serverPath) {
   console.error(
-    "Usage : node .claude/scripts/check-ark-settings.mjs <dossier du serveur ARK> [nom du dossier de données]",
+    "Usage : node .claude/scripts/check-ark-settings.mjs <dossier du serveur ARK>",
   );
   process.exit(1);
 }
@@ -72,7 +70,7 @@ if (existsSync(exePath)) {
 const configDir = join(
   serverPath,
   "ShooterGame",
-  savedDirSuffix ? `Saved_${savedDirSuffix}` : "Saved",
+  "Saved",
   "Config",
   "WindowsServer",
 );

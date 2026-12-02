@@ -1,3 +1,4 @@
+import { join } from "path";
 import type {
   ArkLaunchConfig,
   ArkLaunchImport,
@@ -5,15 +6,14 @@ import type {
 import { GUS_SECTION } from "../../../../shared/arkSettings";
 import { AppError } from "../../../utils/appError";
 import { readArkIni, writeArkIni } from "../config/arkIniFile";
-import { arkConfigDir, arkGameUserSettingsPath } from "../savedDir";
+import { GAME_USER_SETTINGS_REL_PATH } from "../gameUserSettingsIni";
 import {
   ARK_MAX_PLAYERS,
   isSaveDirectory,
   validateArkLaunch,
 } from "../launchConfig";
-import { mapLaunchLine, type IniSetting } from "./mapLaunchLine";
-import { lineSavedDirSuffix } from "./lineSavedDir";
-import { parseLaunchLine, toInt } from "./parseLaunchLine";
+import { mapLaunchLine, toInt, type IniSetting } from "./mapLaunchLine";
+import { parseLaunchLine } from "./parseLaunchLine";
 import { findWorldLocations } from "./worldLocations";
 import { findModSettings } from "./modSettings";
 
@@ -21,16 +21,14 @@ import { findModSettings } from "./modSettings";
 // bonne valeur de repli quand la ligne n'a pas -WinLiveMaxPlayers.
 const GAME_SESSION_SECTION = "/Script/Engine.GameSession";
 
-// GameUserSettings.ini du dossier de données de la ligne (`Saved_<nom>`).
-const gusPath = (serverPath: string, suffix: string) =>
-  arkGameUserSettingsPath(arkConfigDir(serverPath, suffix));
+const gusPath = (serverPath: string) =>
+  join(serverPath, GAME_USER_SETTINGS_REL_PATH);
 
 function mapLine(serverPath: string, line: string) {
-  const parsed = parseLaunchLine(line);
-  const { doc } = readArkIni(gusPath(serverPath, lineSavedDirSuffix(parsed)));
+  const { doc } = readArkIni(gusPath(serverPath));
   // Mêmes bornes que la ligne : une valeur hors bornes (MaxPlayers=300)
   // passait l'aperçu puis faisait échouer l'application.
-  return mapLaunchLine(parsed, {
+  return mapLaunchLine(parseLaunchLine(line), {
     rconPort: toInt(doc.get(GUS_SECTION, "RCONPort"), 1, 65535),
     maxPlayers: toInt(
       doc.get(GAME_SESSION_SECTION, "MaxPlayers"),
@@ -43,16 +41,15 @@ function mapLine(serverPath: string, line: string) {
 /**
  * Aperçu de l'import : config obtenue, monde le plus récent présélectionné
  * (sinon le dossier de la ligne), réglages qui iront dans l'INI.
- * Les conflits de ports et de dossier de données sont ajoutés par le handler
- * (il connaît les autres serveurs).
+ * Les conflits de ports sont ajoutés par le handler (il connaît les autres
+ * serveurs).
  */
 export function previewLaunchImport(
   serverPath: string,
   line: string,
-): Omit<ArkLaunchImport, "conflicts" | "savedDirInUse"> {
+): Omit<ArkLaunchImport, "conflicts"> {
   const mapped = mapLine(serverPath, line);
-  const suffix = mapped.launch.savedDirSuffix;
-  const worlds = findWorldLocations(serverPath, suffix, mapped.launch.map);
+  const worlds = findWorldLocations(serverPath, mapped.launch.map);
   const notices = [...mapped.notices];
   if (worlds.length === 0) {
     notices.push({ code: "worldNotFound", detail: mapped.launch.map });
@@ -66,7 +63,7 @@ export function previewLaunchImport(
     lineSaveDirectory: mapped.lineSaveDirectory,
     worlds,
     notices,
-    modSettings: findModSettings(serverPath, suffix),
+    modSettings: findModSettings(serverPath),
   };
 }
 
@@ -91,12 +88,13 @@ export function applyLaunchImport(
   // n'est écrit si la config serait refusée là-bas.
   const invalid = validateArkLaunch(launch);
   if (invalid) throw new Error(invalid);
-  writeIniSettings(gusPath(serverPath, launch.savedDirSuffix), mapped.ini);
+  writeIniSettings(serverPath, mapped.ini);
   return launch;
 }
 
-function writeIniSettings(path: string, settings: IniSetting[]): void {
+function writeIniSettings(serverPath: string, settings: IniSetting[]): void {
   if (settings.length === 0) return;
+  const path = gusPath(serverPath);
   const file = readArkIni(path);
   const before = file.doc.toText();
   for (const { section, key, value } of settings) {

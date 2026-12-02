@@ -10,8 +10,7 @@ import {
   DEFAULT_ARK_CONFIG,
   isSaveDirectory,
 } from "../launchConfig";
-import { toInt, type ParsedLaunchLine } from "./parseLaunchLine";
-import { optionSavedDirSuffix } from "./lineSavedDir";
+import type { ParsedLaunchLine } from "./parseLaunchLine";
 import { mergeLineMods, parseModIds } from "../mods/modIds";
 
 export interface IniSetting {
@@ -47,6 +46,17 @@ const SESSION_SECTION = "SessionSettings";
 // Variable de .bat (%NOM%, %~dp0, %%) : la ligne n'a de sens qu'une fois
 // le script exécuté. Écrite telle quelle, elle écraserait le vrai réglage.
 const BATCH_VARIABLE = /%(~\w+|[^%\s]*%)/;
+
+export const toInt = (
+  value: string | null | undefined,
+  min: number,
+  max: number,
+) => {
+  const number = Number((value ?? "").trim());
+  return Number.isInteger(number) && number >= min && number <= max
+    ? number
+    : undefined;
+};
 
 /**
  * Ligne de lancement → config Nexum, réglages à écrire dans
@@ -138,10 +148,6 @@ export function mapLaunchLine(
       winLiveMaxPlayers = numberOf(option.value, ARK_MAX_PLAYERS, option.raw);
     } else if (lower === "nobattleye") {
       launch.battlEye = false;
-    } else if (lower === "saveddirsuffix") {
-      // Dossier de données Saved_<nom> : config, logs et mondes y sont.
-      launch.savedDirSuffix = optionSavedDirSuffix(option.value);
-      if (!launch.savedDirSuffix) invalid(option.raw);
     } else if (lower === "mods" || lower === "passivemods") {
       // Découpé aux virgules (`-mods="1, 2"` existe) ; un ID invalide
       // empêcherait le démarrage : écarté, mais signalé.

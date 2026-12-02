@@ -73,12 +73,7 @@ export default {
       saveDirectory: {
         label: "Dossier du monde (AltSaveDirectoryName)",
         description:
-          "Vide : le monde est dans <dossier de données>/SavedArks/<carte>. Sinon dans <dossier de données>/<dossier>/<carte>, par exemple pour plusieurs serveurs de la même carte dans un cluster. Changer ce dossier ne déplace pas le monde.",
-      },
-      savedDirSuffix: {
-        label: "Dossier de données (Saved_<nom>)",
-        description:
-          "Vide : le serveur utilise ShooterGame/Saved. Sinon ShooterGame/Saved_<nom> (config, logs, mondes) : plusieurs cartes partagent une seule installation du jeu, chacune avec ses réglages et son monde. Lettres, chiffres et _ seulement. Un nouveau dossier reprend la config actuelle, mais pas le monde : rien n'est déplacé.",
+          "Vide : le monde est dans Saved/SavedArks/<carte>. Sinon dans Saved/<dossier>/<carte>, par exemple pour plusieurs serveurs de la même carte dans un cluster. Changer ce dossier ne déplace pas le monde.",
       },
       customArgs: {
         label: "Arguments supplémentaires",
