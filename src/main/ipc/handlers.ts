@@ -63,6 +63,7 @@ import { registerArkModsHandlers } from "../games/ark/handlers/mods";
 import { registerArkModsCleanupHandlers } from "../games/ark/handlers/modsCleanup";
 import { registerArkSettingsHandlers } from "../games/ark/handlers/settings";
 import { registerArkLaunchImportHandlers } from "../games/ark/handlers/launchImport";
+import { registerArkCopyHandlers } from "../games/ark/handlers/copy";
 import { arkRconClient } from "../games/ark/rcon";
 import { registerConfigBackupHandlers } from "./handlers/configBackup";
 import {
@@ -432,6 +433,7 @@ export async function registerIpcHandlers(): Promise<IpcContext> {
   registerArkModsCleanupHandlers(ctx);
   registerArkSettingsHandlers(ctx);
   registerArkLaunchImportHandlers(ctx);
+  registerArkCopyHandlers(ctx);
   registerArkProfileHandlers(ctx);
   registerConfigBackupHandlers(ctx);
   return ctx;

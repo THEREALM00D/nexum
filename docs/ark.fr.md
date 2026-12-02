@@ -99,6 +99,27 @@ Le serveur garde les fichiers d'un mod retiré de la liste : il apparaît dans *
 
 **Nettoyer le dossier des mods** (bouton de cette section, serveur arrêté) supprime les fichiers de ces mods, plus les restes du dossier de téléchargement du serveur (`.temp`), et affiche la place libérée. Les mods de la liste (même désactivés), des arguments de lancement, de l'option **Mod de conversion totale** ou de la liste d'un autre serveur Nexum installé dans le même dossier ne sont jamais touchés, ni le monde. Tous les serveurs de ce dossier doivent être arrêtés. Si un mod supprimé revient dans la liste, le serveur le retélécharge au démarrage suivant (testé). Il n'y a pas d'anciennes versions à nettoyer : le serveur supprime déjà la version précédente d'un mod quand il le met à jour.
 
+## Copier vers d'autres serveurs
+
+Pour avoir les mêmes mods et réglages sur plusieurs cartes : réglez un serveur, puis **Copier vers d'autres serveurs** (**Configuration → Essentiels**, ou page **Mods**). C'est une copie ponctuelle : les serveurs restent ensuite indépendants.
+
+1. Cochez les serveurs à remplir. Ils doivent être **arrêtés**, comme tout autre serveur installé dans le même dossier : ARK réécrit ses réglages quand il s'arrête.
+2. Cochez ce qu'il faut copier :
+
+| Case                      | Ce qui est copié                                                                                                                                                                                                           |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mods                      | La liste des mods, leur ordre, les mods passifs et désactivés. **Ajouter les mods manquants** garde tout ce que la cible a ; **Remplacer toute la liste** rend la liste identique                                          |
+| Réglages de jeu et listes | `[ServerSettings]` et le message d'accueil de `GameUserSettings.ini`, et la section du jeu de `Game.ini` (listes comprises). La cible devient identique : un réglage que le serveur copié n'a pas revient au défaut du jeu |
+| Réglages des mods         | Les sections des mods de ces deux fichiers. Celles que la cible est seule à avoir restent                                                                                                                                  |
+| Options de lancement      | Options de lancement, nombre de joueurs et BattlEye                                                                                                                                                                        |
+| Cluster                   | Identifiant, dossier et filtre des transferts du cluster                                                                                                                                                                   |
+
+3. Lisez **Ce qui va changer**, serveur par serveur, puis copiez.
+
+Jamais copiés : nom de session, mots de passe, RCON, ports, carte, dossier du monde, arguments supplémentaires, monde, joueurs, et les fichiers que les mods écrivent dans `Saved\SaveGames`. Seuls les réglages enregistrés sont copiés.
+
+Nexum garde d'abord une copie des fichiers de réglages de la cible (**Sauvegardes → Configuration**), pour pouvoir les restaurer. La liste des mods et les options de lancement n'y sont pas. ⚠️ Retirer un mod d'un serveur retire ce qu'il a ajouté à son monde : faites d'abord une [sauvegarde](backups.fr.md).
+
 ## RCON
 
 RCON est la console d'administration à distance du serveur. Nexum en a besoin pour :

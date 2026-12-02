@@ -43,3 +43,21 @@ export function entryOf(text: string): IniEntry {
     value: (match?.[2] ?? "").trim(),
   };
 }
+
+/**
+ * Position de la dernière ligne du dernier bloc d'une section (avant ses
+ * lignes vides finales), -1 si elle n'existe pas.
+ */
+export function sectionEnd(lines: Line[], wanted: string): number {
+  const isHeader = (line: Line) =>
+    line.key === null && line.section === wanted && SECTION_RE.test(line.text);
+  const header = lines.findLastIndex(isHeader);
+  if (header === -1) return -1;
+  let end = header;
+  for (let position = header + 1; position < lines.length; position += 1) {
+    const line = lines[position];
+    if (line.section !== wanted || SECTION_RE.test(line.text)) break;
+    if (line.text.trim() !== "") end = position;
+  }
+  return end;
+}

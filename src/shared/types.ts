@@ -1,3 +1,4 @@
+import type { ARK_COPY_PARTS } from "./arkCopy";
 // Types partagés entre main, preload et renderer.
 // Tout ce qui transite via IPC doit avoir le même type des deux côtés.
 
@@ -584,6 +585,8 @@ export type AppErrorCode =
   | "ARK_PROFILE_COPY_FAILED"
   | "ARK_PROFILE_READ_FAILED"
   | "ARK_MODS_SERVER_RUNNING"
+  | "ARK_COPY_FOLDER_RUNNING"
+  | "ARK_COPY_NO_CONFIG"
   | "CONFIG_BACKUP_SERVER_RUNNING"
   | "CONFIG_BACKUP_NOT_FOUND"
   | "CONFIG_BACKUP_FAILED"
@@ -789,6 +792,47 @@ export interface ArkLaunchImport {
   notices: ArkImportNotice[];
   conflicts: ArkImportPortConflict[];
   modSettings: ArkModSettings;
+}
+
+// --- Copier les mods et réglages d'un serveur ARK vers d'autres ---
+export type ArkCopyPart = (typeof ARK_COPY_PARTS)[number];
+export type ArkCopyModsMode = "add" | "replace";
+
+export interface ArkCopyRequest {
+  sourceId: string;
+  targetIds: string[];
+  parts: ArkCopyPart[];
+  modsMode: ArkCopyModsMode;
+}
+
+export interface ArkCopyMod {
+  id: number;
+  /** Vide si le mod n'a jamais été téléchargé. */
+  name: string;
+}
+
+/** Ce que la copie changerait chez une cible (des noms, jamais de valeur). */
+export interface ArkCopyPreview {
+  serverId: string;
+  /** Erreur codée : serveur lancé, ou un autre de son dossier. */
+  blocked: string | null;
+  /** Même installation que la source : mêmes fichiers INI, rien à y copier. */
+  sharedConfig: boolean;
+  /** Autres serveurs du dossier de la cible, dont les réglages changent aussi. */
+  alsoChanged: string[];
+  addedMods: ArkCopyMod[];
+  removedMods: ArkCopyMod[];
+  /** Ordre ou état (passif, désactivé) différent pour les mods communs. */
+  modsChanged: boolean;
+  settings: string[];
+  /** Sections de mods des INI. */
+  modSettings: string[];
+  options: string[];
+}
+
+export interface ArkCopyResult {
+  serverId: string;
+  error?: string;
 }
 
 /** Onglet « Réglages de jeu » : valeurs écrites, le reste vaut le défaut du jeu. */

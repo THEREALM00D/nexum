@@ -3,6 +3,7 @@ import { Alert, Button, Stack } from "@mui/material";
 import InputIcon from "@mui/icons-material/Input";
 import { useTranslation } from "react-i18next";
 import LoadingSkeleton from "../../../../../components/common/LoadingSkeleton";
+import CopyConfigButton from "../../../components/copyConfig/CopyConfigButton";
 import { useArkSettingsDraft } from "../settings/ArkSettingsContext";
 import SettingsSaveButtons from "../settings/components/SettingsSaveButtons";
 import ClusterSection from "./ClusterSection";
@@ -37,6 +38,7 @@ function EssentialsTab({ onOpenImport }: { onOpenImport: () => void }) {
         >
           {t("arkLaunchImport.openDialog")}
         </Button>
+        <CopyConfigButton unsaved={settings.changeCount > 0} />
         <Stack
           direction="row"
           useFlexGap

@@ -70,6 +70,10 @@ export const APP_ERRORS_FR: Record<AppErrorCode, string> = {
   CONFIG_BACKUP_NOT_FOUND: "Cette sauvegarde de configuration n'existe plus.",
   CONFIG_BACKUP_FAILED:
     "Sauvegarde de la configuration impossible : {{path}} ({{detail}}). Vérifiez que le dossier de sauvegarde est accessible.",
+  ARK_COPY_FOLDER_RUNNING:
+    "Un autre serveur installé dans le même dossier tourne : ARK réécrirait ses réglages à l'arrêt. Arrêtez-le d'abord.",
+  ARK_COPY_NO_CONFIG:
+    "Ce serveur n'a pas encore de GameUserSettings.ini : démarrez-le une fois avant de copier ses réglages.",
   ARK_MODS_SERVER_RUNNING:
     "Arrêtez le serveur, et les autres serveurs installés dans le même dossier, pour nettoyer le dossier des mods.",
   ARK_MODS_CLEAN_FAILED:

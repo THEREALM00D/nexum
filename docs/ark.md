@@ -99,6 +99,27 @@ The server keeps the files of a mod removed from the list: it's listed under **D
 
 **Clean the mods folder** (button of that section, server stopped) deletes the files of these mods, plus the leftovers of the server's download folder (`.temp`), and shows the space freed. Mods in the list (even disabled), in the launch arguments, in the **Total conversion mod** option or in the list of another Nexum server installed in the same folder are never touched, nor the world. All the servers of that folder must be stopped. If a deleted mod comes back to the list, the server downloads it again at the next start (tested). There are no old versions to clean: the server already deletes the previous version of a mod when it updates it.
 
+## Copy to other servers
+
+To use the same mods and settings on several maps: set up one server, then **Copy to other servers** (**Configuration → Essentials**, or the **Mods** page). It's a one-time copy: the servers stay independent afterwards.
+
+1. Check the servers to fill. They must be **stopped**, like any other server installed in the same folder: ARK rewrites its settings when it stops.
+2. Check what to copy:
+
+| Box                     | What is copied                                                                                                                                                                                                                     |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mods                    | The mod list, its order, passive and disabled mods. **Add the missing mods** keeps everything the target has; **Replace the whole list** makes the list identical                                                                  |
+| Game settings and lists | `[ServerSettings]` and the message of the day of `GameUserSettings.ini`, and the game section of `Game.ini` (lists included). The target becomes identical: a setting the copied server doesn't have goes back to the game default |
+| Mod settings            | The mod sections of these two files. Sections only the target has are kept                                                                                                                                                         |
+| Launch options          | Launch options, player limit and BattlEye                                                                                                                                                                                          |
+| Cluster                 | Cluster ID, folder and transfer filter                                                                                                                                                                                             |
+
+3. Read **What will change**, per server, then copy.
+
+Never copied: session name, passwords, RCON, ports, map, world folder, extra arguments, the world, players, and the files mods write in `Saved\SaveGames`. Only saved settings are copied.
+
+Nexum first keeps a copy of the target's settings files (**Backups → Configuration**), so you can restore them. The mod list and the launch options are not in that copy. ⚠️ Removing a mod from a server removes what it added to its world: make a [backup](backups.md) first.
+
 ## RCON
 
 RCON is the server's remote admin console. Nexum needs it to:

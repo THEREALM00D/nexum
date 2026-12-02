@@ -55,4 +55,4 @@ The summary also lists the mod settings kept in place: mod sections of the INI f
 
 ## Server already added
 
-For an ARK server added before this feature, or to take over a new line: **Configuration → Essentials → Take over a launch line**. It replaces the map, ports, mods, launch options and extra arguments of the server.
+For an ARK server added before this feature, or to take over a new line: **Configuration → Essentials → Take over a launch line**. It replaces the map, ports, mods, launch options and extra arguments of the server. To reuse the mods and settings of another Nexum server, see [Copy to other servers](ark.md#copy-to-other-servers).

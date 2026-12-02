@@ -508,6 +508,12 @@ const api = {
         saveDirectory,
       ),
   },
+  // Copier les mods et réglages d'un serveur ARK vers d'autres
+  arkCopy: {
+    preview: (request: unknown) =>
+      ipcRenderer.invoke("ark:copy:preview", request),
+    apply: (request: unknown) => ipcRenderer.invoke("ark:copy:apply", request),
+  },
   // Copies des fichiers de config du jeu (onglet Configuration des Sauvegardes)
   configBackup: {
     getConfig: (serverId: string) =>

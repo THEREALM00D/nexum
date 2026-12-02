@@ -33,6 +33,9 @@ import type {
   EnshroudedSettings,
   EnshroudedUserGroup,
   ArkSettings,
+  ArkCopyPreview,
+  ArkCopyRequest,
+  ArkCopyResult,
   ArkLaunchImport,
   ArkLaunchLineSource,
   ArkMod,
@@ -508,6 +511,10 @@ interface API {
       line: string,
       saveDirectory: string,
     ) => Promise<{ success: boolean; error?: string }>;
+  };
+  arkCopy: {
+    preview: (request: ArkCopyRequest) => Promise<ArkCopyPreview[]>;
+    apply: (request: ArkCopyRequest) => Promise<ArkCopyResult[]>;
   };
   arkMods: {
     get: (serverId: string) => Promise<ArkModsState>;

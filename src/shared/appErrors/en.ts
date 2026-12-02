@@ -64,6 +64,10 @@ export const APP_ERRORS_EN: Record<AppErrorCode, string> = {
   CONFIG_BACKUP_NOT_FOUND: "This configuration backup no longer exists.",
   CONFIG_BACKUP_FAILED:
     "Couldn't back up the configuration: {{path}} ({{detail}}). Check that the backup folder is reachable.",
+  ARK_COPY_FOLDER_RUNNING:
+    "Another server installed in the same folder is running: ARK would rewrite its settings when it stops. Stop it first.",
+  ARK_COPY_NO_CONFIG:
+    "This server has no GameUserSettings.ini yet: start it once before copying its settings.",
   ARK_MODS_SERVER_RUNNING:
     "Stop the server, and any other server installed in the same folder, to clean the mods folder.",
   ARK_MODS_CLEAN_FAILED:

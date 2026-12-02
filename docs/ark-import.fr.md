@@ -55,4 +55,4 @@ Le résumé liste aussi les réglages des mods gardés en place : sections des m
 
 ## Serveur déjà ajouté
 
-Pour un serveur ARK ajouté avant cette fonction, ou pour reprendre une nouvelle ligne : **Configuration → Essentiels → Reprendre une ligne de lancement**. La carte, les ports, les mods, les options de lancement et les arguments supplémentaires du serveur sont remplacés.
+Pour un serveur ARK ajouté avant cette fonction, ou pour reprendre une nouvelle ligne : **Configuration → Essentiels → Reprendre une ligne de lancement**. La carte, les ports, les mods, les options de lancement et les arguments supplémentaires du serveur sont remplacés. Pour reprendre les mods et réglages d'un autre serveur de Nexum, voir [Copier vers d'autres serveurs](ark.fr.md#copier-vers-dautres-serveurs).
