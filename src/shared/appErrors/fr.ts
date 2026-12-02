@@ -73,7 +73,7 @@ export const APP_ERRORS_FR: Record<AppErrorCode, string> = {
   ARK_COPY_FOLDER_RUNNING:
     "Un autre serveur installé dans le même dossier tourne : ARK réécrirait ses réglages à l'arrêt. Arrêtez-le d'abord.",
   ARK_COPY_NO_CONFIG:
-    "Ce serveur n'a pas encore de GameUserSettings.ini : démarrez-le une fois avant de copier ses réglages.",
+    "« {{server}} », le serveur copié, n'a encore jamais démarré : démarrez-le une fois avant de copier ses réglages.",
   ARK_MODS_SERVER_RUNNING:
     "Arrêtez le serveur, et les autres serveurs installés dans le même dossier, pour nettoyer le dossier des mods.",
   ARK_MODS_CLEAN_FAILED:

@@ -1,3 +1,4 @@
+import { existsSync } from "fs";
 import { join } from "path";
 import type {
   ArkCopyMod,
@@ -12,6 +13,7 @@ import { appError } from "../../../utils/appError";
 import { readArkIni } from "../config/arkIniFile";
 import { GAME_USER_SETTINGS_REL_PATH } from "../gameUserSettingsIni";
 import { arkConfigLockedError } from "../handlers/configLock";
+import { arkServerConfig } from "../serverConfig";
 import { readModLibrary } from "../mods/modLibrary";
 import { folderInUse, serversSharingFolder } from "../mods/usedMods";
 import { prepareIniCopy, type IniCopy } from "./copyIni";
@@ -39,13 +41,16 @@ const sameMods = (first: ArkMod[], second: ArkMod[]) =>
   );
 
 /**
- * Vrai si le serveur a déjà écrit son `GameUserSettings.ini` : Nexum crée le
- * fichier dès le 1er réglage, mais seul le jeu écrit cette section (vérifié).
+ * Vrai si le serveur a déjà démarré. Pas l'existence de l'INI (Nexum le crée
+ * dès le 1er réglage) ni une section précise : un vrai serveur peut ne pas
+ * avoir `[/Script/Engine.GameSession]`. Le jeu seul écrit un log ou des
+ * sections `/Script/…`.
  */
 const everStarted = (serverPath: string) =>
+  existsSync(arkServerConfig.getLogFilePath(serverPath)) ||
   readArkIni(join(serverPath, GAME_USER_SETTINGS_REL_PATH))
     .doc.sections()
-    .some((section) => section.toLowerCase() === "/script/engine.gamesession");
+    .some((section) => section.toLowerCase().startsWith("/script/"));
 
 /** Tout ce que la copie changerait chez une cible, sans rien écrire. */
 export function prepareCopy(
@@ -89,6 +94,8 @@ export function prepareCopy(
     }),
   };
 
+  const nameOf = (id: string) =>
+    ctx.servers.list().find((server) => server.id === id)?.name ?? id;
   const libraries = [readModLibrary(sourcePath), readModLibrary(targetPath)];
   const named = ({ id }: ArkMod): ArkCopyMod => ({
     id,
@@ -100,7 +107,9 @@ export function prepareCopy(
   const lostConversion = lostConversionMod(target, launch);
   const blocked =
     arkConfigLockedError(ctx, targetId) ??
-    (noConfig ? appError("ARK_COPY_NO_CONFIG") : null) ??
+    (noConfig
+      ? appError("ARK_COPY_NO_CONFIG", { server: nameOf(sourceId) })
+      : null) ??
     (writesIni && folderInUse(ctx, targetId)
       ? appError("ARK_COPY_FOLDER_RUNNING")
       : null);
@@ -113,13 +122,7 @@ export function prepareCopy(
       sharedConfig,
       // Leurs réglages changent aussi : mêmes fichiers.
       alsoChanged: ini?.changes
-        ? folder
-            .filter((id) => id !== targetId)
-            .map(
-              (id) =>
-                ctx.servers.list().find((server) => server.id === id)?.name ??
-                id,
-            )
+        ? folder.filter((id) => id !== targetId).map(nameOf)
         : [],
       map: target.map,
       addedMods: addedMods.map(named),
