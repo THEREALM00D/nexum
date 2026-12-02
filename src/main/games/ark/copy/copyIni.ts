@@ -9,13 +9,17 @@ import {
   GAME_INI_REL_PATH,
   GAME_USER_SETTINGS_REL_PATH,
 } from "../gameUserSettingsIni";
-import { isOwnKey } from "./protectedKeys";
+import { isOwnKey, isOwnSection } from "./protectedKeys";
 
 export interface IniCopy {
-  /** Clés du jeu qui changent chez la cible. */
+  /** Clés du jeu ajoutées ou modifiées chez la cible. */
   settings: string[];
+  /** Clés du jeu retirées de la cible : elles reviennent au défaut. */
+  resetSettings: string[];
   /** Sections de mods qui changent chez la cible. */
   modSettings: string[];
+  /** Vrai si un fichier sera réécrit. */
+  changes: boolean;
   /** Fichiers à écrire : rien tant que la copie n'est pas lancée. */
   write: () => void;
 }
@@ -28,15 +32,16 @@ const FILES = [
   { path: GAME_INI_REL_PATH, sections: [GAME_SECTION] },
 ];
 
-// `XPMultiplier=2` et `2.000000` (réécrit par le jeu), `True` et `true` :
-// même valeur, pas un changement.
+// Le jeu réécrit `2` en `2.000000` : même valeur. Seulement cette forme :
+// comparer tout en nombres confondait deux longs identifiants Steam voisins.
+const GAME_NUMBER = /^-?\d+\.\d{6}$/;
+
 function comparable(value: string): string {
-  const number = Number(value);
-  return value !== "" && Number.isFinite(number)
-    ? String(number)
-    : value.toLowerCase() === "true" || value.toLowerCase() === "false"
-      ? value.toLowerCase()
-      : value;
+  const lower = value.toLowerCase();
+  if (lower === "true" || lower === "false") return lower;
+  return GAME_NUMBER.test(value)
+    ? value.replace(/\.?0+$/, "")
+    : value.replace(/^(-?\d+)\.0$/, "$1");
 }
 
 /** Valeurs d'une section par clé de base (clés répétées et indexées ensemble). */
@@ -53,13 +58,13 @@ function valuesByKey(entries: IniEntry[]): Map<string, string> {
 const entriesOf = (doc: IniDocument, section: string) =>
   doc.entryTexts(section).map(entryOf);
 
-/** Clés (casse du fichier) dont la valeur diffère entre les deux sections. */
+/** Clés (casse du fichier) qui diffèrent ; `removed` : absente de la source. */
 function changedKeys(
   source: IniDocument,
   target: IniDocument,
   section: string,
   isOwn: (key: string) => boolean,
-): string[] {
+): { name: string; removed: boolean }[] {
   const entries = [
     ...entriesOf(source, section),
     ...entriesOf(target, section),
@@ -74,7 +79,7 @@ function changedKeys(
   const after = valuesByKey(entriesOf(source, section));
   return [...names]
     .filter(([base]) => before.get(base) !== after.get(base))
-    .map(([, name]) => name);
+    .map(([base, name]) => ({ name, removed: !after.has(base) }));
 }
 
 const neverOwn = () => false;
@@ -92,6 +97,7 @@ export function prepareIniCopy(
   parts: { settings: boolean; modSettings: boolean },
 ): IniCopy {
   const settings: string[] = [];
+  const resetSettings: string[] = [];
   const modSettings: string[] = [];
   const toWrite: { path: string; file: ArkIniFile }[] = [];
   for (const { path, sections } of FILES) {
@@ -107,17 +113,24 @@ export function prepareIniCopy(
     };
     if (parts.settings)
       for (const section of sections)
-        settings.push(
-          ...replace(section, section === GUS_SECTION ? isOwnKey : neverOwn),
-        );
+        for (const { name, removed } of replace(
+          section,
+          section === GUS_SECTION ? isOwnKey : neverOwn,
+        ))
+          (removed ? resetSettings : settings).push(name);
     if (parts.modSettings)
-      for (const section of source.sections().filter(isModSection))
+      for (const section of source
+        .sections()
+        .filter(isModSection)
+        .filter((name) => !isOwnSection(name)))
         if (replace(section, neverOwn).length > 0) modSettings.push(section);
     if (changed) toWrite.push({ path: join(targetPath, path), file: target });
   }
   return {
     settings: [...new Set(settings)],
+    resetSettings: [...new Set(resetSettings)],
     modSettings: [...new Set(modSettings)],
+    changes: toWrite.length > 0,
     write: () => {
       for (const { path, file } of toWrite) writeArkIni(path, file);
     },

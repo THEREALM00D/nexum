@@ -2,6 +2,7 @@ import { Alert, Stack, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import type { ArkCopyMod, ArkCopyPreview } from "@shared/types";
 import { appErrorMessage } from "../../../../utils/appErrorMessage";
+import { MAP_OPTIONS } from "../../pages/Config/essentials/sections";
 
 interface Props {
   preview: ArkCopyPreview;
@@ -14,6 +15,7 @@ const modName = (mod: ArkCopyMod) => mod.name || String(mod.id);
 export default function CopyPreview({ preview, name }: Props) {
   const { t } = useTranslation();
   const { addedMods, removedMods } = preview;
+  const moddedMap = !MAP_OPTIONS.some(({ value }) => value === preview.map);
   const lines = [
     addedMods.length > 0 &&
       t("arkCopy.preview.addedMods", {
@@ -25,6 +27,11 @@ export default function CopyPreview({ preview, name }: Props) {
       t("arkCopy.preview.settings", {
         count: preview.settings.length,
         list: preview.settings.join(", "),
+      }),
+    preview.resetSettings.length > 0 &&
+      t("arkCopy.preview.resetSettings", {
+        count: preview.resetSettings.length,
+        list: preview.resetSettings.join(", "),
       }),
     preview.modSettings.length > 0 &&
       t("arkCopy.preview.modSettings", {
@@ -67,7 +74,14 @@ export default function CopyPreview({ preview, name }: Props) {
               {t("arkCopy.preview.removedMods", {
                 count: removedMods.length,
                 list: removedMods.map(modName).join(", "),
-              })}
+              })}{" "}
+              {moddedMap &&
+                t("arkCopy.preview.moddedMap", { map: preview.map })}
+            </Alert>
+          )}
+          {preview.platformDiffers && (
+            <Alert severity="warning">
+              {t("arkCopy.preview.platformDiffers")}
             </Alert>
           )}
           {preview.sharedConfig && (

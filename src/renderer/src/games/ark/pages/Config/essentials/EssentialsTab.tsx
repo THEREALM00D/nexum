@@ -4,6 +4,7 @@ import InputIcon from "@mui/icons-material/Input";
 import { useTranslation } from "react-i18next";
 import LoadingSkeleton from "../../../../../components/common/LoadingSkeleton";
 import CopyConfigButton from "../../../components/copyConfig/CopyConfigButton";
+import { useConfigSaved } from "../ConfigTabs";
 import { useArkSettingsDraft } from "../settings/ArkSettingsContext";
 import SettingsSaveButtons from "../settings/components/SettingsSaveButtons";
 import ClusterSection from "./ClusterSection";
@@ -19,6 +20,7 @@ import { ADVANCED_SECTION, ESSENTIAL_SECTIONS } from "./sections";
 function EssentialsTab({ onOpenImport }: { onOpenImport: () => void }) {
   const { t } = useTranslation();
   const settings = useArkSettingsDraft();
+  const { otherDirty } = useConfigSaved();
 
   return (
     <Stack spacing={2}>
@@ -38,7 +40,7 @@ function EssentialsTab({ onOpenImport }: { onOpenImport: () => void }) {
         >
           {t("arkLaunchImport.openDialog")}
         </Button>
-        <CopyConfigButton unsaved={settings.changeCount > 0} />
+        <CopyConfigButton unsaved={settings.changeCount > 0 || otherDirty} />
         <Stack
           direction="row"
           useFlexGap

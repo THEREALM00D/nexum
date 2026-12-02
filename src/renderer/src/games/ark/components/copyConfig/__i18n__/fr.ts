@@ -11,6 +11,7 @@ export default {
     what: "À copier",
     changes: "Ce qui va changer",
     choose: "Choisissez au moins un serveur et un élément à copier.",
+    previewFailed: "Aperçu impossible.",
     parts: {
       mods: {
         label: "Mods",
@@ -49,10 +50,18 @@ export default {
         "{{count}} mods retirés : {{list}}. Le monde perdra ce qu'ils ont ajouté.",
       settings_one: "{{count}} réglage modifié : {{list}}",
       settings_other: "{{count}} réglages modifiés : {{list}}",
+      resetSettings_one:
+        "{{count}} réglage retiré, qui revient au défaut du jeu : {{list}}",
+      resetSettings_other:
+        "{{count}} réglages retirés, qui reviennent au défaut du jeu : {{list}}",
       modSettings_one: "Réglages d'un mod modifiés : {{list}}",
       modSettings_other: "Réglages de {{count}} mods modifiés : {{list}}",
       options_one: "{{count}} option de lancement modifiée : {{list}}",
       options_other: "{{count}} options de lancement modifiées : {{list}}",
+      moddedMap:
+        "Ce serveur est sur la carte moddée {{map}} : sans son mod, il ne pourra plus la charger.",
+      platformDiffers:
+        "Le serveur copié n'accepte pas toutes les plateformes, celui-ci oui : un mod PC seulement l'empêcherait de démarrer. Copiez aussi les options de lancement.",
       unchanged: "Rien à changer",
       sharedConfig:
         "Même dossier que le serveur copié : ils ont déjà les mêmes fichiers de réglages.",

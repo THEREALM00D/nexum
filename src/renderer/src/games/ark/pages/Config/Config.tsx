@@ -54,9 +54,21 @@ export default function ArkConfig() {
     () => setSavedRevision((current) => current + 1),
     [],
   );
+  const [dirtyTabs, setDirtyTabs] = useState<ConfigTab[]>([]);
+  const reportDirty = useCallback(
+    (changed: ConfigTab, dirty: boolean) =>
+      setDirtyTabs((current) => {
+        if (current.includes(changed) === dirty) return current;
+        return dirty
+          ? [...current, changed]
+          : current.filter((item) => item !== changed);
+      }),
+    [],
+  );
+  const otherDirty = dirtyTabs.length > 0;
   const savedState = useMemo(
-    () => ({ revision: savedRevision, saved }),
-    [savedRevision, saved],
+    () => ({ revision: savedRevision, saved, otherDirty, reportDirty }),
+    [savedRevision, saved, otherDirty, reportDirty],
   );
   const openImport = useCallback(() => setImportOpen(true), []);
   const mounted = (value: ConfigTab) => visited.has(value);

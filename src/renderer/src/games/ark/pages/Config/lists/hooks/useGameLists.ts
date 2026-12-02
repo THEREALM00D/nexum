@@ -4,7 +4,7 @@ import type { ArkGameLists, ArkListName } from "@shared/types";
 import { useServer } from "../../../../../../context/ServerContext";
 import { useNotification } from "../../../../../../context/NotificationContext";
 import { useConfigLoad } from "../../../../../../components/config/useConfigLoad";
-import { useConfigSaved } from "../../ConfigTabs";
+import { useConfigSaved, useReportDirty } from "../../ConfigTabs";
 import {
   appErrorMessage,
   errorMessage,
@@ -71,6 +71,7 @@ export function useGameLists() {
   const isDirty = (name: ArkListName) =>
     JSON.stringify(draft[name]) !== JSON.stringify(saved[name]);
   const anyDirty = LIST_NAMES.some(isDirty);
+  useReportDirty("lists", anyDirty);
   // Déduit du contenu : une liste remise à l'identique ou annulée
   // n'empêche plus la relecture à l'arrêt du serveur.
   useEffect(() => {

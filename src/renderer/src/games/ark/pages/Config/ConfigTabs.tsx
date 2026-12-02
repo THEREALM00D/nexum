@@ -1,4 +1,4 @@
-import { createContext, useContext } from "react";
+import { createContext, useContext, useEffect } from "react";
 import { Tab, Tabs } from "@mui/material";
 import { useTranslation } from "react-i18next";
 
@@ -40,6 +40,9 @@ interface SavedState {
   /** Incrémenté à chaque enregistrement d'un onglet. */
   revision: number;
   saved: () => void;
+  /** Saisie en cours dans Listes ou Fichiers bruts (brouillons à part). */
+  otherDirty: boolean;
+  reportDirty: (tab: ConfigTab, dirty: boolean) => void;
 }
 
 /**
@@ -51,6 +54,17 @@ interface SavedState {
 export const ConfigSavedContext = createContext<SavedState>({
   revision: 0,
   saved: () => {},
+  otherDirty: false,
+  reportDirty: () => {},
 });
 
 export const useConfigSaved = () => useContext(ConfigSavedContext);
+
+/** Signale la saisie en cours d'un onglet qui a son propre brouillon. */
+export function useReportDirty(tab: ConfigTab, dirty: boolean): void {
+  const { reportDirty } = useConfigSaved();
+  useEffect(() => {
+    reportDirty(tab, dirty);
+    return () => reportDirty(tab, false);
+  }, [tab, dirty, reportDirty]);
+}

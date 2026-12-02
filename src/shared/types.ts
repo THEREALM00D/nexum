@@ -1,6 +1,7 @@
-import type { ARK_COPY_PARTS } from "./arkCopy";
 // Types partagés entre main, preload et renderer.
 // Tout ce qui transite via IPC doit avoir le même type des deux côtés.
+
+import type { ARK_COPY_PARTS } from "./arkCopy";
 
 // --- Serveurs ---
 export type GameType =
@@ -814,17 +815,23 @@ export interface ArkCopyMod {
 /** Ce que la copie changerait chez une cible (des noms, jamais de valeur). */
 export interface ArkCopyPreview {
   serverId: string;
-  /** Erreur codée : serveur lancé, ou un autre de son dossier. */
+  /** Erreur codée : serveur lancé, ou un autre de son dossier ; source jamais lancée. */
   blocked: string | null;
   /** Même installation que la source : mêmes fichiers INI, rien à y copier. */
   sharedConfig: boolean;
   /** Autres serveurs du dossier de la cible, dont les réglages changent aussi. */
   alsoChanged: string[];
+  /** Carte de la cible (moddée : un mod retiré peut être le sien). */
+  map: string;
   addedMods: ArkCopyMod[];
   removedMods: ArkCopyMod[];
+  /** Mods ajoutés depuis une source pas cross-plateforme vers une cible qui l'est. */
+  platformDiffers: boolean;
   /** Ordre ou état (passif, désactivé) différent pour les mods communs. */
   modsChanged: boolean;
   settings: string[];
+  /** Retirés de la cible : ils reviennent au défaut du jeu. */
+  resetSettings: string[];
   /** Sections de mods des INI. */
   modSettings: string[];
   options: string[];

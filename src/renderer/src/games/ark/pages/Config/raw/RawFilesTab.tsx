@@ -12,7 +12,7 @@ import { useServer } from "../../../../../context/ServerContext";
 import { useNotification } from "../../../../../context/NotificationContext";
 import { useConfigLoad } from "../../../../../components/config/useConfigLoad";
 import LoadingSkeleton from "../../../../../components/common/LoadingSkeleton";
-import { useConfigSaved } from "../ConfigTabs";
+import { useConfigSaved, useReportDirty } from "../ConfigTabs";
 import {
   appErrorMessage,
   errorMessage,
@@ -52,6 +52,7 @@ function RawFilesTab() {
   );
 
   const dirty = text !== savedText;
+  useReportDirty("raw", dirty);
   useEffect(() => {
     if (dirty) markDirty();
     else markClean();

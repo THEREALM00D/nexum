@@ -4,7 +4,7 @@ import type {
   ArkMod,
 } from "../../../../shared/types";
 import { splitArgsMods } from "../mods/argsMods";
-import { mergeLineMods } from "../mods/modIds";
+import { isModId, mergeLineMods } from "../mods/modIds";
 
 // Options du cluster (ClusterSection) : une case à part.
 const CLUSTER_KEYS = [
@@ -12,6 +12,10 @@ const CLUSTER_KEYS = [
   "ClusterDirOverride",
   "NoTransferFromFiltering",
 ];
+
+// Mod de conversion totale : suit la case Mods. Une option copiée sans lui
+// le retirerait de la cible, dont le monde perdrait tout ce qu'il a ajouté.
+const CONVERSION_KEY = "TotalConversionMod";
 
 /** Mods de la source, ceux restés dans ses arguments perso compris. */
 export function sourceMods({ mods, customArgs }: ArkLaunchConfig): ArkMod[] {
@@ -34,10 +38,17 @@ export function copiedMods(
 export function copiedOptions(
   source: Record<string, string>,
   target: Record<string, string>,
-  parts: { launchOptions: boolean; cluster: boolean },
+  parts: {
+    launchOptions: boolean;
+    cluster: boolean;
+    mods: ArkCopyModsMode | null;
+  },
 ): Record<string, string> {
-  const fromSource = (key: string) =>
-    CLUSTER_KEYS.includes(key) ? parts.cluster : parts.launchOptions;
+  const fromSource = (key: string) => {
+    if (key === CONVERSION_KEY)
+      return parts.mods === "replace" || (parts.mods === "add" && !target[key]);
+    return CLUSTER_KEYS.includes(key) ? parts.cluster : parts.launchOptions;
+  };
   return Object.fromEntries([
     ...Object.entries(target).filter(([key]) => !fromSource(key)),
     ...Object.entries(source).filter(([key]) => fromSource(key)),
@@ -60,4 +71,33 @@ export function changedOptions(
     ...(before.maxPlayers === after.maxPlayers ? [] : ["WinLiveMaxPlayers"]),
     ...(before.battlEye === after.battlEye ? [] : ["NoBattlEye"]),
   ];
+}
+
+/** Mod de conversion totale que la cible perd, null sinon. */
+export function lostConversionMod(
+  before: ArkLaunchConfig,
+  after: ArkLaunchConfig,
+): ArkMod | null {
+  const value = before.launchOptions[CONVERSION_KEY];
+  const id = Number(value);
+  const kept =
+    !isModId(id) ||
+    after.launchOptions[CONVERSION_KEY] === value ||
+    after.mods.some((mod) => mod.id === id);
+  return kept ? null : { id, enabled: true };
+}
+
+/**
+ * Mods ajoutés alors que la cible reste cross-plateforme et que la source
+ * ne l'est pas : un mod PC seulement l'empêcherait de démarrer (vérifié).
+ */
+export function platformDiffers(
+  source: ArkLaunchConfig,
+  after: ArkLaunchConfig,
+): boolean {
+  const platformOf = ({ launchOptions }: ArkLaunchConfig) =>
+    launchOptions.ServerPlatform ?? "ALL";
+  return (
+    platformOf(source) !== "ALL" && platformOf(source) !== platformOf(after)
+  );
 }

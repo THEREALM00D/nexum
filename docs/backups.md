@@ -144,7 +144,7 @@ The **Configuration** tab of the Backups page (every game) keeps copies of the g
 A copy is made only when a file changed since the last one, so the copies stay small and each one is a real change. On by default:
 
 - **Automatic backup**: every hour while the server runs (same choices as the world backup).
-- **Back up before each save**: when Nexum writes a game config file (settings, lists, a mod's settings, launch line import…). One copy per save, even when several files are written. For Valheim, the Configuration page settings are launch arguments, not a file: the lists (admins, banned, allowed) and mod settings are what make a copy.
+- **Back up before each save**: when Nexum writes a game config file (settings, lists, a mod's settings, launch line import, copy to other ARK servers…, the latter even when this is off). One copy per save, even when several files are written. For Valheim, the Configuration page settings are launch arguments, not a file: the lists (admins, banned, allowed) and mod settings are what make a copy.
 - **Back up before each start**: the game, an update or a mod often rewrites its config at startup.
 - **Backups to keep**: 20 by default (1 to 100), all kinds together.
 

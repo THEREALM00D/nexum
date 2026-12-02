@@ -10,6 +10,7 @@ export default {
     what: "What to copy",
     changes: "What will change",
     choose: "Choose at least one server and one thing to copy.",
+    previewFailed: "No preview available.",
     parts: {
       mods: {
         label: "Mods",
@@ -48,10 +49,18 @@ export default {
         "{{count}} mods removed: {{list}}. The world will lose what they added.",
       settings_one: "{{count}} setting changed: {{list}}",
       settings_other: "{{count}} settings changed: {{list}}",
+      resetSettings_one:
+        "{{count}} setting removed, back to the game default: {{list}}",
+      resetSettings_other:
+        "{{count}} settings removed, back to the game default: {{list}}",
       modSettings_one: "Settings of one mod changed: {{list}}",
       modSettings_other: "Settings of {{count}} mods changed: {{list}}",
       options_one: "{{count}} launch option changed: {{list}}",
       options_other: "{{count}} launch options changed: {{list}}",
+      moddedMap:
+        "This server is on the modded map {{map}}: without its mod it can no longer load it.",
+      platformDiffers:
+        "The copied server doesn't accept every platform, this one does: a PC-only mod would prevent it from starting. Copy the launch options too.",
       unchanged: "Nothing to change",
       sharedConfig:
         "Same folder as the copied server: they already use the same settings files.",

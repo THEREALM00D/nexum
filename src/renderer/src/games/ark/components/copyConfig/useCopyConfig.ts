@@ -37,7 +37,8 @@ export function useCopyConfig() {
     [sourceId, targetIds, parts, modsMode],
   );
   const ready = targetIds.length > 0 && parts.length > 0;
-  const statusKey = targetIds.map((id) => state.statuses[id] ?? "").join();
+  // Tous les serveurs : un autre du dossier d'une cible peut la bloquer.
+  const statusKey = JSON.stringify(state.statuses);
 
   useEffect(() => {
     if (!ready) {

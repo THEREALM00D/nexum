@@ -31,10 +31,13 @@ const PLACEHOLDER: ArkCopyPreview = {
   blocked: null,
   sharedConfig: false,
   alsoChanged: [],
+  map: "TheIsland_WP",
+  platformDiffers: false,
   addedMods: [{ id: 928621, name: "Utilities Plus" }],
   removedMods: [],
   modsChanged: true,
   settings: ["XPMultiplier", "TamingSpeedMultiplier"],
+  resetSettings: [],
   modSettings: [],
   options: [],
 };
@@ -96,11 +99,8 @@ export default function CopyConfigDialog({ servers, unsaved, onClose }: Props) {
               onModsModeChange={copy.setModsMode}
             />
             <SectionTitle>{t("arkCopy.changes")}</SectionTitle>
-            {copy.ready ? (
-              <LoadingSkeleton
-                loading={copy.pending && !copy.preview}
-                fullWidth
-              >
+            {copy.ready && (copy.preview || copy.pending) ? (
+              <LoadingSkeleton loading={!copy.preview} fullWidth>
                 <Stack spacing={2}>
                   {(copy.preview ?? [PLACEHOLDER]).map((preview) => (
                     <CopyPreview
@@ -113,7 +113,7 @@ export default function CopyConfigDialog({ servers, unsaved, onClose }: Props) {
               </LoadingSkeleton>
             ) : (
               <Typography variant="body2" sx={{ color: "text.secondary" }}>
-                {t("arkCopy.choose")}
+                {t(copy.ready ? "arkCopy.previewFailed" : "arkCopy.choose")}
               </Typography>
             )}
           </Stack>
