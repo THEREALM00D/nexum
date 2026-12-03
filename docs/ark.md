@@ -23,14 +23,15 @@ The **Configuration** page has four tabs: **Essentials**, **Game settings**, **L
 
 The tab that opens first, with everything you change most often:
 
-| Section                   | What it contains                                                        | Where it goes             |
-| ------------------------- | ----------------------------------------------------------------------- | ------------------------- |
-| Server                    | Session name, map, max players, PvE mode, accepted platforms            | INI file and command line |
-| Access and administration | Server password, admin password, RCON                                   | `GameUserSettings.ini`    |
-| Ports                     | Game port (UDP 7777), query port (UDP 27015), RCON port (TCP 27020)     | Command line              |
-| Creatures                 | Respawn wild creatures at each start (`-ForceRespawnDinos`)             | Command line              |
-| Cluster                   | ID, custom folder, block non-cluster transfers                          | Command line              |
-| Advanced                  | BattlEye, world folder (`AltSaveDirectoryName`), extra launch arguments | Command line              |
+| Section                   | What it contains                                                        | Where it goes                                    |
+| ------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------ |
+| Server                    | Session name, map, max players, PvE mode, accepted platforms            | INI file and command line                        |
+| Access and administration | Server password, admin password, RCON                                   | `GameUserSettings.ini`                           |
+| Ports                     | Game port (UDP 7777), query port (UDP 27015), RCON port (TCP 27020)     | Command line                                     |
+| Creatures                 | Respawn wild creatures at each start (`-ForceRespawnDinos`)             | Command line                                     |
+| Cluster                   | ID, custom folder, block non-cluster transfers                          | Command line                                     |
+| ServerAPI                 | Only when ServerAPI is installed: start with ServerAPI, plugins' state  | Nexum settings ([ServerAPI](#serverapi-plugins)) |
+| Advanced                  | BattlEye, world folder (`AltSaveDirectoryName`), extra launch arguments | Command line                                     |
 
 `GameUserSettings.ini` is in `ShooterGame\Saved\Config\WindowsServer`. Max players only works on the command line: the server ignores and overwrites the value in the INI file. A field left **empty** keeps the default value, shown in grey.
 
@@ -119,6 +120,24 @@ To use the same mods and settings on several maps: set up one server, then **Cop
 Never copied: session name, passwords, RCON, ports, map, world folder, extra arguments, the world, players, and the files mods write in `Saved\SaveGames`. Only saved settings are copied. The total conversion mod goes with the **Mods** box.
 
 Nexum first keeps a copy of the target's settings files (**Backups → Configuration**), so you can restore them. The mod list and the launch options are not in that copy. ⚠️ Removing a mod from a server removes what it added to its world: make a [backup](backups.md) first.
+
+## ServerAPI (plugins)
+
+When ServerAPI is installed in the server folder (`AsaApiLoader.exe` next to `ArkAscendedServer.exe`, plugins in `ShooterGame\Binaries\Win64\ArkApi\Plugins`), Nexum starts the server through `AsaApiLoader.exe`, with the same command line: the plugins are loaded. Nexum doesn't install or update ServerAPI or its plugins.
+
+**Configuration → Essentials → ServerAPI** (shown only when ServerAPI is installed):
+
+- **Start with ServerAPI**: on by default. Off: Nexum starts `ArkAscendedServer.exe` directly, without plugins. Applies at the next start.
+- **Plugins**: name, version and state at the last start through ServerAPI: **Loaded**, **Failed** (with the Windows error code), **Pending** (the server is starting, or stopped while loading them), **Not in the last start** (plugin added since). The button on the right reads the state again. Details are in ServerAPI's logs: `ShooterGame\Binaries\Win64\logs\ArkApi_*.log`.
+
+At each start, the server's logs get a line with the number of plugins loaded and the ones that failed.
+
+Good to know:
+
+- ServerAPI doesn't pass on the game's exit code. Any stop Nexum didn't ask for counts as a crash, including `DoExit` typed in the game: with **Restart automatically after a crash**, Nexum restarts the server.
+- After an ARK update, ServerAPI or a plugin may no longer work with the new version until it is updated itself. If the server then crashes at every start, turn **Start with ServerAPI** off until ServerAPI and its plugins are updated.
+- When the server starts, ServerAPI downloads its address cache from its own sites and deletes its old logs, along with the other old files of `ShooterGame\Binaries\Win64\logs` (setting `DeleteOldLogs` in its `config.json`). The game server does this, not Nexum.
+- Two Nexum servers installed in the same folder share ServerAPI and its logs: the page shows the state of the last start of either one.
 
 ## RCON
 

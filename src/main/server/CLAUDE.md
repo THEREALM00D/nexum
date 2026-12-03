@@ -40,7 +40,7 @@ Validations (conflits de ports tous jeux confondus, règles du jeu), `getLaunchS
 
 ## Messages de fin (`exitText`, `src/main/i18n/logStrings.ts`)
 
-Code NTSTATUS (≥ `0xC0000000`) affiché en hexadécimal et nommé (`crashNames`) avec « erreur du jeu lui-même, pas de Nexum ». Sauf `0xC000013A` (STATUS_CONTROL_C_EXIT : console fermée ou CTRL+Pause) → `consoleClosed`, pas « planté » (la relance s'applique quand même). Autres codes : « Le serveur s'est arrêté (code N) ».
+Code NTSTATUS (≥ `0xC0000000`) affiché en hexadécimal et nommé (`crashNames`) avec « erreur du jeu lui-même, pas de Nexum ». Sauf `0xC000013A` (STATUS_CONTROL_C_EXIT : console fermée ou CTRL+Pause) → `consoleClosed`, pas « planté » (la relance s'applique quand même). Autres codes : « Le serveur s'est arrêté (code N) ». ⚠️ `LaunchSpec.exitCodeUnreliable` (lanceur qui sort avec 0 même quand le jeu plante : chargeur ServerAPI d'ARK) : toute fin hors `stopping` est un plantage, ligne `launcherExited` au lieu de `exited(0)` ; Tuer, démarrage bloqué et arrêts passent par `stop()` (`stopping`), donc ne sont jamais lus comme un plantage.
 
 ## Arrêt (`ServerManager.stop`, `getStopConfig` de chaque jeu)
 

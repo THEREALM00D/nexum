@@ -36,6 +36,7 @@ import type {
   ArkCopyPreview,
   ArkCopyRequest,
   ArkCopyResult,
+  ArkServerApiInfo,
   ArkLaunchImport,
   ArkLaunchLineSource,
   ArkMod,
@@ -520,6 +521,9 @@ interface API {
   arkCopy: {
     preview: (request: ArkCopyRequest) => Promise<ArkCopyPreview[]>;
     apply: (request: ArkCopyRequest) => Promise<ArkCopyResult[]>;
+  };
+  arkServerApi: {
+    get: (serverId: string) => Promise<ArkServerApiInfo | null>;
   };
   arkMods: {
     get: (serverId: string) => Promise<ArkModsState>;

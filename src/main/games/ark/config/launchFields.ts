@@ -34,6 +34,7 @@ export function essentialFieldValues(
       values[field] = String(launch[field]);
   if (launch.map !== ARK_DEFAULT_MAP) values.map = launch.map;
   if (!launch.battlEye) values.battlEye = "False";
+  if (!launch.useServerApi) values.useServerApi = "False";
   if (launch.saveDirectory) values.saveDirectory = launch.saveDirectory;
   if (launch.customArgs) values.customArgs = launch.customArgs;
   for (const key of [
@@ -110,7 +111,8 @@ export function splitEssentialChanges(
         patch.customArgs = value === null ? "" : oneLine(value);
         break;
       case "battlEye":
-        patch.battlEye = value === null ? true : toBool(field, value);
+      case "useServerApi":
+        patch[field] = value === null ? true : toBool(field, value);
         break;
       case "ServerPVE":
       case "RCONEnabled": {

@@ -39,6 +39,8 @@ const FR = {
   consoleClosed: (hex: string) =>
     `Le serveur a été fermé depuis sa console (${hex} : CTRL+C, CTRL+Pause ou fermeture de la fenêtre), pas par Nexum.`,
   processError: (msg: string) => `Erreur du processus : ${msg}`,
+  launcherExited:
+    "Le serveur s'est arrêté sans que Nexum le demande. ServerAPI ne transmet pas le code de sortie du jeu : l'arrêt est traité comme un plantage.",
   announceSent: (msg: string) => `Annonce envoyée : ${msg}`,
   saving: "Sauvegarde en cours...",
   saved: "Sauvegarde terminée.",
@@ -205,6 +207,14 @@ const FR = {
     `Renouvellement des créatures sauvages impossible : ${reason}`,
   wildDinosNoRcon:
     "Renouvellement des créatures sauvages ignoré : RCON est désactivé.",
+  serverApiPlugins: (
+    version: string | null,
+    loaded: number,
+    failed: string[],
+  ) =>
+    `ServerAPI${version ? ` ${version}` : ""} : ${loaded} plugin${loaded > 1 ? "s" : ""} chargé${loaded > 1 ? "s" : ""}${failed.length > 0 ? `, ${failed.length} en échec : ${failed.join(", ")}. Le détail est dans ShooterGame/Binaries/Win64/logs.` : "."}`,
+  serverApiNoReport:
+    "ServerAPI n'a pas fini de charger ses plugins après 5 min : voir ses logs dans ShooterGame/Binaries/Win64/logs.",
   // Nom d'un serveur Valheim tant que l'utilisateur n'en a pas choisi
   // (`ServerConfigStore`), visible dans la liste des serveurs du jeu.
   valheimDefaultServerName: "Serveur Valheim - hébergé par Nexum",
@@ -270,6 +280,8 @@ const EN: typeof FR = {
   consoleClosed: (hex) =>
     `The server was closed from its console (${hex}: CTRL+C, CTRL+Break or closing the window), not by Nexum.`,
   processError: (msg) => `Process error: ${msg}`,
+  launcherExited:
+    "The server stopped without Nexum asking it to. ServerAPI doesn't pass on the game's exit code: the stop is treated as a crash.",
   announceSent: (msg) => `Announcement sent: ${msg}`,
   saving: "Saving...",
   saved: "Save complete.",
@@ -415,6 +427,10 @@ const EN: typeof FR = {
     "Wild creatures renewed (DestroyWildDinos): they respawn with the current settings.",
   wildDinosFailed: (reason) => `Couldn't renew the wild creatures: ${reason}`,
   wildDinosNoRcon: "Wild creatures not renewed: RCON is disabled.",
+  serverApiPlugins: (version, loaded, failed) =>
+    `ServerAPI${version ? ` ${version}` : ""}: ${loaded} plugin${loaded === 1 ? "" : "s"} loaded${failed.length > 0 ? `, ${failed.length} failed: ${failed.join(", ")}. Details are in ShooterGame/Binaries/Win64/logs.` : "."}`,
+  serverApiNoReport:
+    "ServerAPI hadn't finished loading its plugins after 5 min: see its logs in ShooterGame/Binaries/Win64/logs.",
   valheimDefaultServerName: "Valheim Server - hosted by Nexum",
   autoUpdateSkippedSteam:
     "Automatic update skipped: the server was installed through the Steam library, Steam updates it.",

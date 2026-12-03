@@ -1,6 +1,7 @@
 import type { GameType } from "../../shared/types";
 import type { IpcContext } from "../ipc/context";
 import { destroyWildDinosAfterStart } from "./ark/wildDinos";
+import { reportServerApiPlugins } from "./ark/serverApiReport";
 
 type AfterStartTask = (ctx: IpcContext, serverId: string) => Promise<void>;
 
@@ -12,8 +13,14 @@ const AFTER_START: Record<GameType, AfterStartTask | null> = {
   astroneer: null,
   dragonwilds: null,
   enshrouded: null,
-  // Renouvellement des créatures sauvages (option de la page Planification).
-  ark: destroyWildDinosAfterStart,
+  // Renouvellement des créatures sauvages (option de la page Planification)
+  // et bilan des plugins ServerAPI.
+  ark: async (ctx, serverId) => {
+    await Promise.allSettled([
+      destroyWildDinosAfterStart(ctx, serverId),
+      reportServerApiPlugins(ctx, serverId),
+    ]);
+  },
 };
 
 /**

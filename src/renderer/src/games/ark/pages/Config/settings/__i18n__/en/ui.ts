@@ -15,6 +15,7 @@ export default {
       ports: "Ports",
       creatures: "Creatures",
       cluster: "Cluster",
+      serverApi: "ServerAPI",
     },
     cluster: {
       enable: "Enable the cluster",
@@ -24,6 +25,26 @@ export default {
       customDir: "Custom cluster folder",
       customDirHelper:
         "Shared transfer folder, the same for every server of the cluster. Path without spaces (command line).",
+    },
+    serverApi: {
+      plugins: "Plugins",
+      lastRun: "Last started through ServerAPI {{version}}: {{date}}",
+      neverRun:
+        "Not started through ServerAPI yet: the plugins' state will show after the next start.",
+      noPlugins: "No plugins in ArkApi/Plugins.",
+      version: "v{{version}}",
+      states: {
+        loaded: "Loaded",
+        failed: "Failed",
+        pending: "Pending",
+        unknown: "Not in the last start",
+      },
+      failedCode: "Failed (code {{code}})",
+      refresh: "Read the plugins' state again",
+      pendingNote:
+        "Plugin loading isn't finished in ServerAPI's latest log: the server is starting (read again in a few seconds) or stopped while loading.",
+      crashNote:
+        "ServerAPI doesn't pass on the game's exit code: a stop Nexum didn't ask for (a crash, but also DoExit sent from the game) counts as a crash, and automatic restart applies if it's on.",
     },
   },
   arkRawUi: {

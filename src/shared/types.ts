@@ -702,6 +702,11 @@ export interface ArkLaunchConfig {
   rconPort: number;
   maxPlayers: number;
   battlEye: boolean;
+  /**
+   * Lancer par `AsaApiLoader.exe` (ServerAPI) quand il est installé : les
+   * plugins de `ArkApi/Plugins` sont chargés. Sans effet sinon.
+   */
+  useServerApi: boolean;
   customArgs: string;
   /**
    * `?AltSaveDirectoryName=` : le monde est dans `Saved/<dossier>/<Carte>`
@@ -780,8 +785,33 @@ export interface ArkModSettings {
   iniSections: string[];
   /** Fichiers de `Saved/SaveGames` (dossier suivi d'un « / »). */
   files: string[];
-  /** Plugins ServerAPI (AsaApiLoader.exe présent), non chargés par Nexum. */
+  /** Plugins ServerAPI (AsaApiLoader.exe présent). */
   serverApiPlugins: string[];
+}
+
+/** Plugin ServerAPI d'un serveur ARK (`ArkApi/Plugins/<dossier>`). */
+export interface ArkServerApiPlugin {
+  folder: string;
+  /** `FullName` de `PluginInfo.json`, sinon le nom du dossier. */
+  name: string;
+  version: string | null;
+  /**
+   * D'après le dernier log de ServerAPI. pending : chargement pas terminé
+   * dans ce log (en cours, ou serveur arrêté pendant) ; unknown : absent
+   * d'un log terminé, ou aucun log.
+   */
+  state: "loaded" | "failed" | "pending" | "unknown";
+  /** Code d'erreur Windows d'un échec (`Error code: 1114`). */
+  errorCode: number | null;
+}
+
+/** ServerAPI installé sur un serveur ARK (`ark:serverApi`). */
+export interface ArkServerApiInfo {
+  /** Version lue dans le dernier log (`ARK:SA Api V2.02`). */
+  apiVersion: string | null;
+  /** Date du dernier log, null si ServerAPI n'a jamais été lancé. */
+  lastRunAt: number | null;
+  plugins: ArkServerApiPlugin[];
 }
 
 /** Aperçu de l'import d'une ligne de lancement ARK. */

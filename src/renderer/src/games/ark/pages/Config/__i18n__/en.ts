@@ -68,6 +68,11 @@ export default {
         label: "BattlEye",
         description: "Anti-cheat. Off: the server starts with -NoBattlEye.",
       },
+      useServerApi: {
+        label: "Start with ServerAPI",
+        description:
+          "The server is started through AsaApiLoader.exe, which loads the plugins in ShooterGame/Binaries/Win64/ArkApi/Plugins. Off: ArkAscendedServer.exe is started directly, without plugins.",
+      },
       saveDirectory: {
         label: "World folder (AltSaveDirectoryName)",
         description:

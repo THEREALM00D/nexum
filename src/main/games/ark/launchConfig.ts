@@ -22,6 +22,7 @@ export const DEFAULT_ARK_CONFIG: ArkLaunchConfig = {
   map: ARK_DEFAULT_MAP,
   ...ARK_LAUNCH_FIELD_DEFAULTS,
   battlEye: true,
+  useServerApi: true,
   customArgs: "",
   saveDirectory: "",
   mods: [],
@@ -129,6 +130,7 @@ export function sanitizeArkLaunch(
       DEFAULT_ARK_CONFIG.maxPlayers,
     ),
     battlEye: merged.battlEye !== false,
+    useServerApi: merged.useServerApi !== false,
     customArgs: typeof merged.customArgs === "string" ? merged.customArgs : "",
     saveDirectory: pick(
       isSaveDirectory(merged.saveDirectory),

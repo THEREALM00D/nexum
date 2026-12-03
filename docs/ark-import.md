@@ -49,7 +49,7 @@ The summary also lists the mod settings kept in place: mod sections of the INI f
 
 - **Ports already used** by another Nexum server, running or not. Two servers of a cluster often share the default query port (27015): give each one its own before starting them together.
 - Options Nexum can't take over as is: a value with spaces (for example a cluster folder path with spaces), an invalid value, `-MULTIHOME` (kept, but RCON may stop answering).
-- **ServerAPI plugins** (`AsaApiLoader.exe`): Nexum starts `ArkAscendedServer.exe` directly, so these plugins are not loaded.
+- **ServerAPI plugins** (`AsaApiLoader.exe`), for information: Nexum starts the server through ServerAPI, so they are loaded. If **Start with ServerAPI** is off, the message says they won't be ([ServerAPI](ark.md#serverapi-plugins)).
 - Script variables (`%NAME%`) in a `.bat` line: replace them with their value in the line.
 - **No world found**: the server will create a new world on its first start. Check the map and the folder.
 

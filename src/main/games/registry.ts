@@ -17,6 +17,7 @@ import type { LogNoiseRules } from "../logs/logNoise";
 import { ENSHROUDED_LOG_NOISE } from "./enshrouded/logNoise";
 import { arkServerConfig } from "./ark/serverConfig";
 import { prepareArkStart } from "./ark/startChecks";
+import { serverApiLauncher } from "./ark/serverApi";
 import { readGameUserSettings } from "./ark/gameUserSettingsIni";
 import { ARK_LOG_NOISE } from "./ark/logNoise";
 
@@ -102,7 +103,19 @@ export interface LaunchSpec {
   prepare?: () => string | null;
   /** Ligne du log qui dit que le serveur est joignable (démarrage bloqué). */
   readyLine?: RegExp;
+  /**
+   * Lanceur qui sort avec 0 même quand le jeu plante (ServerAPI d'ARK) :
+   * une fin que Nexum n'a pas demandée compte comme un plantage.
+   */
+  exitCodeUnreliable?: boolean;
 }
+
+// Lanceur à utiliser à la place de `exeName` (null = l'exe du jeu).
+const LAUNCHERS: Partial<
+  Record<GameType, (serverPath: string, config: ServerConfig) => string | null>
+> = {
+  ark: (serverPath, config) => serverApiLauncher(serverPath, config.arkConfig),
+};
 
 // Ligne « serveur prêt » vérifiée sur une vraie install (voir le CLAUDE.md
 // du jeu). Un jeu sans ligne connue n'a pas la relance d'un démarrage
@@ -129,8 +142,10 @@ export function getLaunchSpec(
   serverPath: string,
   cfg: ServerConfig,
 ): LaunchSpec {
+  const launcher = LAUNCHERS[gameType]?.(serverPath, cfg) ?? null;
   return {
-    exeName: GAME_SERVER_CONFIGS[gameType].exeName,
+    exeName: launcher ?? GAME_SERVER_CONFIGS[gameType].exeName,
+    exitCodeUnreliable: launcher !== null,
     args: buildGameArgs(gameType, cfg),
     env: getGameEnv(gameType),
     logFile: getGameLogFile(gameType, serverPath),

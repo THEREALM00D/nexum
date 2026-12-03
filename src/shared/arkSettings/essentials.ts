@@ -19,6 +19,7 @@ export type ArkLaunchField = (typeof ARK_LAUNCH_FIELDS)[number];
 export const ARK_LAUNCH_TEXT_FIELDS = [
   "map",
   "battlEye",
+  "useServerApi",
   "saveDirectory",
   "customArgs",
 ] as const satisfies readonly (keyof ArkLaunchConfig)[];
@@ -105,6 +106,7 @@ const FIELD_SHAPES: Record<ArkEssentialField, FieldShape> = {
   rconPort: numeric("rconPort"),
   map: text("cli", ARK_DEFAULT_MAP),
   battlEye: bool("cli", "True"),
+  useServerApi: bool("cli", "True"),
   saveDirectory: text("cli"),
   customArgs: text("cli"),
   SessionName: text("gus"),

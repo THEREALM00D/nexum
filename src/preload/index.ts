@@ -514,6 +514,10 @@ const api = {
       ipcRenderer.invoke("ark:copy:preview", request),
     apply: (request: unknown) => ipcRenderer.invoke("ark:copy:apply", request),
   },
+  // ServerAPI d'un serveur ARK (section des Essentiels)
+  arkServerApi: {
+    get: (serverId: string) => ipcRenderer.invoke("ark:serverApi", serverId),
+  },
   // Copies des fichiers de config du jeu (onglet Configuration des Sauvegardes)
   configBackup: {
     getConfig: (serverId: string) =>

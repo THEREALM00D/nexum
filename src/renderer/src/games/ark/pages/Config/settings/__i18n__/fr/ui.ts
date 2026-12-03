@@ -15,6 +15,7 @@ export default {
       ports: "Ports",
       creatures: "Créatures",
       cluster: "Cluster",
+      serverApi: "ServerAPI",
     },
     cluster: {
       enable: "Activer le cluster",
@@ -24,6 +25,26 @@ export default {
       customDir: "Dossier du cluster personnalisé",
       customDirHelper:
         "Dossier partagé des transferts, le même pour tous les serveurs du cluster. Chemin sans espace (ligne de commande).",
+    },
+    serverApi: {
+      plugins: "Plugins",
+      lastRun: "Dernier lancement par ServerAPI {{version}} : {{date}}",
+      neverRun:
+        "Pas encore lancé par ServerAPI : l'état des plugins s'affichera après le prochain démarrage.",
+      noPlugins: "Aucun plugin dans ArkApi/Plugins.",
+      version: "v{{version}}",
+      states: {
+        loaded: "Chargé",
+        failed: "Échec",
+        pending: "En attente",
+        unknown: "Pas au dernier lancement",
+      },
+      failedCode: "Échec (code {{code}})",
+      refresh: "Relire l'état des plugins",
+      pendingNote:
+        "Le chargement des plugins n'est pas terminé dans le dernier log de ServerAPI : le serveur démarre (relisez dans quelques secondes) ou s'est arrêté pendant le chargement.",
+      crashNote:
+        "ServerAPI ne transmet pas le code de sortie du jeu : un arrêt que Nexum n'a pas demandé (plantage, mais aussi DoExit envoyé depuis le jeu) compte comme un plantage, et la relance automatique s'applique si elle est activée.",
     },
   },
   arkRawUi: {

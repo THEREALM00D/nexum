@@ -23,14 +23,15 @@ La page **Configuration** a quatre onglets : **Essentiels**, **Réglages de jeu*
 
 L'onglet ouvert à l'arrivée, avec tout ce qu'on règle le plus souvent :
 
-| Section                 | Contenu                                                                                     | Où c'est écrit                   |
-| ----------------------- | ------------------------------------------------------------------------------------------- | -------------------------------- |
-| Serveur                 | Nom de session, carte, joueurs max, mode PvE, plateformes acceptées                         | Fichier INI et ligne de commande |
-| Accès et administration | Mot de passe du serveur, mot de passe admin, RCON                                           | `GameUserSettings.ini`           |
-| Ports                   | Port de jeu (UDP 7777), port de requête (UDP 27015), port RCON (TCP 27020)                  | Ligne de commande                |
-| Créatures               | Recréer les créatures sauvages à chaque démarrage (`-ForceRespawnDinos`)                    | Ligne de commande                |
-| Cluster                 | Identifiant, dossier personnalisé, blocage des transferts hors cluster                      | Ligne de commande                |
-| Avancé                  | BattlEye, dossier du monde (`AltSaveDirectoryName`), arguments de lancement supplémentaires | Ligne de commande                |
+| Section                 | Contenu                                                                                     | Où c'est écrit                                      |
+| ----------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Serveur                 | Nom de session, carte, joueurs max, mode PvE, plateformes acceptées                         | Fichier INI et ligne de commande                    |
+| Accès et administration | Mot de passe du serveur, mot de passe admin, RCON                                           | `GameUserSettings.ini`                              |
+| Ports                   | Port de jeu (UDP 7777), port de requête (UDP 27015), port RCON (TCP 27020)                  | Ligne de commande                                   |
+| Créatures               | Recréer les créatures sauvages à chaque démarrage (`-ForceRespawnDinos`)                    | Ligne de commande                                   |
+| Cluster                 | Identifiant, dossier personnalisé, blocage des transferts hors cluster                      | Ligne de commande                                   |
+| ServerAPI               | Seulement si ServerAPI est installé : lancer avec ServerAPI, état des plugins               | Réglages de Nexum ([ServerAPI](#serverapi-plugins)) |
+| Avancé                  | BattlEye, dossier du monde (`AltSaveDirectoryName`), arguments de lancement supplémentaires | Ligne de commande                                   |
 
 `GameUserSettings.ini` se trouve dans `ShooterGame\Saved\Config\WindowsServer`. Les joueurs max ne fonctionnent que sur la ligne de commande : le serveur ignore et réécrit la valeur du fichier INI. Un champ laissé **vide** garde la valeur par défaut, affichée en gris.
 
@@ -119,6 +120,24 @@ Pour avoir les mêmes mods et réglages sur plusieurs cartes : réglez un serveu
 Jamais copiés : nom de session, mots de passe, RCON, ports, carte, dossier du monde, arguments supplémentaires, monde, joueurs, et les fichiers que les mods écrivent dans `Saved\SaveGames`. Seuls les réglages enregistrés sont copiés. Le mod de conversion totale suit la case **Mods**.
 
 Nexum garde d'abord une copie des fichiers de réglages de la cible (**Sauvegardes → Configuration**), pour pouvoir les restaurer. La liste des mods et les options de lancement n'y sont pas. ⚠️ Retirer un mod d'un serveur retire ce qu'il a ajouté à son monde : faites d'abord une [sauvegarde](backups.fr.md).
+
+## ServerAPI (plugins)
+
+Quand ServerAPI est installé dans le dossier du serveur (`AsaApiLoader.exe` à côté d'`ArkAscendedServer.exe`, plugins dans `ShooterGame\Binaries\Win64\ArkApi\Plugins`), Nexum lance le serveur par `AsaApiLoader.exe`, avec la même ligne de commande : les plugins sont chargés. Nexum n'installe ni ne met à jour ServerAPI ou ses plugins.
+
+**Configuration → Essentiels → ServerAPI** (affiché seulement si ServerAPI est installé) :
+
+- **Lancer avec ServerAPI** : activé par défaut. Désactivé : Nexum lance `ArkAscendedServer.exe` directement, sans plugin. S'applique au prochain démarrage.
+- **Plugins** : nom, version et état au dernier lancement par ServerAPI : **Chargé**, **Échec** (avec le code d'erreur Windows), **En attente** (le serveur démarre, ou s'est arrêté pendant leur chargement), **Pas au dernier lancement** (plugin ajouté depuis). Le bouton à droite relit l'état. Le détail est dans les logs de ServerAPI : `ShooterGame\Binaries\Win64\logs\ArkApi_*.log`.
+
+À chaque démarrage, les logs du serveur reçoivent une ligne avec le nombre de plugins chargés et ceux en échec.
+
+Bon à savoir :
+
+- ServerAPI ne transmet pas le code de sortie du jeu. Tout arrêt que Nexum n'a pas demandé compte comme un plantage, y compris un `DoExit` tapé dans le jeu : avec **Relancer automatiquement après un plantage**, Nexum relance le serveur.
+- Après une mise à jour d'ARK, ServerAPI ou un plugin peut ne plus fonctionner avec la nouvelle version tant qu'il n'est pas mis à jour lui-même. Si le serveur plante alors à chaque démarrage, désactivez **Lancer avec ServerAPI** en attendant la mise à jour de ServerAPI et de ses plugins.
+- Au démarrage du serveur, ServerAPI télécharge son cache d'adresses depuis ses propres sites et supprime ses anciens logs, avec les autres vieux fichiers de `ShooterGame\Binaries\Win64\logs` (réglage `DeleteOldLogs` de son `config.json`). C'est le serveur du jeu qui le fait, pas Nexum.
+- Deux serveurs Nexum installés dans le même dossier partagent ServerAPI et ses logs : la page montre l'état du dernier lancement de l'un ou de l'autre.
 
 ## RCON
 

@@ -77,6 +77,7 @@ export function registerArkHandlers(ctx: IpcContext): void {
       rconPort: stored.rconPort,
       maxPlayers: stored.maxPlayers,
       battlEye: settings.battlEye === true,
+      useServerApi: stored.useServerApi,
       customArgs: String(settings.customArgs ?? ""),
       saveDirectory: String(settings.saveDirectory ?? "").trim(),
     };

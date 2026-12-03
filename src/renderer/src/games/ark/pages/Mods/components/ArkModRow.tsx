@@ -4,13 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { ArkModInfo } from "@shared/types";
 import { formatDay } from "../../../../../utils/format";
 import ModRow from "../../../../../components/mods/ModRow";
-
-/** Mini-puce d'une ligne de mod (Payant, Passif, Cosmétique…). */
-export const ARK_CHIP_SX = {
-  typography: "micro",
-  height: 18,
-  px: 0.5,
-} as const;
+import { ARK_CHIP_SX } from "../../../components/chipSx";
 
 interface Props {
   id: number;

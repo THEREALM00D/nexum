@@ -70,6 +70,11 @@ export default {
         description:
           "Anti-triche. Désactivé : le serveur est lancé avec -NoBattlEye.",
       },
+      useServerApi: {
+        label: "Lancer avec ServerAPI",
+        description:
+          "Le serveur est lancé par AsaApiLoader.exe, qui charge les plugins de ShooterGame/Binaries/Win64/ArkApi/Plugins. Désactivé : ArkAscendedServer.exe est lancé directement, sans plugin.",
+      },
       saveDirectory: {
         label: "Dossier du monde (AltSaveDirectoryName)",
         description:

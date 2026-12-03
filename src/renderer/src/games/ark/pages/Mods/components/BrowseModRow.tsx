@@ -5,7 +5,8 @@ import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import { useTranslation } from "react-i18next";
 import type { ArkModSearchResult } from "@shared/types";
 import { formatDay } from "../../../../../utils/format";
-import ArkModRow, { ARK_CHIP_SX } from "./ArkModRow";
+import ArkModRow from "./ArkModRow";
+import { ARK_CHIP_SX } from "../../../components/chipSx";
 
 interface Props {
   mod: ArkModSearchResult;

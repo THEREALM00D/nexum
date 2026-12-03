@@ -49,7 +49,7 @@ Le résumé liste aussi les réglages des mods gardés en place : sections des m
 
 - **Ports déjà utilisés** par un autre serveur de Nexum, lancé ou non. Deux serveurs d'un cluster partagent souvent le port de requête par défaut (27015) : donnez-en un à chacun avant de les lancer ensemble.
 - Les options que Nexum ne peut pas reprendre telles quelles : une valeur avec des espaces (par exemple le chemin d'un dossier de cluster avec des espaces), une valeur invalide, `-MULTIHOME` (gardé, mais RCON peut ne plus répondre).
-- **Plugins ServerAPI** (`AsaApiLoader.exe`) : Nexum lance `ArkAscendedServer.exe` directement, ces plugins ne sont donc pas chargés.
+- **Plugins ServerAPI** (`AsaApiLoader.exe`), pour information : Nexum lance le serveur par ServerAPI, ils sont donc chargés. Si **Lancer avec ServerAPI** est désactivé, le message dit qu'ils ne le seront pas ([ServerAPI](ark.fr.md#serverapi-plugins)).
 - Variables de script (`%NOM%`) dans une ligne de `.bat` : remplacez-les par leur valeur dans la ligne.
 - **Aucun monde trouvé** : le serveur créera un nouveau monde à son premier démarrage. Vérifiez la carte et le dossier.
 

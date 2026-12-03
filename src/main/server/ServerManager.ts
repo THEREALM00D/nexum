@@ -336,17 +336,23 @@ export class ServerManager {
 
       this.process.on("close", (code) => {
         const wasRunning = this.status === "running";
-        // Si on était en train d'arrêter volontairement, on passe à 'stopped' quel que soit le code
+        // Arrêt demandé par Nexum : 'stopped' quel que soit le code. Lanceur
+        // qui sort avec 0 même quand le jeu plante (exitCodeUnreliable) :
+        // toute autre fin est un plantage, pour que la relance s'applique.
+        const requested = this.status === "stopping";
+        const unexplained = !requested && spec.exitCodeUnreliable === true;
         this.status =
-          this.status === "stopping"
-            ? "stopped"
-            : code === 0
-              ? "stopped"
-              : "crashed";
+          requested || (code === 0 && !unexplained) ? "stopped" : "crashed";
         this.process = null;
         this.stopTailer(); // dernières lignes du jeu avant celle de Nexum
         const crashed = this.status === "crashed";
-        log(managerLine(exitText(code, crashed)));
+        log(
+          managerLine(
+            unexplained && code === 0
+              ? lt().launcherExited
+              : exitText(code, crashed),
+          ),
+        );
         // Avant de clore la session : les lignes de la relance auto (ou de
         // son abandon) restent dans le fichier de la session plantée.
         if (wasRunning && crashed) this.onCrash?.();
