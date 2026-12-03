@@ -120,7 +120,7 @@ The world is only as recent as the game's last save: Nexum can't save a world wh
 Closing the Nexum window doesn't quit it: Nexum keeps running in the Windows **notification area**, near the clock, so automatic backups, scheduled restarts and server logs keep working. The first time, a Windows notification tells you so.
 
 - **Click** the icon to bring the window back.
-- **Right-click** it to see each server's status and **Start**, **Stop** or **Restart** it, or to **Quit Nexum**.
+- **Right-click** it to see each server's status and **Start**, **Stop** or **Restart** it, or to **Quit Nexum**. A [hidden server](servers.md#filter-and-hide-servers) is listed only while it runs.
 - If the icon isn't visible, click the **^** arrow next to the clock: Windows hides some icons there. You can drag it next to the clock to keep it visible.
 - Opening Nexum again (shortcut, Start menu) brings back the window that's already running instead of starting a second copy.
 

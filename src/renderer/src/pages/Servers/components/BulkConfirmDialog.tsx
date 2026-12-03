@@ -10,34 +10,41 @@ import {
   Typography,
 } from "@mui/material";
 import StopIcon from "@mui/icons-material/Stop";
+import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import { useTranslation } from "react-i18next";
 import type { BulkAction, Server } from "@shared/types";
 import CheckboxField from "../../../components/common/CheckboxField";
 import type { BulkConfirmation } from "../hooks/useBulkActions";
+import { STOPPING_ACTIONS } from "../hooks/bulkTargets";
 import { serverName } from "../hooks/useBulkStepText";
+import { useServer } from "../../../context/ServerContext";
 
 interface Props {
   confirmation: BulkConfirmation | null;
   servers: Server[];
-  /** Serveurs arrêtés et lancés (titre ; joueurs illisibles). */
-  counts: { down: number; running: number };
   onCancel: () => void;
-  onConfirm: (action: BulkAction, warnPlayers: boolean) => void;
+  onConfirm: (
+    action: BulkAction,
+    warnPlayers: boolean,
+    includeHidden: boolean,
+  ) => void;
 }
 
 /**
- * Avant d'arrêter des serveurs où des joueurs sont connectés : un serveur
- * par ligne avec ses joueurs, et le choix de les prévenir d'abord.
+ * Avant une action groupée : les serveurs lancés concernés avec leurs
+ * joueurs, et le choix de les prévenir d'abord ; les serveurs masqués
+ * concernés, inclus seulement si on le coche.
  */
 export default function BulkConfirmDialog({
   confirmation,
   servers,
-  counts,
   onCancel,
   onConfirm,
 }: Props) {
   const { t } = useTranslation();
+  const { state } = useServer();
   const [warnPlayers, setWarnPlayers] = useState(true);
+  const [includeHidden, setIncludeHidden] = useState(false);
   // Dernière confirmation affichée : le contenu ne change pas pendant le
   // fondu de fermeture (confirmation déjà remise à null).
   const [shown, setShown] = useState<BulkConfirmation | null>(null);
@@ -46,25 +53,35 @@ export default function BulkConfirmDialog({
     if (!confirmation) return;
     setShown(confirmation);
     setWarnPlayers(true);
+    setIncludeHidden(false);
   }, [confirmation]);
 
-  const players = shown?.players ?? [];
-  const playerTotal = players.reduce(
-    (sum, entry) => sum + (entry.count ?? 0),
+  const action = shown?.action ?? "stopAll";
+  const stopping = STOPPING_ACTIONS.includes(action);
+  const hidden = shown?.hidden ?? [];
+  const targets = [...(shown?.targets ?? []), ...(includeHidden ? hidden : [])];
+  const playersOf = (serverId: string) =>
+    shown?.players.find((entry) => entry.serverId === serverId);
+  // Serveurs lancés concernés, avec leurs joueurs.
+  const running = targets.filter((server) => playersOf(server.id));
+  const playerTotal = running.reduce(
+    (sum, server) => sum + (playersOf(server.id)?.count ?? 0),
     0,
   );
-  const action = shown?.action ?? "stopAll";
-  const stoppedCount = players.length || counts.running;
-  // « Arrêter, mettre à jour et redémarrer tout » vise aussi les arrêtés.
-  const targetCount =
-    action === "stopUpdateRestartAll"
-      ? counts.running + counts.down
-      : stoppedCount;
-  const playersText = (playerCount: number | null) => {
+  const playersText = (playerCount: number | null | undefined) => {
+    if (playerCount === undefined) return null;
     if (playerCount === null) return t("servers.bulk.confirm.unknownPlayers");
     if (playerCount === 0) return t("servers.bulk.confirm.noPlayers");
     return t("servers.bulk.confirm.players", { count: playerCount });
   };
+  const hiddenLine = (server: Server) =>
+    [
+      server.name,
+      t(`servers.status.${state.statuses[server.id] ?? "stopped"}`),
+      playersText(playersOf(server.id)?.count),
+    ]
+      .filter(Boolean)
+      .join(" · ");
 
   return (
     <Dialog
@@ -75,7 +92,7 @@ export default function BulkConfirmDialog({
     >
       <DialogTitle>
         {t(`servers.bulk.confirm.title.${action}`, {
-          count: Math.max(targetCount, stoppedCount),
+          count: targets.length,
         })}
       </DialogTitle>
       <DialogContent>
@@ -85,41 +102,58 @@ export default function BulkConfirmDialog({
               {t("servers.bulk.confirm.playersOnline", { count: playerTotal })}
             </Alert>
           )}
-          <Stack spacing={0.5}>
-            {players.map((entry) => (
-              <Stack
-                key={entry.serverId}
-                direction="row"
-                spacing={2}
-                useFlexGap
-                sx={{ justifyContent: "space-between", flexWrap: "wrap" }}
-              >
-                <Typography variant="body2">
-                  {serverName(servers, entry.serverId)}
-                </Typography>
-                <Typography variant="body2" sx={{ color: "text.secondary" }}>
-                  {playersText(entry.count)}
-                </Typography>
-              </Stack>
-            ))}
-          </Stack>
-          <CheckboxField
-            checked={warnPlayers}
-            onChange={setWarnPlayers}
-            label={t("servers.bulk.confirm.warnPlayers")}
-            helper={t("servers.bulk.confirm.warnHelper")}
-          />
+          {running.length > 0 && (
+            <Stack spacing={0.5}>
+              {running.map((server) => (
+                <Stack
+                  key={server.id}
+                  direction="row"
+                  spacing={2}
+                  useFlexGap
+                  sx={{ justifyContent: "space-between", flexWrap: "wrap" }}
+                >
+                  <Typography variant="body2">
+                    {serverName(servers, server.id)}
+                  </Typography>
+                  <Typography variant="body2" sx={{ color: "text.secondary" }}>
+                    {playersText(playersOf(server.id)?.count)}
+                  </Typography>
+                </Stack>
+              ))}
+            </Stack>
+          )}
+          {hidden.length > 0 && (
+            <CheckboxField
+              checked={includeHidden}
+              onChange={setIncludeHidden}
+              label={t("servers.bulk.confirm.includeHidden", {
+                count: hidden.length,
+              })}
+              helper={hidden.map(hiddenLine).join(", ")}
+            />
+          )}
+          {stopping && running.length > 0 && (
+            <CheckboxField
+              checked={warnPlayers}
+              onChange={setWarnPlayers}
+              label={t("servers.bulk.confirm.warnPlayers")}
+              helper={t("servers.bulk.confirm.warnHelper")}
+            />
+          )}
         </Stack>
       </DialogContent>
       <DialogActions>
         <Button onClick={onCancel}>{t("servers.bulk.confirm.cancel")}</Button>
         <Button
           variant="contained"
-          color="error"
-          startIcon={<StopIcon />}
-          onClick={() => onConfirm(action, warnPlayers)}
+          color={stopping ? "error" : "primary"}
+          startIcon={stopping ? <StopIcon /> : <PlayArrowIcon />}
+          disabled={targets.length === 0}
+          onClick={() => onConfirm(action, warnPlayers, includeHidden)}
         >
-          {t(`servers.bulk.confirm.button.${action}`, { count: stoppedCount })}
+          {t(`servers.bulk.confirm.button.${action}`, {
+            count: targets.length,
+          })}
         </Button>
       </DialogActions>
     </Dialog>

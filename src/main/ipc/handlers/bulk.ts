@@ -18,11 +18,19 @@ const BULK_ACTIONS: BulkAction[] = [
 
 /** Actions groupées de la page Serveurs (voir `src/main/servers/bulk/CLAUDE.md`). */
 export function registerBulkHandlers(ctx: IpcContext): void {
-  ipcMain.handle("bulk:run", (_, action: BulkAction, warnPlayers: boolean) => {
-    // Le renderer n'envoie que des actions typées : une autre ne lance rien.
-    if (!BULK_ACTIONS.includes(action)) return getBulkRun();
-    return startBulkRun(ctx, action, warnPlayers === true);
-  });
+  ipcMain.handle(
+    "bulk:run",
+    (_, action: BulkAction, warnPlayers: boolean, serverIds?: unknown) => {
+      // Le renderer n'envoie que des actions typées : une autre ne lance rien.
+      if (!BULK_ACTIONS.includes(action)) return getBulkRun();
+      // Liste absente : tous les serveurs ; sinon seulement des ids connus.
+      const known = new Set(ctx.servers.list().map((server) => server.id));
+      const targets = Array.isArray(serverIds)
+        ? serverIds.filter((id): id is string => known.has(id))
+        : undefined;
+      return startBulkRun(ctx, action, warnPlayers === true, targets);
+    },
+  );
   ipcMain.handle("bulk:get", () => getBulkRun());
   ipcMain.handle("bulk:stopAfterCurrent", () => requestStopAfterCurrent());
   ipcMain.handle("bulk:dismiss", () => dismissBulkRun());

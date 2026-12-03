@@ -78,6 +78,16 @@ export function useServers() {
     }
   };
 
+  /** Masquer / afficher : affichage seulement (sélecteur de la Sidebar). */
+  const handleToggleHidden = async (server: Server) => {
+    try {
+      await window.api.servers.update(server.id, { hidden: !server.hidden });
+      await refreshServers();
+    } catch (e) {
+      notify(errorMessage(t, e), "error");
+    }
+  };
+
   const handleServerAction = async (
     action: "start" | "stop" | "restart",
     server: Server,
@@ -111,6 +121,7 @@ export function useServers() {
     closeDeleteConfirm,
     confirmDelete,
     handleActivate,
+    handleToggleHidden,
     handleServerAction,
   };
 }

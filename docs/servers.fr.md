@@ -33,9 +33,21 @@ Appliqué au prochain démarrage du serveur (bouton, démarrage automatique, red
 
 **Changer de PC** garde la priorité mais pas les cœurs (l'autre PC n'a pas les mêmes).
 
+## Filtrer et masquer des serveurs
+
+Avec des serveurs de plusieurs jeux, les puces au-dessus de la liste ne gardent que les jeux choisis : **Tous les jeux**, ou un ou plusieurs jeux, chacun avec son nombre de serveurs. Seuls les jeux qui ont au moins un serveur sont proposés. Le filtre est mémorisé sur ce PC et s'applique aussi au sélecteur de serveur en haut de la Sidebar.
+
+Pour alléger sans supprimer, **⋯ → Masquer** un serveur : il sort du sélecteur de la Sidebar, et reste dans la liste **Serveurs**, grisé, avec la mention **Masqué**. **⋯ → Afficher** le remet.
+
+Filtrer et masquer ne changent que l'affichage. Un serveur masqué ou filtré continue de tourner, et garde son démarrage automatique, ses redémarrages planifiés, ses sauvegardes et ses vérifications de mise à jour.
+
+- Le **serveur actif** reste toujours dans le sélecteur, même masqué ou filtré.
+- Le sélecteur permet de retirer le filtre, et ouvre cette page pour les serveurs masqués.
+- **Icône de la zone de notification** : un serveur masqué n'y apparaît que pendant qu'il tourne (ou démarre ou s'arrête), pour pouvoir l'arrêter sans ouvrir Nexum. Le filtre par jeu ne s'y applique pas.
+
 ## Tous les serveurs
 
-Le menu **Tous les serveurs ▾** agit sur tous les serveurs d'un coup. Le nombre à droite de chaque entrée dit combien de serveurs sont concernés ; une entrée sans serveur est grisée.
+Le menu **Tous les serveurs ▾** agit sur tous les serveurs d'un coup, ou sur ceux du filtre par jeu (le bouton devient **Serveurs ARK** ou **Serveurs affichés**). Les serveurs masqués sont laissés de côté : quand certains sont concernés, une confirmation permet de les inclure. Le nombre à droite de chaque entrée dit combien de serveurs sont concernés ; une entrée sans serveur est grisée.
 
 | Entrée                                        | Serveurs concernés   | Ce qu'elle fait                                                                                         |
 | --------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------- |

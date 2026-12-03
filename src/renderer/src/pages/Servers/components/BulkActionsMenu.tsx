@@ -17,10 +17,13 @@ import UpdateIcon from "@mui/icons-material/Update";
 import SyncIcon from "@mui/icons-material/Sync";
 import { useTranslation } from "react-i18next";
 import type { BulkAction } from "@shared/types";
+import type { BulkCounts } from "../hooks/bulkTargets";
 
 interface Props {
-  /** Serveurs arrêtés (ou plantés) et lancés. */
-  counts: { down: number; running: number };
+  /** « Tous les serveurs », ou les serveurs du filtre par jeu. */
+  label: string;
+  /** Serveurs affichés arrêtés (ou plantés) et lancés, masqués à part. */
+  counts: BulkCounts;
   /** Une action est en cours : menu désactivé. */
   busy: boolean;
   onSelect: (action: BulkAction) => void;
@@ -29,13 +32,20 @@ interface Props {
 interface Entry {
   action: BulkAction;
   icon: ReactNode;
-  /** Nombre de serveurs visés (0 : entrée désactivée). */
+  /** Serveurs visés non masqués (affiché). */
   count: number;
+  /** Serveurs masqués aussi concernés : l'entrée reste permise. */
+  hiddenCount: number;
   hint?: string;
 }
 
 /** « Tous les serveurs ▾ » de l'en-tête de la page Serveurs. */
-export default function BulkActionsMenu({ counts, busy, onSelect }: Props) {
+export default function BulkActionsMenu({
+  label,
+  counts,
+  busy,
+  onSelect,
+}: Props) {
   const { t } = useTranslation();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const menuId = useId();
@@ -48,18 +58,21 @@ export default function BulkActionsMenu({ counts, busy, onSelect }: Props) {
       action: "startAll",
       icon: <PlayArrowIcon fontSize="small" color="success" />,
       count: counts.down,
+      hiddenCount: counts.hiddenDown,
       hint: stoppedHint,
     },
     {
       action: "restartRunning",
       icon: <RestartAltIcon fontSize="small" color="warning" />,
       count: counts.running,
+      hiddenCount: counts.hiddenRunning,
       hint: runningHint,
     },
     {
       action: "stopAll",
       icon: <StopIcon fontSize="small" color="error" />,
       count: counts.running,
+      hiddenCount: counts.hiddenRunning,
       hint: runningHint,
     },
   ];
@@ -68,19 +81,21 @@ export default function BulkActionsMenu({ counts, busy, onSelect }: Props) {
       action: "updateStopped",
       icon: <UpdateIcon fontSize="small" />,
       count: counts.down,
+      hiddenCount: counts.hiddenDown,
       hint: stoppedHint,
     },
     {
       action: "stopUpdateRestartAll",
       icon: <SyncIcon fontSize="small" />,
       count: counts.down + counts.running,
+      hiddenCount: counts.hiddenDown + counts.hiddenRunning,
     },
   ];
 
-  const renderEntry = ({ action, icon, count, hint }: Entry) => (
+  const renderEntry = ({ action, icon, count, hiddenCount, hint }: Entry) => (
     <MenuItem
       key={action}
-      disabled={count === 0}
+      disabled={count + hiddenCount === 0}
       // La légende sous les entrées de mise à jour les décrit (lue avec elles).
       aria-describedby={
         action === "updateStopped" || action === "stopUpdateRestartAll"
@@ -115,7 +130,7 @@ export default function BulkActionsMenu({ counts, busy, onSelect }: Props) {
         aria-controls={anchor ? menuId : undefined}
         onClick={(event) => setAnchor(event.currentTarget)}
       >
-        {t("servers.bulk.button")}
+        {label}
       </Button>
       <Menu
         id={menuId}

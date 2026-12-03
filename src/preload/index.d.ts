@@ -129,6 +129,7 @@ interface API {
         color: string | null;
         autoStart: boolean;
         autoRestart: boolean;
+        hidden: boolean;
       }>,
     ) => Promise<Server>;
     delete: (id: string) => Promise<void>;
@@ -280,7 +281,11 @@ interface API {
     setRestart: (cfg: RestartConfig) => Promise<void>;
   };
   bulk: {
-    run: (action: BulkAction, warnPlayers: boolean) => Promise<BulkRun>;
+    run: (
+      action: BulkAction,
+      warnPlayers: boolean,
+      serverIds?: string[],
+    ) => Promise<BulkRun>;
     get: () => Promise<BulkRun | null>;
     stopAfterCurrent: () => Promise<void>;
     dismiss: () => Promise<void>;

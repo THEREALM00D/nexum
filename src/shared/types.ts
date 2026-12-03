@@ -28,6 +28,9 @@ export interface Server {
   // (cf. server/processTuning.ts). Absents : Normale, tous les cœurs.
   cpuPriority?: CpuPriority;
   cpuCores?: number[];
+  // Masqué du sélecteur de la Sidebar (affichage seulement : il tourne et
+  // garde ses tâches). Absent : visible. Pas emporté vers un autre PC.
+  hidden?: boolean;
 }
 
 /** Priorité du processeur d'un serveur (`PriorityClass` de Windows). */

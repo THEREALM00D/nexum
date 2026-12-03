@@ -1,4 +1,5 @@
 import {
+  Box,
   ButtonBase,
   Chip,
   Stack,
@@ -7,6 +8,7 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
+import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import { useTranslation } from "react-i18next";
 import type { Server, ServerStatus } from "@shared/types";
 import ServerTile from "../../../components/common/ServerTile";
@@ -64,11 +66,17 @@ export default function ServerRow({
             }
             sx={{ gap: 1, borderRadius: 1, ...FOCUS_RING_SX }}
           >
-            <ServerTile name={server.name} color={server.color} />
+            {/* Masqué : grisé (il reste dans cette liste). */}
+            <Box sx={{ display: "flex", opacity: server.hidden ? 0.4 : 1 }}>
+              <ServerTile name={server.name} color={server.color} />
+            </Box>
             <Typography
               component="span"
               variant="body2"
-              sx={{ fontWeight: isActive ? 600 : 400 }}
+              sx={{
+                fontWeight: isActive ? 600 : 400,
+                color: server.hidden ? "text.secondary" : undefined,
+              }}
             >
               {server.name}
             </Typography>
@@ -81,6 +89,21 @@ export default function ServerRow({
               variant="outlined"
               sx={{ typography: "micro", height: 20 }}
             />
+          )}
+          {server.hidden && (
+            <Tooltip title={t("servers.hidden.tooltip")}>
+              <Chip
+                icon={<VisibilityOffIcon />}
+                label={t("servers.hidden.chip")}
+                size="small"
+                variant="outlined"
+                sx={{
+                  typography: "micro",
+                  height: 20,
+                  color: "text.secondary",
+                }}
+              />
+            </Tooltip>
           )}
         </Stack>
       </TableCell>

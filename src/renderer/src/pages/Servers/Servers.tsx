@@ -17,6 +17,10 @@ import BulkActionsMenu from "./components/BulkActionsMenu";
 import BulkConfirmDialog from "./components/BulkConfirmDialog";
 import BulkProgressDialog from "./components/BulkProgressDialog";
 import BulkProgressBanner from "./components/BulkProgressBanner";
+import GameFilterChips, {
+  FilterEmptyState,
+} from "./components/GameFilterChips";
+import { useGameFilter } from "../../hooks/useGameFilter";
 
 export default function Servers({ onOpenSetup }: { onOpenSetup: () => void }) {
   const { t } = useTranslation();
@@ -33,10 +37,13 @@ export default function Servers({ onOpenSetup }: { onOpenSetup: () => void }) {
     closeDeleteConfirm,
     confirmDelete,
     handleActivate,
+    handleToggleHidden,
     handleServerAction,
   } = useServers();
   const transfer = useServerTransfer();
-  const bulk = useBulkActions();
+  const filter = useGameFilter(state.servers);
+  const shown = state.servers.filter(filter.matches);
+  const bulk = useBulkActions(shown, filter.games);
 
   return (
     // Colonne de hauteur contrainte : la liste des serveurs défile seule.
@@ -78,6 +85,7 @@ export default function Servers({ onOpenSetup }: { onOpenSetup: () => void }) {
             </Button>
             {state.servers.length > 0 && (
               <BulkActionsMenu
+                label={bulk.label}
                 counts={bulk.counts}
                 busy={bulk.busy}
                 onSelect={bulk.request}
@@ -105,11 +113,19 @@ export default function Servers({ onOpenSetup }: { onOpenSetup: () => void }) {
         />
       )}
 
+      <GameFilterChips
+        servers={state.servers}
+        filter={filter}
+        shownCount={shown.length}
+      />
+
       {state.servers.length === 0 ? (
         <ServersEmptyState onOpenSetup={onOpenSetup} onImport={openAdd} />
+      ) : shown.length === 0 ? (
+        <FilterEmptyState onClear={filter.clear} />
       ) : (
         <ServersTable
-          servers={state.servers}
+          servers={shown}
           statuses={state.statuses}
           activeServerId={state.activeServerId}
           onActivate={handleActivate}
@@ -119,6 +135,7 @@ export default function Servers({ onOpenSetup }: { onOpenSetup: () => void }) {
           onEdit={openEdit}
           onExport={transfer.openExport}
           onDelete={openDeleteConfirm}
+          onToggleHidden={handleToggleHidden}
         />
       )}
 
@@ -152,7 +169,6 @@ export default function Servers({ onOpenSetup }: { onOpenSetup: () => void }) {
       <BulkConfirmDialog
         confirmation={bulk.confirmation}
         servers={state.servers}
-        counts={bulk.counts}
         onCancel={bulk.cancelConfirmation}
         onConfirm={bulk.launch}
       />

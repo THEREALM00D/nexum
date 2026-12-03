@@ -120,7 +120,7 @@ Le monde repart de la dernière sauvegarde faite par le jeu : Nexum ne peut pas 
 Fermer la fenêtre de Nexum ne le quitte pas : Nexum continue de tourner dans la **zone de notification** de Windows, près de l'horloge, pour que les sauvegardes automatiques, les redémarrages planifiés et les logs des serveurs continuent. La première fois, une notification Windows vous le rappelle.
 
 - **Clic** sur l'icône : la fenêtre revient.
-- **Clic droit** : l'état de chaque serveur, avec **Démarrer**, **Arrêter** ou **Redémarrer**, et **Quitter Nexum**.
+- **Clic droit** : l'état de chaque serveur, avec **Démarrer**, **Arrêter** ou **Redémarrer**, et **Quitter Nexum**. Un [serveur masqué](servers.fr.md#filtrer-et-masquer-des-serveurs) n'y apparaît que pendant qu'il tourne.
 - Si l'icône n'est pas visible, cliquez sur la flèche **^** à côté de l'horloge : Windows y range certaines icônes. Vous pouvez la glisser près de l'horloge pour la garder visible.
 - Rouvrir Nexum (raccourci, menu Démarrer) ramène la fenêtre déjà ouverte au lieu de lancer une deuxième copie.
 

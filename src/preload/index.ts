@@ -264,8 +264,8 @@ const api = {
   },
   // Actions groupées (page Serveurs)
   bulk: {
-    run: (action: BulkAction, warnPlayers: boolean) =>
-      ipcRenderer.invoke("bulk:run", action, warnPlayers),
+    run: (action: BulkAction, warnPlayers: boolean, serverIds?: string[]) =>
+      ipcRenderer.invoke("bulk:run", action, warnPlayers, serverIds),
     get: () => ipcRenderer.invoke("bulk:get"),
     stopAfterCurrent: () => ipcRenderer.invoke("bulk:stopAfterCurrent"),
     dismiss: () => ipcRenderer.invoke("bulk:dismiss"),

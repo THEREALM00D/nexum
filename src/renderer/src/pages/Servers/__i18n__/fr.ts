@@ -38,6 +38,32 @@ export default {
       enshrouded: "Enshrouded",
       ark: "ARK: Survival Ascended",
     },
+    gamesShort: {
+      ark: "ARK",
+      dragonwilds: "Dragonwilds",
+    },
+    filter: {
+      label: "Filtrer par jeu",
+      all: "Tous les jeux",
+      game: "{{game}} · {{count}}",
+      hint: "Le filtre s'applique aussi au sélecteur de la Sidebar",
+      hintFiltered_one:
+        "{{shown}} serveur sur {{count}} · le filtre s'applique aussi au sélecteur de la Sidebar",
+      hintFiltered_other:
+        "{{shown}} serveurs sur {{count}} · le filtre s'applique aussi au sélecteur de la Sidebar",
+      empty: "Aucun serveur pour ce filtre.",
+      clear: "Retirer le filtre",
+    },
+    hidden: {
+      chip: "Masqué",
+      tooltip:
+        "Masqué : absent du sélecteur de la Sidebar. Il continue de tourner et garde ses tâches planifiées.",
+      hide: "Masquer",
+      show: "Afficher",
+      hideHelper:
+        "Retiré du sélecteur de la Sidebar. Il reste dans cette liste et continue de tourner.",
+      showHelper: "De nouveau dans le sélecteur de la Sidebar.",
+    },
     actions: {
       activate: "Activer",
       more: "Plus d'actions",
@@ -50,6 +76,8 @@ export default {
     },
     bulk: {
       button: "Tous les serveurs",
+      buttonGame: "Serveurs {{game}}",
+      buttonFiltered: "Serveurs affichés",
       actions: {
         startAll: "Démarrer tous les serveurs",
         restartRunning: "Redémarrer les serveurs en ligne",
@@ -73,6 +101,10 @@ export default {
             "Arrêter et mettre à jour {{count}} serveur ?",
           stopUpdateRestartAll_other:
             "Arrêter et mettre à jour {{count}} serveurs ?",
+          startAll_one: "Démarrer {{count}} serveur ?",
+          startAll_other: "Démarrer {{count}} serveurs ?",
+          updateStopped_one: "Mettre à jour {{count}} serveur arrêté ?",
+          updateStopped_other: "Mettre à jour {{count}} serveurs arrêtés ?",
         },
         button: {
           stopAll_one: "Arrêter {{count}} serveur",
@@ -81,7 +113,13 @@ export default {
           restartRunning_other: "Redémarrer {{count}} serveurs",
           stopUpdateRestartAll_one: "Arrêter {{count}} serveur",
           stopUpdateRestartAll_other: "Arrêter {{count}} serveurs",
+          startAll_one: "Démarrer {{count}} serveur",
+          startAll_other: "Démarrer {{count}} serveurs",
+          updateStopped_one: "Mettre à jour {{count}} serveur",
+          updateStopped_other: "Mettre à jour {{count}} serveurs",
         },
+        includeHidden_one: "Inclure {{count}} serveur masqué",
+        includeHidden_other: "Inclure {{count}} serveurs masqués",
         playersOnline_one:
           "{{count}} joueur est connecté. Chaque serveur sauvegarde le monde avant de s'arrêter quand le jeu le permet.",
         playersOnline_other:

@@ -148,10 +148,15 @@ export function startBulkRun(
   ctx: IpcContext,
   action: BulkAction,
   warnPlayersFirst: boolean,
+  /** Serveurs affichés par la page (filtre par jeu, masqués) ; absent : tous. */
+  serverIds?: string[],
 ): BulkRun {
   if (hasRunningBulkAction()) throw new AppError("BULK_ACTION_RUNNING");
   const statuses = ctx.serverManagers.statuses();
-  const steps: BulkStep[] = bulkTargets(action, statuses).map((serverId) => ({
+  const targets = bulkTargets(action, statuses).filter(
+    (serverId) => !serverIds || serverIds.includes(serverId),
+  );
+  const steps: BulkStep[] = targets.map((serverId) => ({
     serverId,
     wasRunning: statuses[serverId] === "running",
     state: "waiting",

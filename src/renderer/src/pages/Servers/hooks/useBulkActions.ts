@@ -1,29 +1,35 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { BulkAction, BulkRun, OnlinePlayers } from "@shared/types";
+import type {
+  BulkAction,
+  BulkRun,
+  GameType,
+  OnlinePlayers,
+  Server,
+} from "@shared/types";
 import { useServer } from "../../../context/ServerContext";
 import { useNotification } from "../../../context/NotificationContext";
 import { useNavigate } from "../../../context/NavigationContext";
 import { errorMessage } from "../../../utils/appErrorMessage";
-
-/** Actions qui arrêtent des serveurs lancés : confirmation si des joueurs sont là. */
-const STOPPING_ACTIONS: BulkAction[] = [
-  "stopAll",
-  "restartRunning",
-  "stopUpdateRestartAll",
-];
+import { STOPPING_ACTIONS, bulkCounts, isBulkTarget } from "./bulkTargets";
 
 export interface BulkConfirmation {
   action: BulkAction;
+  /** Serveurs lancés (tous) : ceux des cibles sont affichés. */
   players: OnlinePlayers[];
+  /** Cibles affichées et non masquées. */
+  targets: Server[];
+  /** Cibles masquées, incluses seulement si on le coche. */
+  hidden: Server[];
 }
 
 /**
  * Actions sur tous les serveurs : l'action tourne dans le main (elle continue
  * fenêtre fermée ou page quittée), la page lit son état au montage puis suit
- * `servers:bulk:changed`.
+ * `servers:bulk:changed`. Elles portent sur les serveurs affichés par le
+ * filtre par jeu (`shown`), sans les masqués sauf si on les inclut.
  */
-export function useBulkActions() {
+export function useBulkActions(shown: Server[], games: GameType[]) {
   const { t } = useTranslation();
   const { notify } = useNotification();
   const { state, switchActive } = useServer();
@@ -42,19 +48,34 @@ export function useBulkActions() {
     return window.api.bulk.onChange(setRun);
   }, []);
 
-  const statuses = Object.values(state.statuses);
-  const counts = {
-    down: statuses.filter(
-      (status) => status === "stopped" || status === "crashed",
-    ).length,
-    running: statuses.filter((status) => status === "running").length,
-  };
+  const counts = bulkCounts(shown, state.statuses);
   const busy = run !== null && !run.finished;
+  const label =
+    games.length === 1
+      ? t("servers.bulk.buttonGame", {
+          game: t(`servers.gamesShort.${games[0]}`, {
+            defaultValue: t(`servers.games.${games[0]}`),
+          }),
+        })
+      : games.length > 1
+        ? t("servers.bulk.buttonFiltered")
+        : t("servers.bulk.button");
+  const targetsOf = (action: BulkAction) =>
+    shown.filter((server) =>
+      isBulkTarget(action, state.statuses[server.id] ?? "stopped"),
+    );
 
-  const launch = async (action: BulkAction, warnPlayers: boolean) => {
+  const launch = async (
+    action: BulkAction,
+    warnPlayers: boolean,
+    includeHidden = false,
+  ) => {
     setConfirmation(null);
+    const serverIds = targetsOf(action)
+      .filter((server) => includeHidden || !server.hidden)
+      .map((server) => server.id);
     try {
-      setRun(await window.api.bulk.run(action, warnPlayers));
+      setRun(await window.api.bulk.run(action, warnPlayers, serverIds));
       setDialogOpen(true);
     } catch (error) {
       notify(errorMessage(t, error), "error");
@@ -66,14 +87,28 @@ export function useBulkActions() {
    * serveur qui sait prévenir ses joueurs sait aussi les compter).
    */
   const request = async (action: BulkAction) => {
-    if (!STOPPING_ACTIONS.includes(action)) return launch(action, false);
+    const all = targetsOf(action);
+    const targets = all.filter((server) => !server.hidden);
+    const hidden = all.filter((server) => server.hidden);
+    const ask = (players: OnlinePlayers[]) =>
+      setConfirmation({ action, players, targets, hidden });
+    // Masqués concernés : on demande s'il faut les inclure.
+    const mustAsk = hidden.length > 0;
+    if (!STOPPING_ACTIONS.includes(action))
+      return mustAsk ? ask([]) : launch(action, false);
     try {
       const players = await window.api.bulk.onlinePlayers();
-      if (players.some((entry) => (entry.count ?? 0) > 0))
-        return setConfirmation({ action, players });
+      const ids = new Set(all.map((server) => server.id));
+      if (
+        mustAsk ||
+        players.some(
+          (entry) => ids.has(entry.serverId) && (entry.count ?? 0) > 0,
+        )
+      )
+        return ask(players);
     } catch {
       // Joueurs illisibles : on demande quand même confirmation.
-      return setConfirmation({ action, players: [] });
+      return ask([]);
     }
     return launch(action, false);
   };
@@ -110,6 +145,7 @@ export function useBulkActions() {
     run,
     busy,
     counts,
+    label,
     dialogOpen,
     openDialog: () => setDialogOpen(true),
     closeDialog,

@@ -33,9 +33,21 @@ Applied the next time the server starts (button, automatic start, restarts) and 
 
 **Moving to another PC** keeps the priority but not the cores (the other PC doesn't have the same ones).
 
+## Filter and hide servers
+
+With servers of several games, the chips above the list keep only the games you pick: **All games**, or one or more games, each with its number of servers. Only games with at least one server are offered. The filter is remembered on this PC and also applies to the server switcher at the top of the sidebar.
+
+To declutter without deleting, **⋯ → Hide** a server: it leaves the sidebar switcher, and stays in the **Servers** list, dimmed, with a **Hidden** marker. **⋯ → Show** brings it back.
+
+Filtering and hiding only change what is displayed. A hidden or filtered-out server keeps running, and keeps its automatic start, scheduled restarts, backups and update checks.
+
+- The **active server** always stays in the switcher, even when it is hidden or filtered out.
+- The switcher can remove the filter, and opens this page for hidden servers.
+- **Notification area icon**: a hidden server is listed only while it runs (or starts or stops), so you can stop it without opening Nexum. The game filter doesn't apply there.
+
 ## All servers
 
-The **All servers ▾** menu acts on every server at once. The count on the right of each entry says how many servers it affects; an entry with no server is greyed out.
+The **All servers ▾** menu acts on every server at once, or on the servers of the game filter (the button then reads **ARK servers** or **Shown servers**). Hidden servers are left out: when some are concerned, a confirmation lets you include them. The count on the right of each entry says how many servers it affects; an entry with no server is greyed out.
 
 | Entry                            | Servers affected     | What it does                                                                       |
 | -------------------------------- | -------------------- | ---------------------------------------------------------------------------------- |

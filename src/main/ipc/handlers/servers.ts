@@ -45,7 +45,13 @@ export function registerServersHandlers(
   ipcMain.handle(
     "servers:update",
     (_, id: string, patch: Partial<Omit<Server, "id" | "createdAt">>) =>
-      registry.update(id, patch),
+      registry.update(
+        id,
+        // `hidden` : booléen seulement (lu par le menu de l'icône).
+        "hidden" in (patch ?? {})
+          ? { ...patch, hidden: patch.hidden === true }
+          : patch,
+      ),
   );
   ipcMain.handle("servers:delete", async (_, id: string) => {
     // Arrête le process (owned ou adopté) avant de retirer le serveur pour

@@ -37,6 +37,32 @@ export default {
       enshrouded: "Enshrouded",
       ark: "ARK: Survival Ascended",
     },
+    gamesShort: {
+      ark: "ARK",
+      dragonwilds: "Dragonwilds",
+    },
+    filter: {
+      label: "Filter by game",
+      all: "All games",
+      game: "{{game}} · {{count}}",
+      hint: "The filter also applies to the sidebar server switcher",
+      hintFiltered_one:
+        "{{shown}} server out of {{count}} · the filter also applies to the sidebar server switcher",
+      hintFiltered_other:
+        "{{shown}} servers out of {{count}} · the filter also applies to the sidebar server switcher",
+      empty: "No server for this filter.",
+      clear: "Remove the filter",
+    },
+    hidden: {
+      chip: "Hidden",
+      tooltip:
+        "Hidden: not in the sidebar server switcher. It keeps running and keeps its scheduled tasks.",
+      hide: "Hide",
+      show: "Show",
+      hideHelper:
+        "Removed from the sidebar server switcher. It stays in this list and keeps running.",
+      showHelper: "Back in the sidebar server switcher.",
+    },
     actions: {
       activate: "Activate",
       more: "More actions",
@@ -49,6 +75,8 @@ export default {
     },
     bulk: {
       button: "All servers",
+      buttonGame: "{{game}} servers",
+      buttonFiltered: "Shown servers",
       actions: {
         startAll: "Start all servers",
         restartRunning: "Restart running servers",
@@ -70,6 +98,10 @@ export default {
           restartRunning_other: "Restart {{count}} servers?",
           stopUpdateRestartAll_one: "Stop and update {{count}} server?",
           stopUpdateRestartAll_other: "Stop and update {{count}} servers?",
+          startAll_one: "Start {{count}} server?",
+          startAll_other: "Start {{count}} servers?",
+          updateStopped_one: "Update {{count}} stopped server?",
+          updateStopped_other: "Update {{count}} stopped servers?",
         },
         button: {
           stopAll_one: "Stop {{count}} server",
@@ -78,7 +110,13 @@ export default {
           restartRunning_other: "Restart {{count}} servers",
           stopUpdateRestartAll_one: "Stop {{count}} server",
           stopUpdateRestartAll_other: "Stop {{count}} servers",
+          startAll_one: "Start {{count}} server",
+          startAll_other: "Start {{count}} servers",
+          updateStopped_one: "Update {{count}} server",
+          updateStopped_other: "Update {{count}} servers",
         },
+        includeHidden_one: "Include {{count}} hidden server",
+        includeHidden_other: "Include {{count}} hidden servers",
         playersOnline_one:
           "{{count}} player is online. Each server saves the world before stopping when the game allows it.",
         playersOnline_other:

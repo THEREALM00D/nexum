@@ -16,6 +16,8 @@ import EditIcon from "@mui/icons-material/Edit";
 import FolderOpenIcon from "@mui/icons-material/FolderOpen";
 import DeleteIcon from "@mui/icons-material/Delete";
 import FileUploadIcon from "@mui/icons-material/FileUpload";
+import VisibilityIcon from "@mui/icons-material/Visibility";
+import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import { useTranslation } from "react-i18next";
 import type { Server, ServerStatus } from "@shared/types";
 
@@ -26,6 +28,7 @@ export interface ServerActionHandlers {
   onEdit: (server: Server) => void;
   onExport: (server: Server) => void;
   onDelete: (server: Server) => void;
+  onToggleHidden: (server: Server) => void;
 }
 
 /**
@@ -41,6 +44,7 @@ export default function ServerRowActions({
   onEdit,
   onExport,
   onDelete,
+  onToggleHidden,
 }: ServerActionHandlers & { server: Server; status: ServerStatus }) {
   const { t } = useTranslation();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
@@ -113,6 +117,26 @@ export default function ServerRowActions({
             <FolderOpenIcon fontSize="small" />
           </ListItemIcon>
           <ListItemText primary={t("servers.actions.openFolder")} />
+        </MenuItem>
+        <MenuItem onClick={closeThen(() => onToggleHidden(server))}>
+          <ListItemIcon>
+            {server.hidden ? (
+              <VisibilityIcon fontSize="small" />
+            ) : (
+              <VisibilityOffIcon fontSize="small" />
+            )}
+          </ListItemIcon>
+          <ListItemText
+            primary={t(
+              server.hidden ? "servers.hidden.show" : "servers.hidden.hide",
+            )}
+            secondary={t(
+              server.hidden
+                ? "servers.hidden.showHelper"
+                : "servers.hidden.hideHelper",
+            )}
+            slotProps={{ secondary: { sx: { maxWidth: 260 } } }}
+          />
         </MenuItem>
         {/* Monde copié serveur arrêté seulement (refusé par le main sinon) */}
         <MenuItem
