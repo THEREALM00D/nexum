@@ -1,5 +1,6 @@
 import type { BulkAction, BulkRun, ServerStatus } from "../../../shared/types";
 import { sendToRenderer } from "../../ipc/rendererEvents";
+import { isBulkTarget, stopsServers } from "../../../shared/bulkTargets";
 
 // État de l'action groupée en cours (une seule à la fois), gardé dans le
 // main : la page Serveurs le relit au montage et suit ses changements.
@@ -9,29 +10,17 @@ let stopAfterCurrent = false;
 /** Annulée parce que Nexum quitte : plus rien ne démarre. */
 let cancelled = false;
 
-const isDown = (status: ServerStatus) =>
-  status === "stopped" || status === "crashed";
-
 /** Serveurs visés par une action, d'après leur statut au lancement. */
 export function bulkTargets(
   action: BulkAction,
   statuses: Record<string, ServerStatus>,
 ): string[] {
   return Object.entries(statuses)
-    .filter(([, status]) => {
-      if (action === "startAll" || action === "updateStopped")
-        return isDown(status);
-      if (action === "stopUpdateRestartAll")
-        return isDown(status) || status === "running";
-      return status === "running";
-    })
+    .filter(([, status]) => isBulkTarget(action, status))
     .map(([serverId]) => serverId);
 }
 
-export const stopsServers = (action: BulkAction) =>
-  action === "stopAll" ||
-  action === "restartRunning" ||
-  action === "stopUpdateRestartAll";
+export { stopsServers };
 
 function snapshot(run: BulkRun): BulkRun {
   return {

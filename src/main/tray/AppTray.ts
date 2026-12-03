@@ -68,7 +68,9 @@ export function createAppTray(ctx: IpcContext, opts: TrayOptions): Tray {
       { type: "separator" },
       ...(servers.length > 0
         ? servers
-        : [{ label: s.noServers, enabled: false }]),
+        : ctx.servers.list().length > 0
+          ? [{ label: s.allHidden, click: opts.showWindow }]
+          : [{ label: s.noServers, enabled: false }]),
       { type: "separator" },
       { label: s.quit, click: opts.quit },
     ]);

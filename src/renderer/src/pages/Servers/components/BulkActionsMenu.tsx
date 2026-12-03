@@ -111,7 +111,9 @@ export default function BulkActionsMenu({
       <ListItemText primary={t(`servers.bulk.actions.${action}`)} />
       {hint && (
         <Typography variant="caption" sx={{ color: "text.secondary", ml: 3 }}>
-          {hint}
+          {hiddenCount > 0
+            ? t("servers.bulk.withHidden", { hint, count: hiddenCount })
+            : hint}
         </Typography>
       )}
     </MenuItem>

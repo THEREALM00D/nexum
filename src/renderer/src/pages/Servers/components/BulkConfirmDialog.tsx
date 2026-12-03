@@ -15,7 +15,7 @@ import { useTranslation } from "react-i18next";
 import type { BulkAction, Server } from "@shared/types";
 import CheckboxField from "../../../components/common/CheckboxField";
 import type { BulkConfirmation } from "../hooks/useBulkActions";
-import { STOPPING_ACTIONS } from "../hooks/bulkTargets";
+import { stopsServers } from "@shared/bulkTargets";
 import { serverName } from "../hooks/useBulkStepText";
 import { useServer } from "../../../context/ServerContext";
 
@@ -57,7 +57,7 @@ export default function BulkConfirmDialog({
   }, [confirmation]);
 
   const action = shown?.action ?? "stopAll";
-  const stopping = STOPPING_ACTIONS.includes(action);
+  const stopping = stopsServers(action);
   const hidden = shown?.hidden ?? [];
   const targets = [...(shown?.targets ?? []), ...(includeHidden ? hidden : [])];
   const playersOf = (serverId: string) =>
@@ -68,6 +68,9 @@ export default function BulkConfirmDialog({
     (sum, server) => sum + (playersOf(server.id)?.count ?? 0),
     0,
   );
+  // Prévenir n'a de sens qu'avec des joueurs connus parmi les cibles (ou
+  // illisibles) : sinon un arrêt sans personne attendait 30 min d'annonces.
+  const canWarn = stopping && (playerTotal > 0 || !!shown?.playersUnknown);
   const playersText = (playerCount: number | null | undefined) => {
     if (playerCount === undefined) return null;
     if (playerCount === null) return t("servers.bulk.confirm.unknownPlayers");
@@ -102,7 +105,7 @@ export default function BulkConfirmDialog({
               {t("servers.bulk.confirm.playersOnline", { count: playerTotal })}
             </Alert>
           )}
-          {running.length > 0 && (
+          {playerTotal > 0 && (
             <Stack spacing={0.5}>
               {running.map((server) => (
                 <Stack
@@ -132,7 +135,7 @@ export default function BulkConfirmDialog({
               helper={hidden.map(hiddenLine).join(", ")}
             />
           )}
-          {stopping && running.length > 0 && (
+          {canWarn && (
             <CheckboxField
               checked={warnPlayers}
               onChange={setWarnPlayers}
@@ -149,7 +152,9 @@ export default function BulkConfirmDialog({
           color={stopping ? "error" : "primary"}
           startIcon={stopping ? <StopIcon /> : <PlayArrowIcon />}
           disabled={targets.length === 0}
-          onClick={() => onConfirm(action, warnPlayers, includeHidden)}
+          onClick={() =>
+            onConfirm(action, canWarn && warnPlayers, includeHidden)
+          }
         >
           {t(`servers.bulk.confirm.button.${action}`, {
             count: targets.length,

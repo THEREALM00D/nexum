@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import type { GameType, Server } from "@shared/types";
 import { GAMES } from "../games/registry";
 
@@ -34,6 +34,12 @@ function setSelected(next: GameType[]): void {
   listeners.forEach((listener) => listener());
 }
 
+/** Un jeu ajouté (nouveau serveur) apparaît si un filtre est actif. */
+export function showGameInFilter(game: GameType): void {
+  if (selected.length > 0 && !selected.includes(game))
+    setSelected([...selected, game]);
+}
+
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
   return () => listeners.delete(listener);
@@ -50,6 +56,12 @@ export function useGameFilter(servers: Server[]) {
   );
   const games = stored.filter((id) => present.includes(id));
   const active = games.length > 0;
+  // Jeu qui n'a plus de serveur : oublié, sinon il revenait tout seul à la
+  // création d'un serveur de ce jeu. Pas pendant le chargement (liste vide).
+  const forgotten = servers.length > 0 && games.length !== stored.length;
+  useEffect(() => {
+    if (forgotten) setSelected(games);
+  }, [forgotten, games]);
   return {
     /** Jeux qui ont au moins un serveur, dans l'ordre du registre. */
     present,

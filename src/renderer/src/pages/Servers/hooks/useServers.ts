@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { showGameInFilter } from "../../../hooks/useGameFilter";
 import { useTranslation } from "react-i18next";
 import type { Server } from "@shared/types";
 import { useServer } from "../../../context/ServerContext";
@@ -41,6 +42,8 @@ export function useServers() {
         notify(t("servers.notify.updated", { name: values.name }), "success");
       } else {
         const created = await window.api.servers.create(values);
+        // Sinon le nouveau serveur n'apparaîtrait pas dans la liste filtrée.
+        showGameInFilter(created.gameType);
         notify(t("servers.notify.created", { name: created.name }), "success");
         await applyExistingServer(created, importState, (error) =>
           notify(errorMessage(t, error), "error"),
@@ -83,8 +86,8 @@ export function useServers() {
     try {
       await window.api.servers.update(server.id, { hidden: !server.hidden });
       await refreshServers();
-    } catch (e) {
-      notify(errorMessage(t, e), "error");
+    } catch (error) {
+      notify(errorMessage(t, error), "error");
     }
   };
 

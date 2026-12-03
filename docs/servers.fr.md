@@ -35,9 +35,9 @@ Appliqué au prochain démarrage du serveur (bouton, démarrage automatique, red
 
 ## Filtrer et masquer des serveurs
 
-Avec des serveurs de plusieurs jeux, les puces au-dessus de la liste ne gardent que les jeux choisis : **Tous les jeux**, ou un ou plusieurs jeux, chacun avec son nombre de serveurs. Seuls les jeux qui ont au moins un serveur sont proposés. Le filtre est mémorisé sur ce PC et s'applique aussi au sélecteur de serveur en haut de la Sidebar.
+Avec des serveurs de plusieurs jeux, les puces au-dessus de la liste ne gardent que les jeux choisis : **Tous les jeux**, ou un ou plusieurs jeux, chacun avec son nombre de serveurs. Seuls les jeux qui ont au moins un serveur sont proposés. Le filtre est mémorisé sur ce PC et s'applique aussi au sélecteur de serveur en haut de la barre latérale.
 
-Pour alléger sans supprimer, **⋯ → Masquer** un serveur : il sort du sélecteur de la Sidebar, et reste dans la liste **Serveurs**, grisé, avec la mention **Masqué**. **⋯ → Afficher** le remet.
+Pour alléger sans supprimer, **⋯ → Masquer** un serveur : il sort du sélecteur de la barre latérale, et reste dans la liste **Serveurs**, grisé, avec la mention **Masqué**. **⋯ → Afficher** le remet.
 
 Filtrer et masquer ne changent que l'affichage. Un serveur masqué ou filtré continue de tourner, et garde son démarrage automatique, ses redémarrages planifiés, ses sauvegardes et ses vérifications de mise à jour.
 
@@ -67,7 +67,7 @@ Avant d'arrêter ou de redémarrer des serveurs, Nexum regarde qui est connecté
 
 **Prévenir les joueurs avant l'arrêt** (coché par défaut) : chaque serveur qui sait parler à ses joueurs (Palworld avec l'API REST, ARK avec RCON) envoie les annonces de sa page **Planification** **en même temps**, 30, 15… 1 minutes avant par défaut. Puis les serveurs sont arrêtés un par un, chacun avec sa dernière annonce juste avant. Les autres jeux s'arrêtent sans prévenir.
 
-Quand personne n'est connecté, il n'y a ni confirmation ni annonce.
+Quand personne n'est connecté, il n'y a ni confirmation ni annonce. Si des serveurs masqués sont concernés, la confirmation s'ouvre quand même pour proposer de les inclure, sans annonce si personne n'est connecté.
 
 ### Avancée
 

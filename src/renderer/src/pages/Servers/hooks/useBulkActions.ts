@@ -11,7 +11,8 @@ import { useServer } from "../../../context/ServerContext";
 import { useNotification } from "../../../context/NotificationContext";
 import { useNavigate } from "../../../context/NavigationContext";
 import { errorMessage } from "../../../utils/appErrorMessage";
-import { STOPPING_ACTIONS, bulkCounts, isBulkTarget } from "./bulkTargets";
+import { isBulkTarget, stopsServers } from "@shared/bulkTargets";
+import { bulkCounts } from "./bulkTargets";
 
 export interface BulkConfirmation {
   action: BulkAction;
@@ -21,6 +22,8 @@ export interface BulkConfirmation {
   targets: Server[];
   /** Cibles masquées, incluses seulement si on le coche. */
   hidden: Server[];
+  /** Joueurs illisibles : la case « Prévenir » reste proposée. */
+  playersUnknown: boolean;
 }
 
 /**
@@ -71,7 +74,9 @@ export function useBulkActions(shown: Server[], games: GameType[]) {
     includeHidden = false,
   ) => {
     setConfirmation(null);
-    const serverIds = targetsOf(action)
+    // Tous les serveurs affichés : le main trie d'après le statut qu'il
+    // connaît (celui de la page peut avoir quelques secondes de retard).
+    const serverIds = shown
       .filter((server) => includeHidden || !server.hidden)
       .map((server) => server.id);
     try {
@@ -90,12 +95,11 @@ export function useBulkActions(shown: Server[], games: GameType[]) {
     const all = targetsOf(action);
     const targets = all.filter((server) => !server.hidden);
     const hidden = all.filter((server) => server.hidden);
-    const ask = (players: OnlinePlayers[]) =>
-      setConfirmation({ action, players, targets, hidden });
+    const ask = (players: OnlinePlayers[], playersUnknown = false) =>
+      setConfirmation({ action, players, targets, hidden, playersUnknown });
     // Masqués concernés : on demande s'il faut les inclure.
     const mustAsk = hidden.length > 0;
-    if (!STOPPING_ACTIONS.includes(action))
-      return mustAsk ? ask([]) : launch(action, false);
+    if (!stopsServers(action)) return mustAsk ? ask([]) : launch(action, false);
     try {
       const players = await window.api.bulk.onlinePlayers();
       const ids = new Set(all.map((server) => server.id));
@@ -108,7 +112,7 @@ export function useBulkActions(shown: Server[], games: GameType[]) {
         return ask(players);
     } catch {
       // Joueurs illisibles : on demande quand même confirmation.
-      return ask([]);
+      return ask([], true);
     }
     return launch(action, false);
   };

@@ -67,7 +67,7 @@ Before stopping or restarting servers, Nexum checks who is connected. If at leas
 
 **Warn players before stopping** (on by default): every server that can talk to its players (Palworld with the REST API, ARK with RCON) sends the announcements of its **Schedule** page **at the same time**, 30, 15… 1 minutes before by default. Then the servers are stopped one by one, each with its last announcement just before. The other games stop without warning.
 
-When nobody is online, there is no confirmation and no announcement.
+When nobody is online, there is no confirmation and no announcement. If hidden servers are concerned, the confirmation opens anyway to offer to include them, with no announcement when nobody is online.
 
 ### Progress
 

@@ -41,7 +41,11 @@ export default function ServerSwitcherMenu({
     (server) =>
       server.id === activeId || (filter.matches(server) && !server.hidden),
   );
-  const hiddenCount = state.servers.filter((server) => server.hidden).length;
+  // Ceux que la page Serveurs montre (même filtre), hors de l'actif déjà listé.
+  const hiddenCount = state.servers.filter(
+    (server) =>
+      server.hidden && filter.matches(server) && server.id !== activeId,
+  ).length;
   const filterNames = filter.games
     .map((game) => t(`servers.games.${game}`))
     .join(", ");
@@ -110,7 +114,13 @@ export default function ServerSwitcherMenu({
       })}
       <Divider />
       {filter.active && (
-        <MenuItem onClick={filter.clear}>
+        <MenuItem
+          onClick={() => {
+            // Fermé : l'entrée qui a le focus disparaît avec le filtre.
+            filter.clear();
+            onClose();
+          }}
+        >
           <ListItemIcon>
             <FilterListOffIcon fontSize="small" />
           </ListItemIcon>

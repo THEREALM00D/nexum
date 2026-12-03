@@ -47,9 +47,9 @@ export default {
       game: "{{game}} · {{count}}",
       hint: "The filter also applies to the sidebar server switcher",
       hintFiltered_one:
-        "{{shown}} server out of {{count}} · the filter also applies to the sidebar server switcher",
+        "{{count}} server out of {{total}} · the filter also applies to the sidebar server switcher",
       hintFiltered_other:
-        "{{shown}} servers out of {{count}} · the filter also applies to the sidebar server switcher",
+        "{{count}} servers out of {{total}} · the filter also applies to the sidebar server switcher",
       empty: "No server for this filter.",
       clear: "Remove the filter",
     },
@@ -84,6 +84,8 @@ export default {
         updateStopped: "Update stopped servers",
         stopUpdateRestartAll: "Stop, update and restart all",
       },
+      withHidden_one: "{{hint}} + {{count}} hidden",
+      withHidden_other: "{{hint}} + {{count}} hidden",
       stopped_one: "{{count}} stopped",
       stopped_other: "{{count}} stopped",
       running_one: "{{count}} running",

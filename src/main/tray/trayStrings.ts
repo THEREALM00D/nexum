@@ -16,6 +16,7 @@ const STRINGS = {
     stop: "Arrêter",
     restart: "Redémarrer",
     noServers: "Aucun serveur",
+    allHidden: "Serveurs masqués : ouvrir Nexum",
     tooltip: (running: number) =>
       running === 0
         ? "Nexum — aucun serveur en ligne"
@@ -73,6 +74,7 @@ Ils s'arrêtent avec Nexum : Nexum va d'abord les arrêter proprement (sauvegard
     stop: "Stop",
     restart: "Restart",
     noServers: "No servers",
+    allHidden: "Hidden servers: open Nexum",
     tooltip: (running: number) =>
       running === 0
         ? "Nexum — no server online"

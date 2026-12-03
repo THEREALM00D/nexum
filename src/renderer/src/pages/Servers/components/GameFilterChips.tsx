@@ -24,18 +24,18 @@ export default function GameFilterChips({
   const chip = (
     key: string,
     label: string,
-    on: boolean,
+    pressed: boolean,
     onClick: () => void,
   ) => (
     <Chip
       key={key}
       label={label}
-      icon={on ? <CheckIcon /> : undefined}
-      color={on ? "primary" : "default"}
+      icon={pressed ? <CheckIcon /> : undefined}
+      color={pressed ? "primary" : "default"}
       variant="outlined"
       onClick={onClick}
-      aria-pressed={on}
-      sx={on ? { bgcolor: "action.selected" } : undefined}
+      aria-pressed={pressed}
+      sx={pressed ? { bgcolor: "action.selected" } : undefined}
     />
   );
 
@@ -69,8 +69,8 @@ export default function GameFilterChips({
       <Typography variant="caption" sx={{ color: "text.secondary" }}>
         {filter.active
           ? t("servers.filter.hintFiltered", {
-              shown: shownCount,
-              count: servers.length,
+              count: shownCount,
+              total: servers.length,
             })
           : t("servers.filter.hint")}
       </Typography>

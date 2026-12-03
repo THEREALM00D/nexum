@@ -46,23 +46,23 @@ export default {
       label: "Filtrer par jeu",
       all: "Tous les jeux",
       game: "{{game}} · {{count}}",
-      hint: "Le filtre s'applique aussi au sélecteur de la Sidebar",
+      hint: "Le filtre s'applique aussi au sélecteur de la barre latérale",
       hintFiltered_one:
-        "{{shown}} serveur sur {{count}} · le filtre s'applique aussi au sélecteur de la Sidebar",
+        "{{count}} serveur sur {{total}} · le filtre s'applique aussi au sélecteur de la barre latérale",
       hintFiltered_other:
-        "{{shown}} serveurs sur {{count}} · le filtre s'applique aussi au sélecteur de la Sidebar",
+        "{{count}} serveurs sur {{total}} · le filtre s'applique aussi au sélecteur de la barre latérale",
       empty: "Aucun serveur pour ce filtre.",
       clear: "Retirer le filtre",
     },
     hidden: {
       chip: "Masqué",
       tooltip:
-        "Masqué : absent du sélecteur de la Sidebar. Il continue de tourner et garde ses tâches planifiées.",
+        "Masqué : absent du sélecteur de la barre latérale. Il continue de tourner et garde ses tâches planifiées.",
       hide: "Masquer",
       show: "Afficher",
       hideHelper:
-        "Retiré du sélecteur de la Sidebar. Il reste dans cette liste et continue de tourner.",
-      showHelper: "De nouveau dans le sélecteur de la Sidebar.",
+        "Retiré du sélecteur de la barre latérale. Il reste dans cette liste et continue de tourner.",
+      showHelper: "De nouveau dans le sélecteur de la barre latérale.",
     },
     actions: {
       activate: "Activer",
@@ -85,6 +85,8 @@ export default {
         updateStopped: "Mettre à jour les serveurs arrêtés",
         stopUpdateRestartAll: "Arrêter, mettre à jour et redémarrer tout",
       },
+      withHidden_one: "{{hint}} + {{count}} masqué",
+      withHidden_other: "{{hint}} + {{count}} masqués",
       stopped_one: "{{count}} arrêté",
       stopped_other: "{{count}} arrêtés",
       running_one: "{{count}} en ligne",
