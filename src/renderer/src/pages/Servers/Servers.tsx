@@ -13,6 +13,7 @@ import ExportDialog from "../../components/transfer/ExportDialog";
 import ImportServerDialog from "./components/ImportServerDialog";
 import { useServerTransfer } from "./hooks/useServerTransfer";
 import { useBulkActions } from "./hooks/useBulkActions";
+import { useServerSelection } from "./hooks/useServerSelection";
 import BulkActionsMenu from "./components/BulkActionsMenu";
 import BulkConfirmDialog from "./components/BulkConfirmDialog";
 import BulkProgressDialog from "./components/BulkProgressDialog";
@@ -43,7 +44,8 @@ export default function Servers({ onOpenSetup }: { onOpenSetup: () => void }) {
   const transfer = useServerTransfer();
   const filter = useGameFilter(state.servers);
   const shown = state.servers.filter(filter.matches);
-  const bulk = useBulkActions(shown, filter.games);
+  const selection = useServerSelection(shown, filter.games);
+  const bulk = useBulkActions(shown, filter.games, selection.selected);
 
   return (
     // Colonne de hauteur contrainte : la liste des serveurs défile seule.
@@ -87,6 +89,7 @@ export default function Servers({ onOpenSetup }: { onOpenSetup: () => void }) {
               <BulkActionsMenu
                 label={bulk.label}
                 counts={bulk.counts}
+                hasSelection={bulk.hasSelection}
                 busy={bulk.busy}
                 onSelect={bulk.request}
               />
@@ -129,6 +132,7 @@ export default function Servers({ onOpenSetup }: { onOpenSetup: () => void }) {
           statuses={state.statuses}
           activeServerId={state.activeServerId}
           onActivate={handleActivate}
+          selection={selection}
           onStart={(srv) => handleServerAction("start", srv)}
           onStop={(srv) => handleServerAction("stop", srv)}
           onRestart={(srv) => handleServerAction("restart", srv)}

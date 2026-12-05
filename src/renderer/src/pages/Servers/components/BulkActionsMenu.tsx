@@ -20,10 +20,12 @@ import type { BulkAction } from "@shared/types";
 import type { BulkCounts } from "../hooks/bulkTargets";
 
 interface Props {
-  /** « Tous les serveurs », ou les serveurs du filtre par jeu. */
+  /** « Tous les serveurs », les serveurs du filtre par jeu ou « N sélectionnés ». */
   label: string;
-  /** Serveurs affichés arrêtés (ou plantés) et lancés, masqués à part. */
+  /** Serveurs visés arrêtés (ou plantés) et lancés, masqués à part. */
   counts: BulkCounts;
+  /** Des serveurs sont cochés : libellés sans « tous ». */
+  hasSelection: boolean;
   /** Une action est en cours : menu désactivé. */
   busy: boolean;
   onSelect: (action: BulkAction) => void;
@@ -43,6 +45,7 @@ interface Entry {
 export default function BulkActionsMenu({
   label,
   counts,
+  hasSelection,
   busy,
   onSelect,
 }: Props) {
@@ -108,7 +111,11 @@ export default function BulkActionsMenu({
       }}
     >
       <ListItemIcon>{icon}</ListItemIcon>
-      <ListItemText primary={t(`servers.bulk.actions.${action}`)} />
+      <ListItemText
+        primary={t(
+          `servers.bulk.${hasSelection ? "actionsSelected" : "actions"}.${action}`,
+        )}
+      />
       {hint && (
         <Typography variant="caption" sx={{ color: "text.secondary", ml: 3 }}>
           {hiddenCount > 0

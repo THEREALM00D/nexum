@@ -47,7 +47,9 @@ Filtering and hiding only change what is displayed. A hidden or filtered-out ser
 
 ## All servers
 
-The **All servers ▾** menu acts on every server at once, or on the servers of the game filter (the button then reads **ARK servers** or **Shown servers**). Hidden servers are left out: when some are concerned, a confirmation lets you include them. The count on the right of each entry says how many servers it affects; an entry with no server is greyed out.
+The **All servers ▾** menu acts on every server at once, or on the servers of the game filter (the button then reads **ARK servers** or **Shown servers**). Hidden servers are left out (unless ticked, see below): when some are concerned, a confirmation lets you include them. The count on the right of each entry says how many servers it affects; an entry with no server is greyed out.
+
+To act on a few servers only, tick them in the list. The header box ticks every shown server except hidden ones (tick a hidden server by hand), or clears them all. The button then reads **3 selected ▾** and the menu acts on them only, ticked hidden servers included, with no confirmation to include them; its entries become **Start**, **Stop**… With nothing ticked, it acts as before. The selection stays after an action; changing the game filter clears it.
 
 | Entry                            | Servers affected     | What it does                                                                       |
 | -------------------------------- | -------------------- | ---------------------------------------------------------------------------------- |

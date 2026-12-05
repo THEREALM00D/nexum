@@ -52,7 +52,9 @@ export default function BulkProgressDialog({
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
       <DialogTitle sx={{ pb: 0.5 }}>
-        {t(`servers.bulk.actions.${run.action}`)}
+        {t(`servers.bulk.progress.title.${run.action}`, {
+          count: run.steps.length,
+        })}
       </DialogTitle>
       <DialogContent>
         <Typography variant="body2" sx={{ color: "text.secondary", mb: 1.5 }}>

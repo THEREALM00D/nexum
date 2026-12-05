@@ -47,7 +47,9 @@ Filtrer et masquer ne changent que l'affichage. Un serveur masqué ou filtré co
 
 ## Tous les serveurs
 
-Le menu **Tous les serveurs ▾** agit sur tous les serveurs d'un coup, ou sur ceux du filtre par jeu (le bouton devient **Serveurs ARK** ou **Serveurs affichés**). Les serveurs masqués sont laissés de côté : quand certains sont concernés, une confirmation permet de les inclure. Le nombre à droite de chaque entrée dit combien de serveurs sont concernés ; une entrée sans serveur est grisée.
+Le menu **Tous les serveurs ▾** agit sur tous les serveurs d'un coup, ou sur ceux du filtre par jeu (le bouton devient **Serveurs ARK** ou **Serveurs affichés**). Les serveurs masqués sont laissés de côté (sauf cochés, voir plus bas) : quand certains sont concernés, une confirmation permet de les inclure. Le nombre à droite de chaque entrée dit combien de serveurs sont concernés ; une entrée sans serveur est grisée.
+
+Pour agir sur quelques serveurs seulement, cochez-les dans la liste. La case de l'en-tête coche tous les serveurs affichés sauf les masqués (un serveur masqué se coche à la main), ou décoche tout. Le bouton devient **3 sélectionnés ▾** et le menu n'agit que sur eux, serveurs masqués cochés compris, sans confirmation pour les inclure ; ses entrées deviennent **Démarrer**, **Arrêter**… Sans case cochée, il agit comme avant. La sélection reste après une action ; changer le filtre par jeu la vide.
 
 | Entrée                                        | Serveurs concernés   | Ce qu'elle fait                                                                                         |
 | --------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------- |

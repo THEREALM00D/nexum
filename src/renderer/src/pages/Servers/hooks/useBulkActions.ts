@@ -18,7 +18,7 @@ export interface BulkConfirmation {
   action: BulkAction;
   /** Serveurs lancés (tous) : ceux des cibles sont affichés. */
   players: OnlinePlayers[];
-  /** Cibles affichées et non masquées. */
+  /** Cibles non masquées (ou cochées, masquées comprises). */
   targets: Server[];
   /** Cibles masquées, incluses seulement si on le coche. */
   hidden: Server[];
@@ -29,10 +29,15 @@ export interface BulkConfirmation {
 /**
  * Actions sur tous les serveurs : l'action tourne dans le main (elle continue
  * fenêtre fermée ou page quittée), la page lit son état au montage puis suit
- * `servers:bulk:changed`. Elles portent sur les serveurs affichés par le
- * filtre par jeu (`shown`), sans les masqués sauf si on les inclut.
+ * `servers:bulk:changed`. Elles portent sur les serveurs cochés (`selected`,
+ * masqués compris), sinon sur ceux affichés par le filtre par jeu (`shown`),
+ * sans les masqués sauf si on les inclut.
  */
-export function useBulkActions(shown: Server[], games: GameType[]) {
+export function useBulkActions(
+  shown: Server[],
+  games: GameType[],
+  selected: Server[],
+) {
   const { t } = useTranslation();
   const { notify } = useNotification();
   const { state, switchActive } = useServer();
@@ -51,10 +56,13 @@ export function useBulkActions(shown: Server[], games: GameType[]) {
     return window.api.bulk.onChange(setRun);
   }, []);
 
-  const counts = bulkCounts(shown, state.statuses);
+  const hasSelection = selected.length > 0;
+  const scope = hasSelection ? selected : shown;
+  const counts = bulkCounts(scope, state.statuses, hasSelection);
   const busy = run !== null && !run.finished;
-  const label =
-    games.length === 1
+  const label = hasSelection
+    ? t("servers.bulk.buttonSelected", { count: selected.length })
+    : games.length === 1
       ? t("servers.bulk.buttonGame", {
           game: t(`servers.gamesShort.${games[0]}`, {
             defaultValue: t(`servers.games.${games[0]}`),
@@ -64,7 +72,7 @@ export function useBulkActions(shown: Server[], games: GameType[]) {
         ? t("servers.bulk.buttonFiltered")
         : t("servers.bulk.button");
   const targetsOf = (action: BulkAction) =>
-    shown.filter((server) =>
+    scope.filter((server) =>
       isBulkTarget(action, state.statuses[server.id] ?? "stopped"),
     );
 
@@ -74,10 +82,10 @@ export function useBulkActions(shown: Server[], games: GameType[]) {
     includeHidden = false,
   ) => {
     setConfirmation(null);
-    // Tous les serveurs affichés : le main trie d'après le statut qu'il
-    // connaît (celui de la page peut avoir quelques secondes de retard).
-    const serverIds = shown
-      .filter((server) => includeHidden || !server.hidden)
+    // Tous les serveurs visés : le main trie d'après le statut qu'il connaît
+    // (celui de la page peut avoir quelques secondes de retard).
+    const serverIds = scope
+      .filter((server) => hasSelection || includeHidden || !server.hidden)
       .map((server) => server.id);
     try {
       setRun(await window.api.bulk.run(action, warnPlayers, serverIds));
@@ -93,8 +101,10 @@ export function useBulkActions(shown: Server[], games: GameType[]) {
    */
   const request = async (action: BulkAction) => {
     const all = targetsOf(action);
-    const targets = all.filter((server) => !server.hidden);
-    const hidden = all.filter((server) => server.hidden);
+    // Masqués cochés : choisis un par un, pas de question pour les inclure.
+    const isHidden = (server: Server) => !hasSelection && !!server.hidden;
+    const targets = all.filter((server) => !isHidden(server));
+    const hidden = all.filter(isHidden);
     const ask = (players: OnlinePlayers[], playersUnknown = false) =>
       setConfirmation({ action, players, targets, hidden, playersUnknown });
     // Masqués concernés : on demande s'il faut les inclure.
@@ -150,6 +160,7 @@ export function useBulkActions(shown: Server[], games: GameType[]) {
     busy,
     counts,
     label,
+    hasSelection,
     dialogOpen,
     openDialog: () => setDialogOpen(true),
     closeDialog,

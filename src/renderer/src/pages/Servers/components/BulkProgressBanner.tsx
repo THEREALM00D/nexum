@@ -60,7 +60,9 @@ export default function BulkProgressBanner({
     >
       <Stack spacing={0.75} sx={{ flex: "1 1 280px", minWidth: 0 }}>
         <Typography variant="body2" sx={{ fontWeight: 500 }}>
-          {t(`servers.bulk.actions.${run.action}`)}
+          {t(`servers.bulk.progress.title.${run.action}`, {
+            count: run.steps.length,
+          })}
           <Typography
             component="span"
             variant="body2"

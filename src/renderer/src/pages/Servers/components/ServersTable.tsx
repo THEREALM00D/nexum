@@ -1,4 +1,5 @@
 import {
+  Checkbox,
   Table,
   TableBody,
   TableCell,
@@ -10,12 +11,15 @@ import ScrollPanel from "../../../components/common/ScrollPanel";
 import type { Server, ServerStatus } from "@shared/types";
 import ServerRow from "./ServerRow";
 import type { ServerActionHandlers } from "./ServerRowActions";
+import type { ServerSelection } from "../hooks/useServerSelection";
 
 interface Props extends ServerActionHandlers {
   servers: Server[];
   statuses: Record<string, ServerStatus>;
   activeServerId: string | null;
   onActivate: (server: Server) => void;
+  /** Cases cochées : les actions de « Tous les serveurs » ne visent qu'elles. */
+  selection: ServerSelection;
 }
 
 export default function ServersTable({
@@ -23,6 +27,7 @@ export default function ServersTable({
   statuses,
   activeServerId,
   onActivate,
+  selection,
   ...actions
 }: Props) {
   const { t } = useTranslation();
@@ -34,6 +39,20 @@ export default function ServersTable({
       <Table size="small" stickyHeader>
         <TableHead>
           <TableRow>
+            <TableCell padding="checkbox">
+              <Checkbox
+                size="small"
+                checked={selection.allSelected}
+                disabled={selection.toggleAllDisabled}
+                indeterminate={
+                  selection.selected.length > 0 && !selection.allSelected
+                }
+                onChange={selection.toggleAll}
+                slotProps={{
+                  input: { "aria-label": t("servers.selection.all") },
+                }}
+              />
+            </TableCell>
             <TableCell>{t("servers.columns.name")}</TableCell>
             <TableCell>{t("servers.columns.status")}</TableCell>
             <TableCell>{t("servers.columns.game")}</TableCell>
@@ -42,13 +61,15 @@ export default function ServersTable({
           </TableRow>
         </TableHead>
         <TableBody>
-          {servers.map((srv) => (
+          {servers.map((server) => (
             <ServerRow
-              key={srv.id}
-              server={srv}
-              status={statuses[srv.id] ?? "stopped"}
-              isActive={srv.id === activeServerId}
+              key={server.id}
+              server={server}
+              status={statuses[server.id] ?? "stopped"}
+              isActive={server.id === activeServerId}
               onActivate={onActivate}
+              checked={selection.isSelected(server.id)}
+              onToggleChecked={() => selection.toggle(server.id)}
               {...actions}
             />
           ))}

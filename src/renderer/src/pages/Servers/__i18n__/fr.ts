@@ -74,16 +74,29 @@ export default {
         "Supprimer le serveur « {{name}} » ? Les fichiers du jeu restent intacts, seules les configurations Nexum sont effacées.",
       deleteTypeToConfirm: "Tapez « {{name}} » pour confirmer",
     },
+    selection: {
+      all: "Sélectionner tous les serveurs affichés",
+      one: "Sélectionner {{name}}",
+    },
     bulk: {
       button: "Tous les serveurs",
       buttonGame: "Serveurs {{game}}",
       buttonFiltered: "Serveurs affichés",
+      buttonSelected_one: "{{count}} sélectionné",
+      buttonSelected_other: "{{count}} sélectionnés",
       actions: {
         startAll: "Démarrer tous les serveurs",
         restartRunning: "Redémarrer les serveurs en ligne",
         stopAll: "Arrêter tous les serveurs",
         updateStopped: "Mettre à jour les serveurs arrêtés",
         stopUpdateRestartAll: "Arrêter, mettre à jour et redémarrer tout",
+      },
+      actionsSelected: {
+        startAll: "Démarrer",
+        restartRunning: "Redémarrer ceux en ligne",
+        stopAll: "Arrêter",
+        updateStopped: "Mettre à jour ceux arrêtés",
+        stopUpdateRestartAll: "Arrêter, mettre à jour et redémarrer",
       },
       withHidden_one: "{{hint}} + {{count}} masqué",
       withHidden_other: "{{hint}} + {{count}} masqués",
@@ -136,6 +149,20 @@ export default {
         cancel: "Annuler",
       },
       progress: {
+        title: {
+          startAll_one: "Démarrer {{count}} serveur",
+          startAll_other: "Démarrer {{count}} serveurs",
+          restartRunning_one: "Redémarrer {{count}} serveur",
+          restartRunning_other: "Redémarrer {{count}} serveurs",
+          stopAll_one: "Arrêter {{count}} serveur",
+          stopAll_other: "Arrêter {{count}} serveurs",
+          updateStopped_one: "Mettre à jour {{count}} serveur arrêté",
+          updateStopped_other: "Mettre à jour {{count}} serveurs arrêtés",
+          stopUpdateRestartAll_one:
+            "Arrêter, mettre à jour et redémarrer {{count}} serveur",
+          stopUpdateRestartAll_other:
+            "Arrêter, mettre à jour et redémarrer {{count}} serveurs",
+        },
         current: "Serveur {{current}} sur {{total}}",
         finished_one: "Terminé : {{succeeded}} sur {{count}} serveur.",
         finished_other: "Terminé : {{succeeded}} sur {{count}} serveurs.",

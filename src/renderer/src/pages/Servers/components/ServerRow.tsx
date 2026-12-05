@@ -1,6 +1,7 @@
 import {
   Box,
   ButtonBase,
+  Checkbox,
   Chip,
   Stack,
   TableCell,
@@ -23,6 +24,9 @@ interface Props extends ServerActionHandlers {
   status: ServerStatus;
   isActive: boolean;
   onActivate: (server: Server) => void;
+  /** Coché pour les actions de « Tous les serveurs ». */
+  checked: boolean;
+  onToggleChecked: () => void;
 }
 
 export default function ServerRow({
@@ -30,6 +34,8 @@ export default function ServerRow({
   status,
   isActive,
   onActivate,
+  checked,
+  onToggleChecked,
   ...actions
 }: Props) {
   const { t } = useTranslation();
@@ -48,6 +54,22 @@ export default function ServerRow({
         }),
       }}
     >
+      {/* Cocher ne doit pas activer le serveur (clic arrêté avant la ligne). */}
+      <TableCell
+        padding="checkbox"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <Checkbox
+          size="small"
+          checked={checked}
+          onChange={onToggleChecked}
+          slotProps={{
+            input: {
+              "aria-label": t("servers.selection.one", { name: server.name }),
+            },
+          }}
+        />
+      </TableCell>
       <TableCell>
         <Stack
           direction="row"
@@ -138,7 +160,7 @@ export default function ServerRow({
           aussi pour le menu : un portail React remonte ses clics à ses parents. */}
       <TableCell
         align="right"
-        onClick={(e) => e.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
         sx={{ whiteSpace: "nowrap", cursor: "default" }}
       >
         <ServerRowActions server={server} status={status} {...actions} />
