@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.27.0](https://github.com/THEREALM00D/nexum/compare/v0.26.0...v0.27.0) (2026-12-06)
+
+
+### Features
+
+* add an Essentials tab to the ARK configuration ([9779547](https://github.com/THEREALM00D/nexum/commit/9779547453380c87ed76068a4fbd3f6b7149cbdd))
+* back up ARK player profiles and restore one player ([#286](https://github.com/THEREALM00D/nexum/issues/286)) ([9779547](https://github.com/THEREALM00D/nexum/commit/9779547453380c87ed76068a4fbd3f6b7149cbdd))
+* back up the game's config files and restore them ([#287](https://github.com/THEREALM00D/nexum/issues/287)) ([9779547](https://github.com/THEREALM00D/nexum/commit/9779547453380c87ed76068a4fbd3f6b7149cbdd))
+* copy mods and settings from an ARK server to others ([#308](https://github.com/THEREALM00D/nexum/issues/308)) ([9779547](https://github.com/THEREALM00D/nexum/commit/9779547453380c87ed76068a4fbd3f6b7149cbdd))
+* edit ARK crafting cost overrides in the Lists tab ([#289](https://github.com/THEREALM00D/nexum/issues/289)) ([9779547](https://github.com/THEREALM00D/nexum/commit/9779547453380c87ed76068a4fbd3f6b7149cbdd))
+* filter the ARK game settings by file and highlight the raw config files ([9779547](https://github.com/THEREALM00D/nexum/commit/9779547453380c87ed76068a4fbd3f6b7149cbdd))
+* flexible scheduled restarts, staged warnings and update checks ([#284](https://github.com/THEREALM00D/nexum/issues/284)) ([9779547](https://github.com/THEREALM00D/nexum/commit/9779547453380c87ed76068a4fbd3f6b7149cbdd))
+* hide servers and filter the server list by game ([#311](https://github.com/THEREALM00D/nexum/issues/311)) ([9779547](https://github.com/THEREALM00D/nexum/commit/9779547453380c87ed76068a4fbd3f6b7149cbdd))
+* mark ARK mods as passive and clean the mods folder ([#288](https://github.com/THEREALM00D/nexum/issues/288)) ([9779547](https://github.com/THEREALM00D/nexum/commit/9779547453380c87ed76068a4fbd3f6b7149cbdd))
+* restart a stuck or memory-hungry server ([#285](https://github.com/THEREALM00D/nexum/issues/285)) ([9779547](https://github.com/THEREALM00D/nexum/commit/9779547453380c87ed76068a4fbd3f6b7149cbdd))
+* save, message and kill controls on the Dashboard ([#285](https://github.com/THEREALM00D/nexum/issues/285)) ([9779547](https://github.com/THEREALM00D/nexum/commit/9779547453380c87ed76068a4fbd3f6b7149cbdd))
+* set a server's CPU priority and cores ([#162](https://github.com/THEREALM00D/nexum/issues/162)) ([9779547](https://github.com/THEREALM00D/nexum/commit/9779547453380c87ed76068a4fbd3f6b7149cbdd))
+* start ARK servers through ServerAPI when it is installed ([#276](https://github.com/THEREALM00D/nexum/issues/276)) ([9779547](https://github.com/THEREALM00D/nexum/commit/9779547453380c87ed76068a4fbd3f6b7149cbdd))
+* start, stop, restart and update all servers at once, or only the ones ticked in the list ([#283](https://github.com/THEREALM00D/nexum/issues/283)) ([9779547](https://github.com/THEREALM00D/nexum/commit/9779547453380c87ed76068a4fbd3f6b7149cbdd))
+* verify the game files without updating ([#290](https://github.com/THEREALM00D/nexum/issues/290)) ([9779547](https://github.com/THEREALM00D/nexum/commit/9779547453380c87ed76068a4fbd3f6b7149cbdd))
+
+
+### Bug Fixes
+
+* align the backup page fields and buttons ([9779547](https://github.com/THEREALM00D/nexum/commit/9779547453380c87ed76068a4fbd3f6b7149cbdd))
+* keep the sidebar footer still during the update check ([9779547](https://github.com/THEREALM00D/nexum/commit/9779547453380c87ed76068a4fbd3f6b7149cbdd))
+* recognize a started ARK server without the GameSession section ([9779547](https://github.com/THEREALM00D/nexum/commit/9779547453380c87ed76068a4fbd3f6b7149cbdd))
+* scroll long lists inside their own panel ([9779547](https://github.com/THEREALM00D/nexum/commit/9779547453380c87ed76068a4fbd3f6b7149cbdd))
+
 ## [0.26.0](https://github.com/THEREALM00D/nexum/compare/v0.25.1...v0.26.0) (2026-11-25)
 
 
