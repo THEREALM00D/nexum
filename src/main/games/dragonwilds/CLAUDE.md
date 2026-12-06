@@ -13,5 +13,5 @@
 - **Logs** : stdout incomplet → suivi de `RSDragonwilds/Saved/Logs/RSDragonwilds.log` (UTF-8 BOM, voir `src/main/logs/CLAUDE.md`). Lignes utiles pour le suivi des joueurs (issue #155) : `LogNet: Join succeeded: <nom>`, `LogDomMatcherSession: Player ADDED to session [<EOS ID>]-[<nom>]`. Contient le mot de passe du monde (masqué à l'export). Gros volume : `SpellHoming`, `SpellCollision`, `DomNetActIntIds` ≈ 55 %.
 - **Rejoindre** : nom du monde dans « Mondes → Public » (sensible à la casse, `searchName` = `DefaultWorldName`) ou `IP:port`. Version du serveur = version du client, sinon le monde n'apparaît pas.
 - Pas d'API ni de RCON, pas de mods serveur : ni page Joueurs ni Mods. 6 joueurs max. Dossier du client du jeu (`RSDragonwilds.exe`) non détecté comme serveur.
-- Pare-feu : `Dragonwilds Server - Game (<port>)` / `Beacon (<port>)`, port dans le nom (`checkRule` ne vérifie que le nom).
+- Pare-feu : `Dragonwilds Server - Game (<port>)` / `Beacon (<port>)`, port dans le nom (voir `src/main/firewall/CLAUDE.md`).
 - Config UI : `handlers/config` = vue fusionnée INI + `dragonwildsConfig` pour `ConfigPage`.

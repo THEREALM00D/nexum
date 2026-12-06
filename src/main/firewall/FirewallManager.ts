@@ -8,6 +8,19 @@ import {
   withRule,
   withoutRule,
 } from "./customRules";
+import { checkNamedRules } from "./legacyRule";
+import {
+  addCmd,
+  deleteCmd,
+  gameRuleOf,
+  isValidNamedRule,
+  isValidRule,
+  legacyDeleteCmds,
+  type RuleToRemove,
+} from "./ruleCommands";
+
+// Utilisé par l'import des réglages (`transfer/settingsTransfer.ts`)
+export { isValidRule };
 
 const execAsync = promisify(exec);
 
@@ -31,46 +44,6 @@ export const FW_ERROR = {
   invalidRule: "INVALID_RULE",
   notApplied: "NOT_APPLIED",
 } as const;
-
-const RULE_NAMES = {
-  game: "Palworld Server - Game",
-  rcon: "Palworld Server - RCON",
-  restapi: "Palworld Server - REST API",
-};
-
-// Game port needs both TCP and UDP; other rules use a single protocol.
-function getRuleName(
-  key: keyof typeof RULE_NAMES,
-  protocol: "TCP" | "UDP",
-): string {
-  return key === "game" ? `${RULE_NAMES.game} ${protocol}` : RULE_NAMES[key];
-}
-
-// Les noms de règles finissent dans une ligne de commande exécutée avec les
-// droits admin : on n'accepte que des caractères sans signification pour
-// cmd.exe (pas de " & | < > ^ % …) — sinon injection de commande élevée.
-const SAFE_NAME = /^[\p{L}\p{N} _().:-]{1,80}$/u;
-
-export function isValidRule(
-  name: string,
-  port?: number,
-  protocol?: string,
-): boolean {
-  if (!SAFE_NAME.test(name)) return false;
-  if (
-    port !== undefined &&
-    !(Number.isInteger(port) && port > 0 && port < 65536)
-  )
-    return false;
-  if (protocol !== undefined && protocol !== "TCP" && protocol !== "UDP")
-    return false;
-  return true;
-}
-
-const addCmd = (name: string, port: number, protocol: "TCP" | "UDP") =>
-  `netsh advfirewall firewall add rule name="${name}" dir=in action=allow protocol=${protocol} localport=${port}`;
-const deleteCmd = (name: string, protocol?: "TCP" | "UDP") =>
-  `netsh advfirewall firewall delete rule name="${name}"${protocol ? ` protocol=${protocol}` : ""}`;
 
 export class FirewallManager {
   // electron-store est en ESM pur depuis la v9 — chargé dynamiquement (seul
@@ -103,8 +76,8 @@ export class FirewallManager {
   // Exécute un lot de commandes netsh. L'app ne tourne plus en admin : si
   // besoin, tout le lot passe par UN processus élevé (une seule invite UAC
   // pour « Tout appliquer », pas une par règle). La sortie d'un processus
-  // élevé n'est pas récupérable : l'appelant vérifie le résultat avec
-  // ruleExists(). Les échecs de `delete` (règle absente) sont ignorés.
+  // élevé n'est pas récupérable : `apply()` vérifie ensuite le résultat
+  // (`verify`). Les échecs de `delete` (règle absente) sont ignorés.
   private async runNetsh(cmds: string[]): Promise<void> {
     if (cmds.length === 0) return;
     if (await this.isAdmin()) {
@@ -135,53 +108,28 @@ export class FirewallManager {
     }
   }
 
-  // Lance le lot puis vérifie que chaque règle attendue existe (ou non)
+  // Lance le lot puis vérifie le résultat (`verify` : tout est en place)
   private async apply(
     cmds: string[],
-    expect: { name: string; exists: boolean }[],
+    verify: () => Promise<boolean>,
   ): Promise<Result> {
     try {
       await this.runNetsh(cmds);
-    } catch (err) {
-      const msg = (err as Error).message;
+    } catch (error) {
+      const message = (error as Error).message;
       return {
         success: false,
-        error: msg === FW_ERROR.uacCancelled ? msg : String(err),
+        error: message === FW_ERROR.uacCancelled ? message : String(error),
       };
     }
-    for (const e of expect) {
-      if ((await this.ruleExists(e.name)) !== e.exists)
-        return { success: false, error: FW_ERROR.notApplied };
-    }
+    if (!(await verify()))
+      return { success: false, error: FW_ERROR.notApplied };
     return { success: true };
   }
 
-  async getStatus(
-    gamePort: number,
-    rconPort: number,
-    restApiPort: number,
-  ): Promise<FirewallPort[]> {
-    const targets = [
-      {
-        name: getRuleName("game", "UDP"),
-        port: gamePort,
-        protocol: "UDP" as const,
-      },
-      {
-        name: getRuleName("game", "TCP"),
-        port: gamePort,
-        protocol: "TCP" as const,
-      },
-      { name: RULE_NAMES.rcon, port: rconPort, protocol: "TCP" as const },
-      { name: RULE_NAMES.restapi, port: restApiPort, protocol: "TCP" as const },
-    ];
-
-    return Promise.all(
-      targets.map(async (t) => ({
-        ...t,
-        active: await this.ruleExists(t.name),
-      })),
-    );
+  /** État de chaque règle d'un jeu, dans l'ordre reçu (`legacyRule.ts`). */
+  async checkNamedRules(rules: FirewallNamedRule[]): Promise<boolean[]> {
+    return checkNamedRules(rules, (name) => this.ruleExists(name));
   }
 
   private async ruleExists(name: string): Promise<boolean> {
@@ -200,75 +148,47 @@ export class FirewallManager {
     }
   }
 
-  async applyAll(
-    gamePort: number,
-    rconPort: number,
-    restApiPort: number,
-  ): Promise<{ success: boolean; errors: string[] }> {
-    const res = await this.applyNamedRules([
-      { name: getRuleName("game", "UDP"), port: gamePort, protocol: "UDP" },
-      { name: getRuleName("game", "TCP"), port: gamePort, protocol: "TCP" },
-      { name: RULE_NAMES.rcon, port: rconPort, protocol: "TCP" },
-      { name: RULE_NAMES.restapi, port: restApiPort, protocol: "TCP" },
-    ]);
-    return { success: res.success, errors: res.error ? [res.error] : [] };
-  }
-
-  async removeAll(): Promise<void> {
-    await this.removeNamedRules([
-      { name: getRuleName("game", "UDP") },
-      { name: getRuleName("game", "TCP") },
-      { name: RULE_NAMES.rcon },
-      { name: RULE_NAMES.restapi },
-    ]);
-  }
-
-  async checkRule(name: string): Promise<boolean> {
-    return this.ruleExists(name);
-  }
-
-  // Crée (ou recrée) plusieurs règles en un seul lot — une seule invite UAC
+  // Crée (ou recrée) plusieurs règles en un seul lot — une seule invite UAC.
+  // L'ancienne règle sans port de ce même port est remplacée.
   async applyNamedRules(rules: FirewallNamedRule[]): Promise<Result> {
-    if (!rules.every((r) => isValidRule(r.name, r.port, r.protocol)))
+    if (!rules.every(isValidNamedRule))
       return { success: false, error: FW_ERROR.invalidRule };
     return this.apply(
-      rules.flatMap((r) => [
-        deleteCmd(r.name, r.protocol),
-        addCmd(r.name, r.port, r.protocol),
+      rules.flatMap((rule) => [
+        ...legacyDeleteCmds(rule),
+        deleteCmd(rule.name, rule.protocol),
+        addCmd(rule.name, rule.port, rule.protocol),
       ]),
-      rules.map((r) => ({ name: r.name, exists: true })),
+      async () => {
+        for (const rule of rules)
+          if (!(await this.ruleExists(rule.name))) return false;
+        return true;
+      },
     );
   }
 
   // Supprime plusieurs règles en un seul lot — une seule invite UAC
-  async removeNamedRules(
-    rules: { name: string; protocol?: "TCP" | "UDP" }[],
-  ): Promise<Result> {
-    if (!rules.every((r) => isValidRule(r.name, undefined, r.protocol)))
+  async removeNamedRules(rules: RuleToRemove[]): Promise<Result> {
+    if (!rules.every(isValidNamedRule))
       return { success: false, error: FW_ERROR.invalidRule };
-    // Une règle « Game » existe en TCP et UDP sous des noms distincts : on ne
-    // vérifie l'absence que si le protocole n'est pas précisé.
     return this.apply(
-      rules.map((r) => deleteCmd(r.name, r.protocol)),
-      rules
-        .filter((r) => !r.protocol)
-        .map((r) => ({ name: r.name, exists: false })),
+      rules.flatMap((rule) => [
+        deleteCmd(rule.name, rule.protocol),
+        ...legacyDeleteCmds(rule),
+      ]),
+      async () => {
+        // Règles d'un jeu (nom propre à un protocole) : plus actives du tout
+        const gameRules = rules.flatMap(gameRuleOf);
+        const states = await this.checkNamedRules(gameRules);
+        if (states.some(Boolean)) return false;
+        // Règle perso : son nom peut exister dans l'autre protocole, on ne
+        // vérifie l'absence que si le protocole n'est pas précisé.
+        for (const rule of rules)
+          if (!rule.protocol && (await this.ruleExists(rule.name)))
+            return false;
+        return true;
+      },
     );
-  }
-
-  async enableNamedRule(
-    name: string,
-    port: number,
-    protocol: "TCP" | "UDP",
-  ): Promise<Result> {
-    return this.applyNamedRules([{ name, port, protocol }]);
-  }
-
-  async disableNamedRule(
-    name: string,
-    protocol?: "TCP" | "UDP",
-  ): Promise<Result> {
-    return this.removeNamedRules([{ name, protocol }]);
   }
 
   async createCustomRule(
