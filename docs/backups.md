@@ -113,6 +113,8 @@ These backups are named `backup-YYYY-MM-DD_HH-MM-SS-before-update.zip` and are t
 
 Creating a backup can take from a few seconds to several minutes depending on the world's size.
 
+In the list, each backup shows its date and size; hover the date to see the file name.
+
 ### Restore
 
 **Restore** button on each backup:

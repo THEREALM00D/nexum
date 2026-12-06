@@ -113,6 +113,8 @@ Bouton **Créer une sauvegarde** :
 
 La création peut prendre de quelques secondes à plusieurs minutes selon la taille du monde.
 
+Dans la liste, chaque sauvegarde affiche sa date et sa taille ; survolez la date pour voir le nom du fichier.
+
 ### Restaurer
 
 Bouton **Restaurer** sur chaque sauvegarde :
