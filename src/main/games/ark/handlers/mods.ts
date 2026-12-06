@@ -1,15 +1,19 @@
 import { ipcMain } from "electron/main";
 import type { IpcContext } from "../../../ipc/context";
 import type {
+  ArkDownloadedMod,
   ArkMod,
   ArkModInfo,
   ArkModsState,
   ArkModSearchParams,
 } from "../../../../shared/types";
 import { appError } from "../../../utils/appError";
-import { isModId, sanitizeArkMods } from "../launchConfig";
+import { sanitizeArkMods } from "../launchConfig";
+import { isModId, mergeLineMods } from "../mods/modIds";
 import { splitArgsMods } from "../mods/argsMods";
 import { readModLibrary } from "../mods/modLibrary";
+import { modSize, readModFolders } from "../mods/modFolders";
+import { usedModIds } from "../mods/usedMods";
 import { curseforgeAvailable, fetchArkMods } from "../mods/curseforgeApi";
 import { fetchArkCategories, searchArkMods } from "../mods/curseforgeSearch";
 
@@ -23,7 +27,9 @@ export function registerArkModsHandlers(ctx: IpcContext): void {
     "ark:mods:get",
     async (_, serverId: string): Promise<ArkModsState> => {
       const { mods, customArgs } = ctx.getArkConfig(serverId);
-      const library = readModLibrary(ctx.getServerPath(serverId));
+      const serverPath = ctx.getServerPath(serverId);
+      const library = readModLibrary(serverPath);
+      const folders = await readModFolders(serverPath);
       // Mods pas encore téléchargés par le serveur : fiche CurseForge si le
       // build a une clé. Hors ligne ou API en erreur : les ID seuls.
       const missing = mods
@@ -35,16 +41,28 @@ export function registerArkModsHandlers(ctx: IpcContext): void {
       } catch {
         // Rien à signaler : la liste reste utilisable.
       }
-      const listed = new Set(mods.map((mod) => mod.id));
+      // Ce que le nettoyage supprimerait : dossier encore là (un mod supprimé
+      // reste dans library.json, `status: "Invalid"`, vérifié) et mod
+      // qu'aucun serveur du même dossier n'utilise (liste, arguments perso,
+      // TotalConversionMod : signalés ailleurs).
+      const used = usedModIds(ctx, serverId);
+      const downloadedNotListed: ArkDownloadedMod[] = [];
+      for (const info of library.values()) {
+        const names = folders.get(info.id);
+        if (used.has(info.id) || !names) continue;
+        downloadedNotListed.push({
+          ...info,
+          size: await modSize(serverPath, names),
+        });
+      }
+      const args = splitArgsMods(customArgs);
       return {
         mods: mods.map((mod) => ({
           ...mod,
           info: library.get(mod.id) ?? fetched.get(mod.id) ?? null,
         })),
-        downloadedNotListed: [...library.values()].filter(
-          (info) => !listed.has(info.id),
-        ),
-        argsMods: splitArgsMods(customArgs).ids,
+        downloadedNotListed,
+        argsMods: [...args.ids, ...args.passiveIds],
         lookupAvailable: curseforgeAvailable(),
       };
     },
@@ -109,15 +127,13 @@ export function registerArkModsHandlers(ctx: IpcContext): void {
   );
   ipcMain.handle("ark:mods:categories", () => fetchArkCategories());
 
-  // Déplace les -mods= des arguments perso à la fin de la liste.
+  // Déplace les -mods= et -passivemods= des arguments perso dans la liste,
+  // avec l'état qu'ils avaient sur la ligne (`mergeLineMods`).
   ipcMain.handle("ark:mods:takeFromArgs", (_, serverId: string): Result => {
     const { mods, customArgs } = ctx.getArkConfig(serverId);
-    const { ids, rest } = splitArgsMods(customArgs);
-    const added = ids
-      .filter((id) => !mods.some((mod) => mod.id === id))
-      .map((id) => ({ id, enabled: true }));
+    const { ids, passiveIds, rest } = splitArgsMods(customArgs);
     ctx.updateArkConfig(serverId, {
-      mods: [...mods, ...added],
+      mods: mergeLineMods(mods, ids, passiveIds),
       customArgs: rest.join(" "),
     });
     return { success: true };

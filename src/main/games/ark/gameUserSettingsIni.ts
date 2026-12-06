@@ -83,14 +83,22 @@ export function writeGameUserSettings(
 ): void {
   const path = gameUserSettingsPath(serverPath);
   const file = readArkIni(path);
+  setGameUserSettings(file.doc, pairs);
+  writeArkIni(path, file);
+}
+
+/** Pose des clés gérées dans leur section (sans écrire le fichier). */
+export function setGameUserSettings(
+  doc: { set: (section: string, key: string, value: string) => void },
+  pairs: Partial<Record<GameUserSettingsKey, string>>,
+): void {
   for (const [section, keys] of Object.entries(SECTION_KEYS)) {
     for (const key of keys as readonly GameUserSettingsKey[]) {
       const value = pairs[key];
       // Casse du fichier gardée, doublons de casse fusionnés (iniDocument).
-      if (value !== undefined) file.doc.set(section, key, value);
+      if (value !== undefined) doc.set(section, key, value);
     }
   }
-  writeArkIni(path, file);
 }
 
 export interface RconSettings {

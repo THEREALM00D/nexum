@@ -44,6 +44,7 @@ You can choose a different folder (external drive, NAS) via the **folder** butto
 The **Backups to keep** field defines how many backups are retained. Once the count is exceeded, the oldest ones are deleted automatically.
 
 - `0`: no rotation, everything is kept
+- up to `1000`
 - `10` (default): keeps the 10 most recent
 
 Backups made **before an update** (see below) are counted separately: with `10`, Nexum keeps the last 10 regular backups **and** the last 10 pre-update backups. A series of automatic backups can therefore never remove the copy of the world from before the patch.
@@ -126,6 +127,55 @@ Creating a backup can take from a few seconds to several minutes depending on th
 ### Delete
 
 **Delete** button on each backup — confirmation required.
+
+## Configuration files
+
+The **Configuration** tab of the Backups page (every game) keeps copies of the game's config files, apart from the world:
+
+| Game                   | Files                                                      |
+| ---------------------- | ---------------------------------------------------------- |
+| Palworld               | `PalWorldSettings.ini`, `GameUserSettings.ini`             |
+| ARK                    | `GameUserSettings.ini`, `Game.ini`                         |
+| Astroneer              | `AstroServerSettings.ini`, `Engine.ini`                    |
+| RuneScape: Dragonwilds | `DedicatedServer.ini`                                      |
+| Enshrouded             | `enshrouded_server.json`                                   |
+| Valheim                | admin, banned and permitted lists, `BepInEx/config` folder |
+
+A copy is made only when a file changed since the last one, so the copies stay small and each one is a real change. On by default:
+
+- **Automatic backup**: every hour while the server runs (same choices as the world backup).
+- **Back up before each save**: when Nexum writes a game config file (settings, lists, a mod's settings, launch line import, copy to other ARK servers…, the latter even when this is off). One copy per save, even when several files are written. For Valheim, the Configuration page settings are launch arguments, not a file: the lists (admins, banned, allowed) and mod settings are what make a copy.
+- **Back up before each start**: the game, an update or a mod often rewrites its config at startup.
+- **Backups to keep**: 20 by default (1 to 100), all kinds together.
+
+Each copy shows its date, why it was made (**Before save**, **Before start**, **Before restore**), the files that changed since the previous copy and its size.
+
+- **Compare**: compares the copy with the current files, file by file. **− Before** (in red): what the copy holds; **+ Now** (in green): what's there today. Only changed lines are shown, with two lines around them. Valheim lists and mod settings have a readable name ("Admin list", "Mod · name.cfg"). Passwords are hidden.
+- **Restore** (server stopped): puts the files of the copy back. The current configuration is backed up first, and each file keeps a `.backup` copy. A file that didn't exist in the copy is left as it is.
+- **Delete**: removes a copy.
+
+The copies are in `<backup folder>\config\`.
+
+## ARK: player profiles
+
+A player's level, experience and engrams are in their own profile file (`<EOS ID>.arkprofile`), next to the world. To fix a single player (bug, failed transfer) without rolling the whole world back for everyone, the ARK Backups page has a **Player profiles** tab, next to **World**.
+
+### Settings
+
+- **Profile backup**: interval, the same choices as the world backup, **Disabled** by default. Runs while the server is running, and also a few seconds after a player disconnects (the game writes the profile then; needs RCON, which Nexum uses to see who is online).
+- Only the profiles that **changed** since their last backup are copied: a player who hasn't played keeps their old versions instead of filling the list with identical copies.
+- **Backups to keep per player**: 1 to 100, 10 by default.
+- **Announce each backup in game**: a short chat message (RCON) after a scheduled backup or **Back up now**, not after a disconnection.
+
+Each version holds the player's `.arkprofile`, their `.arktributetribe` and their tribe's `.arktribe` file, copied as is in `<backup folder>\player-profiles\<world folder>\<map>\<EOS ID>\<date>\` (`SavedArks`, or the **World folder** field). Profiles are per world: another map or world folder shows its own players.
+
+### Restore one player
+
+The list shows each player (name, survivor name, EOS ID) with their number of backups; search by name or ID. Unfold a player, then click **Restore** on a version, **with the server stopped** (it would overwrite the profile otherwise).
+
+- Level, experience and engrams go back to that version.
+- The character in the world, its inventory, the tribe and the other players don't change: they are part of the world save. The tribe file is kept in each version for reference but never restored, since all members share it.
+- The current profile is backed up first (even if the game wrote it a second ago), so you can go back.
 
 ## Best practices
 

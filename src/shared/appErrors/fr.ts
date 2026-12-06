@@ -11,6 +11,9 @@ export const APP_ERRORS_FR: Record<AppErrorCode, string> = {
   SERVER_NOT_FOUND: "Ce serveur n'existe plus ({{id}}).",
   UNKNOWN_GAME: "Jeu inconnu : {{game}}",
   SERVER_ALREADY_RUNNING: "Le serveur est déjà lancé.",
+  BULK_ACTION_RUNNING: "Une action sur tous les serveurs est déjà en cours.",
+  REMOTE_ADMIN_UNAVAILABLE:
+    "Commande indisponible : activez RCON ou l'API REST du serveur (page Configuration).",
   SERVER_NOT_RUNNING: "Le serveur n'est pas lancé.",
   SERVER_EXE_NOT_FOUND:
     "{{exe}} introuvable dans {{path}}. Installez le serveur depuis la page Installation, ou vérifiez le dossier du serveur.",
@@ -47,6 +50,38 @@ export const APP_ERRORS_FR: Record<AppErrorCode, string> = {
   ARK_MOD_DUPLICATE: "Le mod {{id}} est déjà dans la liste.",
   ARK_SETTING_INVALID: "Valeur invalide pour {{key}} : {{value}}",
   ARK_SETTING_UNKNOWN: "Réglage inconnu : {{key}}",
+  ARK_PROFILE_SERVER_RUNNING:
+    "Arrêtez le serveur pour restaurer le profil d'un joueur.",
+  ARK_PROFILE_NOT_FOUND: "Cette sauvegarde de profil n'existe plus.",
+  STEAMCMD_VERIFY_SERVER_RUNNING:
+    "Arrêtez le serveur pour vérifier ses fichiers.",
+  STEAMCMD_VERIFY_UPDATE_AVAILABLE:
+    "Une mise à jour du jeu est disponible (build {{build}}) : SteamCMD ne sait vérifier que la dernière version. Utilisez Mettre à jour, qui vérifie aussi les fichiers.",
+  STEAMCMD_VERIFY_VERSION_UNKNOWN:
+    "Impossible de confirmer que le serveur est à jour (Steam lent ou injoignable, version installée illisible). Réessayez, ou utilisez Mettre à jour, qui vérifie aussi les fichiers.",
+  STEAMCMD_VERIFY_IN_PROGRESS:
+    "Les fichiers de ce serveur sont en cours de vérification : attendez la fin avant de le démarrer.",
+  STEAMCMD_VERIFY_STEAM_LIBRARY:
+    "Ce serveur est installé dans la bibliothèque Steam : vérifiez ses fichiers depuis Steam (Propriétés, Fichiers installés).",
+  CONFIG_BACKUP_SERVER_RUNNING:
+    "Arrêtez le serveur, et les autres serveurs qui partagent ses fichiers de configuration, pour la restaurer.",
+  CONFIG_RESTORE_FAILED:
+    "Restauration de la configuration interrompue : impossible d'écrire {{path}} ({{detail}}). La configuration d'avant a été sauvegardée : restaurez la copie « Avant restauration » pour revenir en arrière.",
+  CONFIG_BACKUP_NOT_FOUND: "Cette sauvegarde de configuration n'existe plus.",
+  CONFIG_BACKUP_FAILED:
+    "Sauvegarde de la configuration impossible : {{path}} ({{detail}}). Vérifiez que le dossier de sauvegarde est accessible.",
+  ARK_COPY_FOLDER_RUNNING:
+    "Un autre serveur installé dans le même dossier tourne : ARK réécrirait ses réglages à l'arrêt. Arrêtez-le d'abord.",
+  ARK_COPY_NO_CONFIG:
+    "« {{server}} », le serveur copié, n'a encore jamais démarré : démarrez-le une fois avant de copier ses réglages.",
+  ARK_MODS_SERVER_RUNNING:
+    "Arrêtez le serveur, et les autres serveurs installés dans le même dossier, pour nettoyer le dossier des mods.",
+  ARK_MODS_CLEAN_FAILED:
+    "Impossible de supprimer {{path}} ({{detail}}) : un fichier est peut-être ouvert par un autre programme.",
+  ARK_PROFILE_READ_FAILED:
+    "Impossible de lire {{path}} ({{detail}}) : vérifiez que le dossier de sauvegarde est accessible.",
+  ARK_PROFILE_COPY_FAILED:
+    "Impossible de copier {{path}} ({{detail}}) : vérifiez que le dossier existe et que vous avez le droit d'y écrire.",
   CURSEFORGE_FORBIDDEN:
     "CurseForge refuse la clé de cette version de Nexum pour la recherche de mods.",
   CURSEFORGE_UNAVAILABLE:

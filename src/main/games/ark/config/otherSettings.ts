@@ -7,7 +7,7 @@ import {
 } from "../../../../shared/arkSettings";
 import type { ArkIniFile } from "./arkIniFile";
 import {
-  GENERAL_TAB_KEYS,
+  MANAGED_GUS_KEYS,
   LIST_EDITOR_KEYS,
   RAW_ONLY_LIST_KEYS,
 } from "./listKeys";
@@ -31,7 +31,7 @@ const catalogKeys = (file: IniFileKind) =>
     (setting) => setting.key,
   );
 const KNOWN_KEYS: Record<IniFileKind, Set<string>> = {
-  gus: lower([...catalogKeys("gus"), ...GENERAL_TAB_KEYS]),
+  gus: lower([...catalogKeys("gus"), ...MANAGED_GUS_KEYS]),
   game: lower([
     ...catalogKeys("game"),
     ...LIST_EDITOR_KEYS,

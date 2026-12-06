@@ -53,7 +53,7 @@ export default function WorldsCard({
 
   return (
     <Paper sx={{ p: 2.5 }}>
-      <SectionTitle>{t("dragonwildsWorlds.title")}</SectionTitle>
+      <SectionTitle sx={{ mb: 1 }}>{t("dragonwildsWorlds.title")}</SectionTitle>
       <LoadingSkeleton loading={loading} sx={{ mb: 1.5 }}>
         <Typography
           variant="body2"
@@ -118,6 +118,7 @@ export default function WorldsCard({
       <Box sx={{ mt: 1.5 }}>
         <Button
           size="small"
+          variant="outlined"
           startIcon={<FileOpenIcon />}
           disabled={disabled}
           onClick={importFromFile}

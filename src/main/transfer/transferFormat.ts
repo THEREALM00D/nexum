@@ -1,4 +1,5 @@
 import type {
+  CpuPriority,
   Server,
   ServerConfig,
   TransferServerPaths,
@@ -6,7 +7,16 @@ import type {
 import { DEFAULT_SERVER_CONFIG } from "../servers/ServerConfigStore";
 import { GAME_TYPES } from "../games/registry";
 import { sanitizeArkLaunch } from "../games/ark/launchConfig";
+import { withRestartDefaults } from "../servers/restartDefaults";
 import { AppError } from "../utils/appError";
+import { CPU_PRIORITIES } from "../../shared/processTuning";
+import { sanitizeArkProfileBackup } from "../../shared/arkProfiles";
+import { sanitizeConfigBackup } from "../../shared/configBackup";
+import {
+  inWatchdogRange,
+  RAM_LIMIT_RANGE,
+  STUCK_MINUTES_RANGE,
+} from "../../shared/watchdog";
 
 // Version du format des deux fichiers (réglages et serveur). Un fichier d'une
 // version plus récente est refusé (TRANSFER_FILE_TOO_NEW) : il peut contenir
@@ -81,8 +91,15 @@ export function parseServerEntry(raw: unknown): TransferServerEntry {
   // garder) : les options de lancement brutes passent par leur propre
   // validation (sanitizeArkLaunch → sanitizeLaunchOptions).
   const rawArkConfig = isObj(raw.config) ? raw.config.arkConfig : undefined;
+  // ⚠️ pickLike garderait les heures par défaut et jetterait l'ancienne forme
+  // (`time`, `warningMinutes`, jusqu'à la 0.25) : le redémarrage passe par
+  // sa propre migration et validation.
+  const rawRestart = isObj(raw.config) ? raw.config.restart : undefined;
   const config: ServerConfig = {
     ...picked,
+    restart: withRestartDefaults(isObj(rawRestart) ? rawRestart : undefined),
+    arkProfileBackup: sanitizeArkProfileBackup(picked.arkProfileBackup),
+    configBackup: sanitizeConfigBackup(picked.configBackup),
     arkConfig: sanitizeArkLaunch({
       ...picked.arkConfig,
       launchOptions: isObj(rawArkConfig)
@@ -98,6 +115,20 @@ export function parseServerEntry(raw: unknown): TransferServerEntry {
       color: typeof server.color === "string" ? server.color : null,
       autoStart: server.autoStart === true,
       autoRestart: server.autoRestart === true,
+      // Valeur hors bornes (fichier modifié à la main) : option désactivée.
+      stuckStartMinutes: inWatchdogRange(
+        server.stuckStartMinutes,
+        STUCK_MINUTES_RANGE,
+      )
+        ? server.stuckStartMinutes
+        : undefined,
+      ramLimitGb: inWatchdogRange(server.ramLimitGb, RAM_LIMIT_RANGE)
+        ? server.ramLimitGb
+        : undefined,
+      // Pas les cœurs : propres à la machine (un autre PC n'a pas les mêmes).
+      cpuPriority: CPU_PRIORITIES.includes(server.cpuPriority as CpuPriority)
+        ? (server.cpuPriority as CpuPriority)
+        : undefined,
     },
     config,
   };
@@ -117,9 +148,29 @@ export function toServerEntry(
   config: ServerConfig,
   includePasswords: boolean,
 ): TransferServerEntry {
-  const { name, gameType, path, color, autoStart, autoRestart } = server;
+  const {
+    name,
+    gameType,
+    path,
+    color,
+    autoStart,
+    autoRestart,
+    stuckStartMinutes,
+    ramLimitGb,
+    cpuPriority,
+  } = server;
   return {
-    server: { name, gameType, path, color, autoStart, autoRestart },
+    server: {
+      name,
+      gameType,
+      path,
+      color,
+      autoStart,
+      autoRestart,
+      stuckStartMinutes,
+      ramLimitGb,
+      cpuPriority,
+    },
     config: includePasswords ? config : stripPasswords(config),
   };
 }

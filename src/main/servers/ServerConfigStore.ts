@@ -1,15 +1,24 @@
 import { existsSync, readdirSync } from "fs";
 import type Store from "electron-store";
-import type {
-  BackupConfig,
-  LaunchArgsConfig,
-  RestartConfig,
-  ServerConfig,
-  AstroneerLaunchConfig,
-  DragonwildsLaunchConfig,
-  EnshroudedLaunchConfig,
-} from "../../shared/types";
+import type { ServerConfig } from "../../shared/types";
+import {
+  DEFAULT_ASTRONEER_CONFIG,
+  DEFAULT_BACKUP,
+  DEFAULT_DRAGONWILDS_CONFIG,
+  DEFAULT_ENSHROUDED_CONFIG,
+  DEFAULT_LAUNCH_ARGS,
+} from "./configDefaults";
 import type { AppStore } from "../ipc/context";
+import { DEFAULT_RESTART } from "../../shared/restartSchedule";
+import { withRestartDefaults } from "./restartDefaults";
+import {
+  DEFAULT_ARK_PROFILE_BACKUP,
+  sanitizeArkProfileBackup,
+} from "../../shared/arkProfiles";
+import {
+  DEFAULT_CONFIG_BACKUP,
+  sanitizeConfigBackup,
+} from "../../shared/configBackup";
 import {
   DEFAULT_VALHEIM_CONFIG,
   storedValheimConfig,
@@ -20,55 +29,6 @@ import {
   sanitizeArkLaunch,
 } from "../games/ark/launchConfig";
 
-const DEFAULT_LAUNCH_ARGS: LaunchArgsConfig = {
-  publicLobby: false,
-  performanceFlags: false,
-  customArgs: "",
-};
-
-const DEFAULT_ASTRONEER_CONFIG: AstroneerLaunchConfig = {
-  customArgs: "",
-};
-
-const DEFAULT_DRAGONWILDS_CONFIG: DragonwildsLaunchConfig = {
-  port: 7777,
-  beaconPort: 8888,
-  adminPassword: "",
-  customArgs: "",
-};
-
-const DEFAULT_ENSHROUDED_CONFIG: EnshroudedLaunchConfig = {
-  customArgs: "",
-};
-
-const DEFAULT_BACKUP: BackupConfig = {
-  backupDir: "",
-  backupKeep: 10,
-  backupIntervalMinutes: 0,
-  backupBeforeUpdate: true,
-};
-
-// Message d'annonce vide = message par défaut dans la langue de Nexum au
-// moment de l'envoi (`restartAnnounceDefault`, main/i18n/logStrings.ts).
-const DEFAULT_RESTART: RestartConfig = {
-  enabled: false,
-  time: "04:00",
-  warningMinutes: 5,
-  message: "",
-  updateGame: false,
-};
-
-// Ancien message par défaut, enregistré en français dans la config de chaque
-// serveur jusqu'à la 0.20 : relu comme « message par défaut » (vide).
-const LEGACY_RESTART_MESSAGE =
-  "Le serveur va redémarrer dans {minutes} minutes";
-
-function withRestartDefaults(stored?: Partial<RestartConfig>): RestartConfig {
-  const restart = { ...DEFAULT_RESTART, ...stored };
-  if (restart.message === LEGACY_RESTART_MESSAGE) restart.message = "";
-  return restart;
-}
-
 export const DEFAULT_SERVER_CONFIG: ServerConfig = {
   launchArgs: DEFAULT_LAUNCH_ARGS,
   valheimConfig: DEFAULT_VALHEIM_CONFIG,
@@ -78,6 +38,8 @@ export const DEFAULT_SERVER_CONFIG: ServerConfig = {
   arkConfig: DEFAULT_ARK_CONFIG,
   backup: DEFAULT_BACKUP,
   restart: DEFAULT_RESTART,
+  arkProfileBackup: DEFAULT_ARK_PROFILE_BACKUP,
+  configBackup: DEFAULT_CONFIG_BACKUP,
 };
 
 export class ServerConfigStore {
@@ -109,6 +71,8 @@ export class ServerConfigStore {
       arkConfig: sanitizeArkLaunch(existing.arkConfig),
       backup: { ...DEFAULT_BACKUP, ...existing.backup },
       restart: withRestartDefaults(existing.restart),
+      arkProfileBackup: sanitizeArkProfileBackup(existing.arkProfileBackup),
+      configBackup: sanitizeConfigBackup(existing.configBackup),
     };
   }
 
@@ -131,7 +95,15 @@ export class ServerConfigStore {
       },
       arkConfig: { ...current.arkConfig, ...patch.arkConfig },
       backup: { ...current.backup, ...patch.backup },
-      restart: { ...current.restart, ...patch.restart },
+      restart: withRestartDefaults(patch.restart, current.restart),
+      arkProfileBackup: sanitizeArkProfileBackup({
+        ...current.arkProfileBackup,
+        ...patch.arkProfileBackup,
+      }),
+      configBackup: sanitizeConfigBackup({
+        ...current.configBackup,
+        ...patch.configBackup,
+      }),
     };
     const all = this.store.get(
       "serversConfig",
@@ -196,10 +168,9 @@ export class ServerConfigStore {
         backupIntervalMinutes: this.store.get("backupIntervalMinutes", 0),
         backupBeforeUpdate: DEFAULT_BACKUP.backupBeforeUpdate,
       },
-      restart: {
-        ...DEFAULT_RESTART,
-        ...this.store.get("restartSchedule", DEFAULT_RESTART),
-      },
+      restart: withRestartDefaults(this.store.get("restartSchedule")),
+      arkProfileBackup: DEFAULT_ARK_PROFILE_BACKUP,
+      configBackup: DEFAULT_CONFIG_BACKUP,
     };
     this.store.set("serversConfig", { ...all, [firstServerId]: legacy });
   }

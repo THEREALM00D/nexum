@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { memo, type ReactNode } from "react";
 import {
   Box,
   IconButton,
@@ -7,6 +7,7 @@ import {
   Switch,
   TextField,
   Tooltip,
+  Typography,
 } from "@mui/material";
 import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import { useTranslation } from "react-i18next";
@@ -30,6 +31,10 @@ export interface SettingRowProps {
   /** Présent dans le fichier (ou les options de lancement) à la lecture. */
   written: boolean;
   edited: boolean;
+  /** Fichier du réglage, affiché après le libellé (vue « Tous »). */
+  source?: string;
+  /** Champ à la place de celui du type (liste qui accepte une valeur tapée). */
+  field?: ReactNode;
   disabled: boolean;
   onChange: (id: string, value: string | null) => void;
 }
@@ -53,66 +58,70 @@ function SettingRow(props: SettingRowProps) {
     return checked ? "True" : "False";
   };
 
-  const field = (() => {
-    if (type === "bool" || type === "flag") {
-      const checked = value === "" ? isTrue(defaultValue) : isTrue(value);
-      return (
-        <Switch
-          size="small"
-          checked={checked}
-          disabled={disabled}
-          onChange={(event) => onChange(id, switchValue(event.target.checked))}
-          slotProps={{ input: { "aria-label": props.label } }}
-        />
-      );
-    }
-    if (type === "enum") {
+  const field =
+    props.field ??
+    (() => {
+      if (type === "bool" || type === "flag") {
+        const checked = value === "" ? isTrue(defaultValue) : isTrue(value);
+        return (
+          <Switch
+            size="small"
+            checked={checked}
+            disabled={disabled}
+            onChange={(event) =>
+              onChange(id, switchValue(event.target.checked))
+            }
+            slotProps={{ input: { "aria-label": props.label } }}
+          />
+        );
+      }
+      if (type === "enum") {
+        return (
+          <TextField
+            select
+            size="small"
+            value={value}
+            disabled={disabled}
+            onChange={(event) => onChange(id, event.target.value || null)}
+            slotProps={{
+              select: {
+                displayEmpty: true,
+                SelectDisplayProps: { "aria-label": props.label },
+              },
+            }}
+            sx={{ flex: 1, minWidth: 160 }}
+          >
+            <MenuItem value="">
+              {t("arkSettingsUi.defaultOption", { value: defaultValue })}
+            </MenuItem>
+            {props.options?.map((option) => (
+              <MenuItem key={option} value={option}>
+                {option}
+              </MenuItem>
+            ))}
+          </TextField>
+        );
+      }
+      const isNumber = type === "int" || type === "float";
       return (
         <TextField
-          select
           size="small"
           value={value}
+          placeholder={defaultValue || t("arkSettingsUi.defaultUnknown")}
           disabled={disabled}
-          onChange={(event) => onChange(id, event.target.value || null)}
+          onChange={(event) => onChange(id, event.target.value)}
           slotProps={{
-            select: {
-              displayEmpty: true,
-              SelectDisplayProps: { "aria-label": props.label },
+            htmlInput: {
+              "aria-label": props.label,
+              ...(isNumber
+                ? { inputMode: "decimal", min: props.min, max: props.max }
+                : {}),
             },
           }}
           sx={{ flex: 1, minWidth: 160 }}
-        >
-          <MenuItem value="">
-            {t("arkSettingsUi.defaultOption", { value: defaultValue })}
-          </MenuItem>
-          {props.options?.map((option) => (
-            <MenuItem key={option} value={option}>
-              {option}
-            </MenuItem>
-          ))}
-        </TextField>
+        />
       );
-    }
-    const isNumber = type === "int" || type === "float";
-    return (
-      <TextField
-        size="small"
-        value={value}
-        placeholder={defaultValue || t("arkSettingsUi.defaultUnknown")}
-        disabled={disabled}
-        onChange={(event) => onChange(id, event.target.value)}
-        slotProps={{
-          htmlInput: {
-            "aria-label": props.label,
-            ...(isNumber
-              ? { inputMode: "decimal", min: props.min, max: props.max }
-              : {}),
-          },
-        }}
-        sx={{ flex: 1, minWidth: 160 }}
-      />
-    );
-  })();
+    })();
 
   return (
     <Stack
@@ -144,6 +153,15 @@ function SettingRow(props: SettingRowProps) {
             .filter(Boolean)
             .join(" — ")}
         />
+        {props.source && (
+          <Typography
+            variant="micro"
+            noWrap
+            sx={{ color: "text.disabled", flexShrink: 0 }}
+          >
+            {props.source}
+          </Typography>
+        )}
       </Stack>
       <Stack
         direction="row"

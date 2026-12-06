@@ -25,9 +25,9 @@ const isText = (value: unknown): value is string => typeof value === "string";
 
 // Import de la ligne de lancement d'un serveur ARK existant (autre outil,
 // .bat) : à l'ajout du serveur (dossier seul, le serveur n'existe pas
-// encore) puis appliqué une fois créé, ou depuis l'onglet Général.
+// encore) puis appliqué une fois créé, ou depuis l'onglet Essentiels.
 export function registerArkLaunchImportHandlers(ctx: IpcContext): void {
-  // Serveur déjà ajouté (onglet Général) : ses logs écrits depuis son ajout
+  // Serveur déjà ajouté (onglet Essentiels) : ses logs écrits depuis son ajout
   // contiennent souvent la ligne de Nexum, pas celle de l'ancien outil.
   ipcMain.handle(
     "ark:launchImport:fromLog",
@@ -68,7 +68,17 @@ export function registerArkLaunchImportHandlers(ctx: IpcContext): void {
       serverId: string | null,
     ): ArkLaunchImport | null => {
       if (!isText(serverPath) || !serverPath || !isText(line)) return null;
-      const preview = previewLaunchImport(serverPath, line);
+      const parsed = previewLaunchImport(serverPath, line);
+      // L'interrupteur ServerAPI n'est pas sur la ligne : celui du serveur.
+      const preview = serverId
+        ? {
+            ...parsed,
+            launch: {
+              ...parsed.launch,
+              useServerApi: ctx.getArkConfig(serverId).useServerApi,
+            },
+          }
+        : parsed;
       const others = ctx.servers
         .list()
         .filter((server) => server.id !== serverId);
@@ -99,7 +109,10 @@ export function registerArkLaunchImportHandlers(ctx: IpcContext): void {
       }
       try {
         const launch = applyLaunchImport(serverPath, line, saveDirectory);
-        ctx.updateArkConfig(serverId, launch);
+        ctx.updateArkConfig(serverId, {
+          ...launch,
+          useServerApi: ctx.getArkConfig(serverId).useServerApi,
+        });
         return { success: true };
       } catch (error) {
         return { success: false, error: String((error as Error).message) };

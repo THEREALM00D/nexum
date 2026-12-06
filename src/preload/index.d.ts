@@ -6,10 +6,16 @@ import type {
   BackupEntry,
   BackupConfig,
   RestartConfig,
+  BulkAction,
+  WatchdogEvent,
+  AdminCapabilities,
+  BulkRun,
+  OnlinePlayers,
   FirewallRuleStatus,
   FirewallNamedRule,
   LaunchAtLoginState,
   UpdateCheckResult,
+  VerifyFilesResult,
   GameUpdateNotice,
   ModUpdateNotice,
   AutoRestartGaveUpNotice,
@@ -27,6 +33,10 @@ import type {
   EnshroudedSettings,
   EnshroudedUserGroup,
   ArkSettings,
+  ArkCopyPreview,
+  ArkCopyRequest,
+  ArkCopyResult,
+  ArkServerApiInfo,
   ArkLaunchImport,
   ArkLaunchLineSource,
   ArkMod,
@@ -38,6 +48,12 @@ import type {
   ArkModSearchParams,
   ArkModSearchPage,
   ArkModCategory,
+  ArkModsCleanup,
+  ConfigBackupEntry,
+  ConfigBackupSettings,
+  ConfigFileDiff,
+  ArkProfileBackupConfig,
+  ArkProfilePlayer,
   ValheimMod,
   ValheimModConfigFile,
   InstallBatch,
@@ -100,6 +116,10 @@ interface API {
       color?: string | null;
       autoStart?: boolean;
       autoRestart?: boolean;
+      stuckStartMinutes?: number;
+      ramLimitGb?: number;
+      cpuPriority?: Server["cpuPriority"];
+      cpuCores?: number[];
     }) => Promise<Server>;
     update: (
       id: string,
@@ -110,6 +130,7 @@ interface API {
         color: string | null;
         autoStart: boolean;
         autoRestart: boolean;
+        hidden: boolean;
       }>,
     ) => Promise<Server>;
     delete: (id: string) => Promise<void>;
@@ -127,6 +148,11 @@ interface API {
     /** Met à jour le serveur actif. */
     updateGame: () => Promise<{ success: boolean; error?: string }>;
     checkForUpdate: () => Promise<UpdateCheckResult>;
+    /** Vérifie les fichiers sans changer de version (serveur arrêté, à jour). */
+    verifyFiles: (serverId: string) => Promise<VerifyFilesResult>;
+    installInfo: (
+      serverId: string,
+    ) => Promise<{ steamLibrary: boolean; verifying: boolean }>;
     onProgress: (cb: (msg: string) => void) => () => void;
   };
   server: {
@@ -140,6 +166,16 @@ interface API {
     getJoinInfo: (serverId?: string) => Promise<JoinInfo>;
     /** IP publique via ipify — seulement sur action de l'utilisateur. */
     getPublicIp: () => Promise<string>;
+    /** Commandes du menu « ⋯ » du Dashboard disponibles pour ce serveur. */
+    getCapabilities: (serverId: string) => Promise<AdminCapabilities>;
+    saveNow: (serverId: string) => Promise<void>;
+    sendMessage: (serverId: string, message: string) => Promise<void>;
+    /** Arrêt forcé, sans annonce ni sauvegarde (pas compté comme un plantage). */
+    kill: (serverId: string) => Promise<{ success: boolean; error?: string }>;
+    /** Dernière action de la surveillance (démarrage bloqué, RAM), ou null. */
+    getWatchdogEvent: (serverId: string) => Promise<WatchdogEvent | null>;
+    dismissWatchdogEvent: (serverId: string) => Promise<void>;
+    onWatchdog: (callback: (event: WatchdogEvent) => void) => () => void;
     getLaunchArgs: (serverId?: string) => Promise<LaunchArgsConfig>;
     setLaunchArgs: (cfg: LaunchArgsConfig, serverId?: string) => Promise<void>;
     onLog: (cb: (event: ServerLogEvent) => void) => () => void;
@@ -244,6 +280,18 @@ interface API {
   schedule: {
     getRestart: () => Promise<RestartConfig>;
     setRestart: (cfg: RestartConfig) => Promise<void>;
+  };
+  bulk: {
+    run: (
+      action: BulkAction,
+      warnPlayers: boolean,
+      serverIds?: string[],
+    ) => Promise<BulkRun>;
+    get: () => Promise<BulkRun | null>;
+    stopAfterCurrent: () => Promise<void>;
+    dismiss: () => Promise<void>;
+    onlinePlayers: () => Promise<OnlinePlayers[]>;
+    onChange: (callback: (run: BulkRun) => void) => () => void;
   };
   shell: {
     openPath: (path: string) => Promise<void>;
@@ -470,6 +518,13 @@ interface API {
       saveDirectory: string,
     ) => Promise<{ success: boolean; error?: string }>;
   };
+  arkCopy: {
+    preview: (request: ArkCopyRequest) => Promise<ArkCopyPreview[]>;
+    apply: (request: ArkCopyRequest) => Promise<ArkCopyResult[]>;
+  };
+  arkServerApi: {
+    get: (serverId: string) => Promise<ArkServerApiInfo | null>;
+  };
   arkMods: {
     get: (serverId: string) => Promise<ArkModsState>;
     add: (
@@ -485,6 +540,51 @@ interface API {
     ) => Promise<{ success: boolean; error?: string }>;
     search: (params: ArkModSearchParams) => Promise<ArkModSearchPage>;
     categories: () => Promise<ArkModCategory[]>;
+    cleanupPreview: (serverId: string) => Promise<ArkModsCleanup>;
+    /** Serveur arrêté seulement ; `freed` en octets. */
+    cleanup: (
+      serverId: string,
+    ) => Promise<{ success: boolean; freed?: number; error?: string }>;
+  };
+  configBackup: {
+    getConfig: (serverId: string) => Promise<ConfigBackupSettings>;
+    setConfig: (
+      serverId: string,
+      settings: ConfigBackupSettings,
+    ) => Promise<ConfigBackupSettings>;
+    list: (serverId: string) => Promise<ConfigBackupEntry[]>;
+    /** Fichiers sauvegardés pour ce jeu (dossier : nom suivi de « / »). */
+    files: (serverId: string) => Promise<string[]>;
+    /** `id` null : rien n'a changé depuis la dernière copie. */
+    create: (
+      serverId: string,
+    ) => Promise<{ success: boolean; id?: string | null; error?: string }>;
+    restore: (
+      serverId: string,
+      id: string,
+    ) => Promise<{ success: boolean; error?: string }>;
+    delete: (
+      serverId: string,
+      id: string,
+    ) => Promise<{ success: boolean; error?: string }>;
+    diff: (serverId: string, id: string) => Promise<ConfigFileDiff[]>;
+  };
+  arkProfiles: {
+    getConfig: (serverId: string) => Promise<ArkProfileBackupConfig>;
+    setConfig: (
+      serverId: string,
+      config: ArkProfileBackupConfig,
+    ) => Promise<ArkProfileBackupConfig>;
+    list: (serverId: string) => Promise<ArkProfilePlayer[]>;
+    /** `saved` : nombre de profils copiés (les inchangés ne le sont pas). */
+    backupNow: (
+      serverId: string,
+    ) => Promise<{ success: boolean; saved?: number; error?: string }>;
+    restore: (
+      serverId: string,
+      eosId: string,
+      versionId: string,
+    ) => Promise<{ success: boolean; error?: string }>;
   };
   /** Changer de PC. Les exports renvoient le chemin écrit, null si annulé. */
   transfer: {
@@ -509,6 +609,8 @@ interface API {
   };
   app: {
     getVersion: () => Promise<string>;
+    /** Cœurs logiques de ce PC. */
+    getCpuCount: () => Promise<number>;
     getLaunchAtLogin: () => Promise<LaunchAtLoginState>;
     setLaunchAtLogin: (enabled: boolean) => Promise<LaunchAtLoginState>;
     /** Fermer la fenêtre garde Nexum dans la zone de notification. */

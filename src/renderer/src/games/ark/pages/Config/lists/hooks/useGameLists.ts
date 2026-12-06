@@ -4,13 +4,19 @@ import type { ArkGameLists, ArkListName } from "@shared/types";
 import { useServer } from "../../../../../../context/ServerContext";
 import { useNotification } from "../../../../../../context/NotificationContext";
 import { useConfigLoad } from "../../../../../../components/config/useConfigLoad";
-import { useConfigSaved } from "../../ConfigTabs";
+import { useConfigSaved, useReportDirty } from "../../ConfigTabs";
 import {
   appErrorMessage,
   errorMessage,
 } from "../../../../../../utils/appErrorMessage";
 
-const LIST_NAMES: ArkListName[] = ["stats", "stackSizes", "engrams", "spawns"];
+const LIST_NAMES: ArkListName[] = [
+  "stats",
+  "stackSizes",
+  "engrams",
+  "spawns",
+  "craftingCosts",
+];
 const EMPTY_STATS = {
   Player: [],
   DinoWild: [],
@@ -28,11 +34,12 @@ const EMPTY: ArkGameLists = {
     onlyAllowSpecified: false,
   },
   spawns: { containers: [], weights: [], replacements: [] },
+  craftingCosts: [],
   unreadable: [],
 };
 
 /**
- * Onglet Listes : les quatre listes de Game.ini lues ensemble, modifiées
+ * Onglet Listes : les listes de Game.ini lues ensemble, modifiées
  * et enregistrées une par une (le main réécrit les entrées illisibles telles
  * quelles). Relu à l'arrêt du serveur, qui réécrit Game.ini, sauf
  * modification en cours.
@@ -64,6 +71,7 @@ export function useGameLists() {
   const isDirty = (name: ArkListName) =>
     JSON.stringify(draft[name]) !== JSON.stringify(saved[name]);
   const anyDirty = LIST_NAMES.some(isDirty);
+  useReportDirty("lists", anyDirty);
   // Déduit du contenu : une liste remise à l'identique ou annulée
   // n'empêche plus la relecture à l'arrêt du serveur.
   useEffect(() => {

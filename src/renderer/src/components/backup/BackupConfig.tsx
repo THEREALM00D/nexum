@@ -1,23 +1,17 @@
-import {
-  FormControl,
-  FormControlLabel,
-  IconButton,
-  InputLabel,
-  MenuItem,
-  Paper,
-  Select,
-  Stack,
-  Switch,
-  TextField,
-  Tooltip,
-  Typography,
-} from "@mui/material";
+import { IconButton, Tooltip } from "@mui/material";
 import LaunchIcon from "@mui/icons-material/Launch";
 import { useTranslation } from "react-i18next";
 import type { BackupConfig } from "@shared/types";
+import { FIELD_ICON_BUTTON_SX } from "../../theme";
 import FolderField from "../common/FolderField";
-import { SkeletonChildren } from "../common/LoadingSkeleton";
-import SectionTitle from "../common/SectionTitle";
+import SwitchField from "../common/SwitchField";
+import BackupIntervalSelect from "./BackupIntervalSelect";
+import BackupKeepField from "./BackupKeepField";
+import BackupSettingsCard, { BackupFieldsRow } from "./BackupSettingsCard";
+
+// 0 = pas de rotation. Pas de borne côté main : celle-ci évite une faute de
+// frappe à six chiffres.
+const KEEP_RANGE = { min: 0, max: 1000 };
 
 interface Props {
   config: BackupConfig;
@@ -40,96 +34,56 @@ export default function BackupConfigPanel({
   const { t } = useTranslation();
 
   return (
-    <Paper sx={{ p: 2.5 }}>
-      <SectionTitle sx={{ mb: 1.5 }}>{t("backup.config.title")}</SectionTitle>
-      <Stack spacing={2}>
-        <SkeletonChildren loading={loading}>
-          <FolderField
-            label={t("backup.config.dir")}
-            value={config.backupDir}
-            onChange={onSelectDir}
-            readOnly
-            installDirWarning
-            actions={
-              <Tooltip title={t("backup.config.dirOpen")}>
-                <span>
-                  <IconButton
-                    disabled={!config.backupDir}
-                    onClick={() => window.api.shell.openPath(config.backupDir)}
-                    aria-label={t("backup.config.dirOpen")}
-                    sx={{ mt: 0.5 }}
-                  >
-                    <LaunchIcon />
-                  </IconButton>
-                </span>
-              </Tooltip>
-            }
-          />
-
-          <TextField
-            label={t("backup.config.keep")}
-            size="small"
-            type="number"
-            value={config.backupKeep}
-            onChange={(e) =>
-              onConfigChange({
-                backupKeep: Math.max(0, parseInt(e.target.value, 10) || 0),
-              })
-            }
-            sx={{ maxWidth: 280 }}
-            slotProps={{ htmlInput: { min: 0 } }}
-            helperText={t("backup.config.keepHelper")}
-          />
-
-          <Stack spacing={0.5}>
-            <FormControl size="small" sx={{ maxWidth: 280 }}>
-              <InputLabel>{t("backup.config.auto")}</InputLabel>
-              <Select
-                label={t("backup.config.auto")}
-                value={config.backupIntervalMinutes}
-                onChange={(e) =>
-                  onConfigChange({
-                    backupIntervalMinutes: Number(e.target.value),
-                  })
-                }
+    <BackupSettingsCard title={t("backup.config.title")} loading={loading}>
+      <FolderField
+        label={t("backup.config.dir")}
+        value={config.backupDir}
+        onChange={onSelectDir}
+        readOnly
+        installDirWarning
+        actions={
+          <Tooltip title={t("backup.config.dirOpen")}>
+            <span>
+              <IconButton
+                disabled={!config.backupDir}
+                onClick={() => window.api.shell.openPath(config.backupDir)}
+                aria-label={t("backup.config.dirOpen")}
+                sx={FIELD_ICON_BUTTON_SX}
               >
-                <MenuItem value={0}>{t("backup.config.autoOff")}</MenuItem>
-                <MenuItem value={15}>{t("backup.config.auto15")}</MenuItem>
-                <MenuItem value={30}>{t("backup.config.auto30")}</MenuItem>
-                <MenuItem value={60}>{t("backup.config.auto60")}</MenuItem>
-                <MenuItem value={180}>{t("backup.config.auto180")}</MenuItem>
-                <MenuItem value={360}>{t("backup.config.auto360")}</MenuItem>
-                <MenuItem value={720}>{t("backup.config.auto720")}</MenuItem>
-                <MenuItem value={1440}>{t("backup.config.auto1440")}</MenuItem>
-              </Select>
-            </FormControl>
-            <Typography variant="caption" sx={{ color: "text.secondary" }}>
-              {t(autoNoteKey)}
-            </Typography>
-          </Stack>
+                <LaunchIcon />
+              </IconButton>
+            </span>
+          </Tooltip>
+        }
+      />
 
-          <FormControlLabel
-            control={
-              <Switch
-                checked={config.backupBeforeUpdate}
-                onChange={(e) =>
-                  onConfigChange({ backupBeforeUpdate: e.target.checked })
-                }
-              />
-            }
-            label={
-              <Stack>
-                <Typography variant="body2">
-                  {t("backup.config.beforeUpdate")}
-                </Typography>
-                <Typography variant="caption" sx={{ color: "text.secondary" }}>
-                  {t("backup.config.beforeUpdateHelper")}
-                </Typography>
-              </Stack>
-            }
-          />
-        </SkeletonChildren>
-      </Stack>
-    </Paper>
+      <BackupFieldsRow>
+        <BackupIntervalSelect
+          label={t("backup.config.auto")}
+          value={config.backupIntervalMinutes}
+          helper={t(autoNoteKey)}
+          onChange={(backupIntervalMinutes) =>
+            onConfigChange({ backupIntervalMinutes })
+          }
+        />
+        <BackupKeepField
+          label={t("backup.config.keep")}
+          value={config.backupKeep}
+          min={KEEP_RANGE.min}
+          max={KEEP_RANGE.max}
+          helper={t("backup.config.keepHelper")}
+          onSave={(backupKeep) => onConfigChange({ backupKeep })}
+        />
+      </BackupFieldsRow>
+
+      <SwitchField
+        checked={config.backupBeforeUpdate}
+        onChange={(backupBeforeUpdate) =>
+          onConfigChange({ backupBeforeUpdate })
+        }
+        label={t("backup.config.beforeUpdate")}
+        helper={t("backup.config.beforeUpdateHelper")}
+      />
+    </BackupSettingsCard>
   );
 }

@@ -1,5 +1,7 @@
 import {
+  Box,
   ButtonBase,
+  Checkbox,
   Chip,
   Stack,
   TableCell,
@@ -7,6 +9,7 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
+import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import { useTranslation } from "react-i18next";
 import type { Server, ServerStatus } from "@shared/types";
 import ServerTile from "../../../components/common/ServerTile";
@@ -21,6 +24,9 @@ interface Props extends ServerActionHandlers {
   status: ServerStatus;
   isActive: boolean;
   onActivate: (server: Server) => void;
+  /** Coché pour les actions de « Tous les serveurs ». */
+  checked: boolean;
+  onToggleChecked: () => void;
 }
 
 export default function ServerRow({
@@ -28,6 +34,8 @@ export default function ServerRow({
   status,
   isActive,
   onActivate,
+  checked,
+  onToggleChecked,
   ...actions
 }: Props) {
   const { t } = useTranslation();
@@ -46,6 +54,22 @@ export default function ServerRow({
         }),
       }}
     >
+      {/* Cocher ne doit pas activer le serveur (clic arrêté avant la ligne). */}
+      <TableCell
+        padding="checkbox"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <Checkbox
+          size="small"
+          checked={checked}
+          onChange={onToggleChecked}
+          slotProps={{
+            input: {
+              "aria-label": t("servers.selection.one", { name: server.name }),
+            },
+          }}
+        />
+      </TableCell>
       <TableCell>
         <Stack
           direction="row"
@@ -64,11 +88,17 @@ export default function ServerRow({
             }
             sx={{ gap: 1, borderRadius: 1, ...FOCUS_RING_SX }}
           >
-            <ServerTile name={server.name} color={server.color} />
+            {/* Masqué : grisé (il reste dans cette liste). */}
+            <Box sx={{ display: "flex", opacity: server.hidden ? 0.4 : 1 }}>
+              <ServerTile name={server.name} color={server.color} />
+            </Box>
             <Typography
               component="span"
               variant="body2"
-              sx={{ fontWeight: isActive ? 600 : 400 }}
+              sx={{
+                fontWeight: isActive ? 600 : 400,
+                color: server.hidden ? "text.secondary" : undefined,
+              }}
             >
               {server.name}
             </Typography>
@@ -81,6 +111,21 @@ export default function ServerRow({
               variant="outlined"
               sx={{ typography: "micro", height: 20 }}
             />
+          )}
+          {server.hidden && (
+            <Tooltip title={t("servers.hidden.tooltip")}>
+              <Chip
+                icon={<VisibilityOffIcon />}
+                label={t("servers.hidden.chip")}
+                size="small"
+                variant="outlined"
+                sx={{
+                  typography: "micro",
+                  height: 20,
+                  color: "text.secondary",
+                }}
+              />
+            </Tooltip>
           )}
         </Stack>
       </TableCell>
@@ -115,7 +160,7 @@ export default function ServerRow({
           aussi pour le menu : un portail React remonte ses clics à ses parents. */}
       <TableCell
         align="right"
-        onClick={(e) => e.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
         sx={{ whiteSpace: "nowrap", cursor: "default" }}
       >
         <ServerRowActions server={server} status={status} {...actions} />

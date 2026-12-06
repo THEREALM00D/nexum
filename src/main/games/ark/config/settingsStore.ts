@@ -13,6 +13,8 @@ import { AppError } from "../../../utils/appError";
 import {
   GAME_INI_REL_PATH,
   GAME_USER_SETTINGS_REL_PATH,
+  setGameUserSettings,
+  type GameUserSettingsKey,
 } from "../gameUserSettingsIni";
 import { readArkIni, writeArkIni, type ArkIniFile } from "./arkIniFile";
 import { normalizeSettingValue } from "./settingValue";
@@ -68,12 +70,16 @@ function resolveSetting(id: unknown): ArkSettingDef {
  * Applique les changements (null = retirer, le jeu reprend sa valeur par
  * défaut) aux fichiers, copie `.backup` avant chaque écriture. Tout est
  * validé avant d'écrire quoi que ce soit. Renvoie les nouvelles options de
- * lancement (arkConfig.launchOptions).
+ * lancement (arkConfig.launchOptions). `gameUserSettings` : clés gérées par
+ * Nexum (nom, mots de passe, PvE, RCON, port RCON : onglet Essentiels),
+ * posées dans la **même** écriture de GameUserSettings.ini : deux écritures
+ * remplaçaient le `.backup` par un état intermédiaire.
  */
 export function writeArkSettings(
   serverPath: string,
   changes: ArkSettingChange[],
   launchOptions: Record<string, string>,
+  gameUserSettings: Partial<Record<GameUserSettingsKey, string>> = {},
 ): Record<string, string> {
   if (!Array.isArray(changes)) throw new AppError("ARK_SETTING_UNKNOWN");
   const prepared = changes.map((change) => {
@@ -107,6 +113,11 @@ export function writeArkSettings(
     touched.set(setting.file, file);
     if (value === null) file.doc.remove(setting.section, setting.key);
     else file.doc.set(setting.section, setting.key, value);
+  }
+  if (Object.keys(gameUserSettings).length > 0) {
+    const file = touched.get("gus") ?? readFile(serverPath, "gus");
+    touched.set("gus", file);
+    setGameUserSettings(file.doc, gameUserSettings);
   }
   for (const [kind, file] of touched) {
     writeArkIni(join(serverPath, FILE_PATHS[kind]), file);

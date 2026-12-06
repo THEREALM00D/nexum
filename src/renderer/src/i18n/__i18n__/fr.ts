@@ -1,6 +1,32 @@
 import { APP_ERRORS_FR } from "@shared/appErrors/fr";
 
 export default {
+  // Éditeur INI (components/common/IniEditor : textes de CodeMirror).
+  iniEditor: {
+    find: "Rechercher",
+    replace: "Remplacer",
+    next: "suivant",
+    previous: "précédent",
+    all: "tout",
+    matchCase: "respecter la casse",
+    regexp: "expression régulière",
+    byWord: "mot entier",
+    replaceOne: "remplacer",
+    replaceAll: "tout remplacer",
+    close: "fermer",
+    currentMatch: "résultat actuel",
+    onLine: "à la ligne",
+    replacedMatchOnLine: "résultat remplacé à la ligne $",
+    replacedMatches: "$ résultats remplacés",
+    goToLine: "Aller à la ligne",
+    go: "aller",
+    foldLine: "Replier la section",
+    unfoldLine: "Déplier la section",
+    unfold: "déplier",
+    foldedCode: "section repliée",
+    to: "à",
+    controlCharacter: "Caractère de contrôle",
+  },
   common: {
     save: "Sauvegarder",
     cancel: "Annuler",
@@ -42,8 +68,10 @@ export default {
   },
   autoRestart: {
     gaveUp:
-      "{{name}} : relance automatique abandonnée après {{crashes}} plantages en moins de {{minutes}} min. Consultez les logs des sessions plantées, puis démarrez le serveur à la main.",
+      "{{name}} : relance automatique abandonnée après {{crashes}} relances (plantage ou démarrage bloqué) en moins de {{minutes}} min. Consultez les logs des sessions précédentes, puis démarrez le serveur à la main.",
     failed: "{{name}} n'a pas pu être relancé après son plantage : {{error}}",
+    failedStuck:
+      "{{name}} n'a pas pu être relancé après un démarrage bloqué : {{error}}",
     viewLogs: "Voir les logs",
   },
   autoStart: {
@@ -68,13 +96,14 @@ export default {
   },
   backup: {
     title: "Sauvegardes",
+    tabs: { world: "Monde", config: "Configuration" },
     config: {
       title: "Configuration",
       dir: "Dossier de sauvegarde",
       dirOpen: "Ouvrir dans l'explorateur",
       keep: "Sauvegardes à conserver (rotation)",
       keepHelper:
-        "0 = pas de rotation. Les sauvegardes d'avant mise à jour sont comptées à part.",
+        "De 0 à 1000 ; 0 = pas de rotation. Les sauvegardes d'avant mise à jour sont comptées à part.",
       auto: "Sauvegarde automatique",
       autoOff: "Désactivée",
       auto15: "Toutes les 15 minutes",
@@ -114,11 +143,55 @@ export default {
   },
   schedule: {
     title: "Planification",
-    subtitle: "Redémarrage automatique quotidien du serveur",
+    subtitle:
+      "Redémarrages, avertissements aux joueurs et mises à jour du serveur",
+    sections: {
+      restarts: "Redémarrages",
+      warnings: "Avertir les joueurs",
+      updates: "Mises à jour du jeu",
+    },
     enabled: "Activer le redémarrage planifié",
-    time: "Heure (24h)",
-    warning: "Avertissement (minutes avant)",
-    warningHelper: "Délai entre l'annonce et l'arrêt (0 = immédiat)",
+    mode: {
+      label: "Type de planification",
+      times: "Heures fixes",
+      interval: "Toutes les X heures",
+    },
+    times: "Heures d'arrêt (24h)",
+    addTime: "Ajouter une heure",
+    newTime: "Heure (24h)",
+    add: "Ajouter",
+    remove: "Retirer {{value}}",
+    noTimes: "Ajoutez au moins une heure.",
+    alreadyListed: "Déjà dans la liste.",
+    days: {
+      label: "Jours",
+      none: "Choisissez au moins un jour.",
+      mon: "Lun",
+      tue: "Mar",
+      wed: "Mer",
+      thu: "Jeu",
+      fri: "Ven",
+      sat: "Sam",
+      sun: "Dim",
+    },
+    intervalHours: "Toutes les (heures)",
+    intervalStart: "À partir de (24h)",
+    next: {
+      label: "Prochain redémarrage : {{when}}",
+      intervalLabel: "Prochain redémarrage : {{when}} ({{times}})",
+      none: "Aucun redémarrage prévu",
+      today: "aujourd'hui à {{time}}",
+      tomorrow: "demain à {{time}}",
+      other: "{{day}} à {{time}}",
+    },
+    warnings: {
+      label: "Annonces avant l'arrêt (minutes)",
+      helper:
+        "Une annonce à chaque délai. Le monde est sauvegardé juste avant l'arrêt.",
+      none: "Aucune annonce : le serveur s'arrête sans prévenir.",
+      newDelay: "Minutes avant l'arrêt",
+      range: "Entre 1 et {{max}} minutes.",
+    },
     message: "Message d'annonce",
     messageHelper:
       "{minutes} sera remplacé par le délai. Vide : message par défaut, dans la langue de Nexum.",
@@ -126,6 +199,12 @@ export default {
     updateGame: "Mettre à jour le jeu au moment du redémarrage",
     updateGameHelper:
       "Si une mise à jour du serveur est disponible : arrêt, sauvegarde du monde, mise à jour avec SteamCMD, puis démarrage. Sans effet pour un serveur installé via la bibliothèque Steam.",
+    checkUpdates: "Vérifier les mises à jour pendant que le serveur tourne",
+    checkUpdatesHelper:
+      "Mise à jour trouvée : les joueurs sont prévenus, puis arrêt, sauvegarde, mise à jour et démarrage, sans attendre le prochain redémarrage. Sans effet pour un serveur installé via la bibliothèque Steam.",
+    checkEvery: "Vérifier toutes les",
+    hours: "{{count}} h",
+    updateWarning: "Prévenir (minutes avant)",
     save: "Enregistrer",
     notify: {
       saved: "Planification enregistrée",

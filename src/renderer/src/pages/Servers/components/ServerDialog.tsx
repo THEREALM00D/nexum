@@ -18,19 +18,14 @@ import { useExeDetection } from "../../../hooks/useExeDetection";
 import ExeStatusHint from "./ExeStatusHint";
 import ExistingServerPanel from "./ExistingServerPanel";
 import FolderField from "../../../components/common/FolderField";
-import CheckboxField from "../../../components/common/CheckboxField";
 import ColorPicker from "./ColorPicker";
-import { SERVER_COLORS } from "@shared/serverColors";
-import { GAMES } from "../../../games/registry";
+import { GAMES, getGamePlugin } from "../../../games/registry";
+import { watchdogInvalid } from "./WatchdogFields";
+import ServerAutomationFields from "./ServerAutomationFields";
+import ProcessorFields from "./ProcessorFields";
+import { formValuesOf, type ServerFormValues } from "./serverFormValues";
 
-export interface ServerFormValues {
-  name: string;
-  path: string;
-  gameType: GameType;
-  color: string | null;
-  autoStart: boolean;
-  autoRestart: boolean;
-}
+export type { ServerFormValues };
 
 interface Props {
   open: boolean;
@@ -46,14 +41,7 @@ export default function ServerDialog({
   onSubmit,
 }: Props) {
   const { t } = useTranslation();
-  const [values, setValues] = useState<ServerFormValues>({
-    name: "",
-    path: "",
-    gameType: "palworld",
-    color: SERVER_COLORS[0],
-    autoStart: false,
-    autoRestart: false,
-  });
+  const [values, setValues] = useState<ServerFormValues>(formValuesOf(null));
   const [submitting, setSubmitting] = useState(false);
   const [importState, setImportState] = useState<unknown>(null);
   const [importPending, setImportPending] = useState(false);
@@ -61,14 +49,7 @@ export default function ServerDialog({
 
   useEffect(() => {
     if (open) {
-      setValues({
-        name: initial?.name ?? "",
-        path: initial?.path ?? "",
-        gameType: initial?.gameType ?? "palworld",
-        color: initial?.color ?? SERVER_COLORS[0],
-        autoStart: initial?.autoStart ?? false,
-        autoRestart: initial?.autoRestart ?? false,
-      });
+      setValues(formValuesOf(initial));
     }
   }, [open, initial]);
 
@@ -91,7 +72,14 @@ export default function ServerDialog({
   };
 
   const canSubmit =
-    values.name.trim() && values.path.trim() && !submitting && !importPending;
+    values.name.trim() &&
+    values.path.trim() &&
+    !submitting &&
+    !importPending &&
+    !watchdogInvalid(
+      values,
+      Boolean(getGamePlugin(values.gameType)?.startupReadyHintKey),
+    );
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
@@ -158,22 +146,19 @@ export default function ServerDialog({
             onChange={(color) => setValues((v) => ({ ...v, color }))}
           />
 
-          <Stack spacing={1}>
-            <CheckboxField
-              checked={values.autoStart}
-              onChange={(autoStart) => setValues((v) => ({ ...v, autoStart }))}
-              label={t("servers.dialog.autoStart")}
-              helper={t("servers.dialog.autoStartHelper")}
-            />
-            <CheckboxField
-              checked={values.autoRestart}
-              onChange={(autoRestart) =>
-                setValues((v) => ({ ...v, autoRestart }))
-              }
-              label={t("servers.dialog.autoRestart")}
-              helper={t("servers.dialog.autoRestartHelper")}
-            />
-          </Stack>
+          <ServerAutomationFields
+            values={values}
+            onChange={(patch) =>
+              setValues((current) => ({ ...current, ...patch }))
+            }
+          />
+          <ProcessorFields
+            priority={values.cpuPriority}
+            cores={values.cpuCores}
+            onChange={(patch) =>
+              setValues((current) => ({ ...current, ...patch }))
+            }
+          />
         </Stack>
       </DialogContent>
       <DialogActions>

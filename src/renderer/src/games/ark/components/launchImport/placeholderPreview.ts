@@ -9,6 +9,7 @@ export const PLACEHOLDER_PREVIEW: ArkLaunchImport = {
     rconPort: 27020,
     maxPlayers: 70,
     battlEye: true,
+    useServerApi: true,
     customArgs: "",
     saveDirectory: "",
     mods: [],

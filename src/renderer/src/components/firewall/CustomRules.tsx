@@ -27,7 +27,7 @@ import { useTranslation } from "react-i18next";
 import type { FirewallRuleStatus } from "@shared/types";
 import { useNotification } from "../../context/NotificationContext";
 import RuleStatus from "./RuleStatus";
-import { FONT_MONO } from "../../theme";
+import { FONT_MONO, LIST_MAX_HEIGHT } from "../../theme";
 import { firewallErrorMessage } from "./useNamedRulesFirewall";
 import LoadingSkeleton from "../common/LoadingSkeleton";
 import SectionTitle from "../common/SectionTitle";
@@ -162,8 +162,8 @@ export default function CustomRules({
       {rules.length > 0 ? (
         <>
           <Divider sx={{ mb: 1.5 }} />
-          <TableContainer>
-            <Table size="small">
+          <TableContainer sx={{ maxHeight: LIST_MAX_HEIGHT }}>
+            <Table size="small" stickyHeader>
               <TableHead>
                 <TableRow>
                   <TableCell sx={HEAD_SX}>{t("network.custom.name")}</TableCell>

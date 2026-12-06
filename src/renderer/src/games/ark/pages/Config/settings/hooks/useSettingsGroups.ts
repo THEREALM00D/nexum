@@ -1,5 +1,12 @@
 import { useCallback, useDeferredValue, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
+import {
+  ARK_LAUNCH_FIELDS,
+  essentialFieldDef,
+  essentialFieldId,
+  type ArkEssentialField,
+} from "@shared/arkSettings/essentials";
 import type { ArkUnknownSetting } from "@shared/types";
 import {
   ARK_SETTINGS,
@@ -8,6 +15,7 @@ import {
   GUS_SECTION,
   arkSettingId,
   type ArkSettingDef,
+  type ArkSettingFile,
 } from "@shared/arkSettings";
 
 /** Thème du catalogue, « other » (clés inconnues du jeu) ou section de mod. */
@@ -23,13 +31,62 @@ const unknownGroup = (setting: ArkUnknownSetting): SettingsGroupId =>
     ? "other"
     : `mod:${setting.file}:${setting.section}`;
 
+/** Filtre de l'onglet : tous les réglages, ou ceux d'un fichier. */
+export type SettingsFileFilter = "all" | ArkSettingFile;
+
 export interface SettingItem {
   id: string;
+  /** Où le réglage est écrit (filtre par fichier, nom sur la ligne). */
+  file: ArkSettingFile;
   /** Réglage du catalogue ; null pour un réglage inconnu (« Autres réglages »). */
   def: ArkSettingDef | null;
   key: string;
   label: string;
   description: string;
+}
+
+/** Ligne d'un réglage du catalogue (Réglages de jeu, Essentiels). */
+export function catalogSettingItem(
+  definition: ArkSettingDef,
+  t: TFunction,
+): SettingItem {
+  return {
+    id: arkSettingId(definition),
+    file: definition.file,
+    def: definition,
+    key: definition.key,
+    label: t(`arkSettings.${definition.key}.label`, {
+      defaultValue: definition.key,
+    }),
+    description: t(`arkSettings.${definition.key}.description`, {
+      defaultValue: "",
+    }),
+  };
+}
+
+// Nom sur la ligne de commande ou dans l'INI : la recherche trouve
+// « WinLiveMaxPlayers ».
+const FIELD_KEYS: Partial<Record<ArkEssentialField, string>> = {
+  maxPlayers: "WinLiveMaxPlayers",
+  port: "Port",
+  queryPort: "QueryPort",
+  rconPort: "RCONPort",
+};
+
+/** Champ hors catalogue de l'onglet Essentiels (config de Nexum, INI). */
+export function essentialFieldItem(
+  field: ArkEssentialField,
+  t: TFunction,
+): SettingItem {
+  const definition = essentialFieldDef(field);
+  return {
+    id: essentialFieldId(field),
+    file: definition.file,
+    def: definition,
+    key: FIELD_KEYS[field] ?? field,
+    label: t(`arkConfig.fields.${field}.label`),
+    description: t(`arkConfig.fields.${field}.description`),
+  };
 }
 
 const normalize = (text: string) => text.toLowerCase().replace(/[\s_-]+/g, "");
@@ -43,25 +100,20 @@ export function useSettingsGroups(unknown: ArkUnknownSetting[]) {
   const [search, setSearch] = useState("");
   const deferredSearch = useDeferredValue(search);
   const [expanded, setExpanded] = useState<Set<SettingsGroupId>>(new Set());
+  const [fileFilter, setFileFilter] = useState<SettingsFileFilter>("all");
 
   const items = useMemo(() => {
     const byGroup = new Map<SettingsGroupId, SettingItem[]>();
     const add = (group: SettingsGroupId, item: SettingItem) =>
       byGroup.set(group, [...(byGroup.get(group) ?? []), item]);
-    for (const def of ARK_SETTINGS) {
-      add(def.group, {
-        id: arkSettingId(def),
-        def,
-        key: def.key,
-        label: t(`arkSettings.${def.key}.label`, { defaultValue: def.key }),
-        description: t(`arkSettings.${def.key}.description`, {
-          defaultValue: "",
-        }),
-      });
-    }
+    for (const field of ARK_LAUNCH_FIELDS)
+      add("launch", essentialFieldItem(field, t));
+    for (const definition of ARK_SETTINGS)
+      add(definition.group, catalogSettingItem(definition, t));
     for (const setting of unknown) {
       add(unknownGroup(setting), {
         id: setting.id,
+        file: setting.file,
         def: null,
         key: setting.key,
         label: setting.key,
@@ -86,6 +138,7 @@ export function useSettingsGroups(unknown: ArkUnknownSetting[]) {
       .map((group) => ({
         group,
         items: (items.get(group) ?? []).filter((item) => {
+          if (fileFilter !== "all" && item.file !== fileFilter) return false;
           if (words.length === 0) return true;
           const haystack = normalize(
             `${item.label} ${item.description} ${item.key}`,
@@ -94,7 +147,7 @@ export function useSettingsGroups(unknown: ArkUnknownSetting[]) {
         }),
       }))
       .filter((entry) => entry.items.length > 0);
-  }, [items, deferredSearch]);
+  }, [items, deferredSearch, fileFilter]);
   const searching = normalize(deferredSearch).length > 0;
 
   // Stable (en-têtes en memo) ; pendant une recherche, les groupes sont
@@ -116,6 +169,8 @@ export function useSettingsGroups(unknown: ArkUnknownSetting[]) {
     search,
     setSearch,
     searching,
+    fileFilter,
+    setFileFilter,
     groups,
     isExpanded: (group: SettingsGroupId) => searching || expanded.has(group),
     toggle,

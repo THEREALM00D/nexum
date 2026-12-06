@@ -3,13 +3,17 @@ import {
   detectPortConflicts,
   formatConflictsError,
 } from "../servers/portConflicts";
-import { getGamePorts, getLaunchSpec } from "../games/registry";
+import { getGamePorts } from "../games/registry";
 import type { GamePort } from "../games/ports";
 import type { StopConfig } from "./ServerManager";
 import type { Server } from "../../shared/types";
 import { ValheimModsManager } from "../games/valheim/ValheimModsManager";
 import { checkModUpdatesOnStart } from "../games/valheim/modUpdateCheck";
 import { checkGameUpdateOnStart } from "./gameUpdateCheck";
+import { runAfterStartTask } from "../games/afterStart";
+import { scheduleProcessTuning } from "./processTuning";
+import { launchSpecWithConfigBackup } from "../backup/config/configBackupQuietly";
+import { isVerifyingFiles } from "../steamcmd/verifyFiles";
 import { appError, appErrorLogText } from "../utils/appError";
 import { lt, managerLine } from "../i18n/logStrings";
 import { notifyStartFailed } from "./serverAlerts";
@@ -72,6 +76,9 @@ export async function startServer(
 ): Promise<{ success: boolean; error?: string }> {
   const server = ctx.servers.list().find((s) => s.id === id);
   const gameType = server?.gameType ?? "palworld";
+  // SteamCMD réécrit ses fichiers (relance après plantage comprise).
+  if (isVerifyingFiles(id))
+    return { success: false, error: appError("STEAMCMD_VERIFY_IN_PROGRESS") };
 
   // Refuse de démarrer si un autre serveur déjà lancé (tous jeux confondus)
   // utilise un des mêmes ports. Évite un serveur qui plante en silence sur
@@ -102,25 +109,27 @@ export async function startServer(
   }
 
   const serverPath = ctx.getServerPath(id);
-  const spec = getLaunchSpec(gameType, serverPath, ctx.getServerConfig(id));
+  const spec = launchSpecWithConfigBackup(ctx, id, gameType);
 
-  const mgr = ctx.serverManagers.getOrCreate(id);
-  const res = await mgr.start(serverPath, spec, sendLog);
+  const manager = ctx.serverManagers.getOrCreate(id);
+  const result = await manager.start(serverPath, spec, sendLog);
   // Après start() : le démarrage ouvre une nouvelle session de log (vue vidée,
   // nouveau fichier), la liste des mods doit y figurer.
-  if (res.success && gameType === "valheim") {
-    logActiveValheimMods(ctx, id, (line) => mgr.log(line));
+  if (result.success && gameType === "valheim") {
+    logActiveValheimMods(ctx, id, (line) => manager.log(line));
   }
   // Non attendues : SteamCMD peut mettre jusqu'à 30 s à répondre, et la
   // liste des registres de mods est lourde. Best-effort : une vérification
   // ratée ne concerne pas le démarrage.
-  if (res.success) {
+  if (result.success) {
     checkGameUpdateOnStart(ctx, id).catch(() => {});
+    runAfterStartTask(ctx, id, gameType);
+    scheduleProcessTuning(ctx, id);
     if (gameType === "valheim") {
       checkModUpdatesOnStart(ctx, id).catch(() => {});
     }
   }
-  return res;
+  return result;
 }
 
 /**
@@ -135,20 +144,24 @@ export async function restartServer(
   sendLog: (line: string) => void,
   stopConfig: StopConfig = ctx.getStopConfig(id),
 ): Promise<{ success: boolean; error?: string }> {
-  const server = ctx.servers.list().find((s) => s.id === id);
+  const server = ctx.servers.list().find((candidate) => candidate.id === id);
   const gameType = server?.gameType ?? "palworld";
   const serverPath = ctx.getServerPath(id);
-  const mgr = ctx.serverManagers.getOrCreate(id);
-  const res = await mgr.restart(
+  const manager = ctx.serverManagers.getOrCreate(id);
+  const result = await manager.restart(
     serverPath,
-    getLaunchSpec(gameType, serverPath, ctx.getServerConfig(id)),
+    launchSpecWithConfigBackup(ctx, id, gameType),
     sendLog,
     stopConfig,
   );
-  if (res.success && gameType === "valheim") {
-    logActiveValheimMods(ctx, id, (line) => mgr.log(line));
+  if (result.success && gameType === "valheim") {
+    logActiveValheimMods(ctx, id, (line) => manager.log(line));
   }
-  return res;
+  if (result.success) {
+    runAfterStartTask(ctx, id, gameType);
+    scheduleProcessTuning(ctx, id);
+  }
+  return result;
 }
 
 /**

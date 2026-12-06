@@ -7,6 +7,7 @@ import {
 } from "../gameUserSettingsIni";
 import { readArkIni } from "../config/arkIniFile";
 import { isModSection } from "../config/modSections";
+import { serverApiInstalled } from "../serverApi";
 
 function modSections(path: string): string[] {
   return readArkIni(path).doc.sections().filter(isModSection);
@@ -40,11 +41,9 @@ export function findModSettings(serverPath: string): ArkModSettings {
     files: entriesOf(join(saved, "SaveGames")).map(
       (name) => `SaveGames/${name}`,
     ),
-    // ⚠️ Plugins chargés seulement si le serveur est lancé par
-    // AsaApiLoader.exe : Nexum lance ArkAscendedServer.exe.
-    serverApiPlugins: existsSync(
-      join(serverPath, "ShooterGame", "Binaries", "Win64", "AsaApiLoader.exe"),
-    )
+    // Chargés si le serveur est lancé par AsaApiLoader.exe (interrupteur
+    // ServerAPI des Essentiels, actif par défaut).
+    serverApiPlugins: serverApiInstalled(serverPath)
       ? entriesOf(
           join(
             serverPath,

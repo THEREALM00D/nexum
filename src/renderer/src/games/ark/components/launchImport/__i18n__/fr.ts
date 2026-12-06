@@ -72,7 +72,9 @@ export default {
     modFiles_one: "{{count}} fichier dans Saved : {{list}}",
     modFiles_other: "{{count}} fichiers dans Saved : {{list}}",
     serverApi:
-      "ServerAPI installé avec {{count}} plugin(s) ({{list}}) : Nexum lance ArkAscendedServer.exe directement, ces plugins ne seront pas chargés.",
+      "ServerAPI installé avec {{count}} plugin(s) ({{list}}) : Nexum lance le serveur par AsaApiLoader.exe, ils sont donc chargés. Désactivable dans Configuration → Essentiels → ServerAPI.",
+    serverApiOff:
+      "ServerAPI installé avec {{count}} plugin(s) ({{list}}), mais « Lancer avec ServerAPI » est désactivé (Configuration → Essentiels → ServerAPI) : ces plugins ne seront pas chargés.",
     openDialog: "Reprendre une ligne de lancement",
     dialogIntro:
       "Remplace la carte, les ports, les mods, les options de lancement et les arguments supplémentaires de ce serveur par ceux de la ligne. Les modifications non enregistrées des onglets de la page Configuration seront perdues.",

@@ -76,6 +76,16 @@ export class ServerManager {
   // `hurried` couvre un appel arrivé avant le début de l'attente.
   private skipShutdownWait: (() => void) | null = null;
   private hurried = false;
+  /**
+   * Démarrage en cours de suivi (démarrage bloqué, `stuckStartWatch.ts`) :
+   * prêt quand la ligne « prêt » du jeu passe dans le log. Sans ligne
+   * connue, ou serveur adopté : prêt d'office.
+   */
+  private startup: {
+    startedAt: number;
+    ready: boolean;
+    readyLine?: RegExp;
+  } | null = null;
 
   /**
    * `sessionLog` : fichier de log persistant, un par session (démarrage →
@@ -105,11 +115,22 @@ export class ServerManager {
    * au-dessus de l'échec de la relance.
    */
   logStartFailure(line: string, onLog: (line: string) => void): void {
+    this.logOutsideSession([line], onLog);
+  }
+
+  /**
+   * Lignes écrites par Nexum pour un serveur qui peut être arrêté (action
+   * groupée, échec d'un démarrage) : dans la session en cours s'il tourne,
+   * sinon dans une courte session à elles (voir `logStartFailure`).
+   */
+  logOutsideSession(lines: string[], onLog: (line: string) => void): void {
+    if (lines.length === 0) return;
     if (this.status === "running" || this.status === "starting") {
-      this.log(line);
+      lines.forEach((line) => this.log(line));
       return;
     }
-    this.beginSession(onLog, undefined, false)(line);
+    const log = this.beginSession(onLog, undefined, false);
+    lines.forEach(log);
     this.endSession(false);
   }
 
@@ -127,6 +148,9 @@ export class ServerManager {
     this.sessionLog?.begin(clearView);
     const hide = createNoiseFilter(noise);
     const log = (line: string) => {
+      const startup = this.startup;
+      if (startup && !startup.ready && startup.readyLine?.test(line))
+        startup.ready = true;
       this.sessionLog?.line(line);
       if (!hide(line)) onLog(line);
     };
@@ -169,6 +193,12 @@ export class ServerManager {
     return this.process !== null;
   }
 
+  /** Heure du lancement et ligne « prêt » vue ou non ; null s'il ne tourne pas. */
+  getStartup(): { startedAt: number; ready: boolean } | null {
+    if (!this.getRunningPid() || !this.startup) return null;
+    return { startedAt: this.startup.startedAt, ready: this.startup.ready };
+  }
+
   /** PID du processus racine du serveur (lancé ou adopté), null s'il ne tourne pas. */
   getPid(): number | null {
     return this.getRunningPid();
@@ -184,6 +214,7 @@ export class ServerManager {
     if (this.process || this.adoptedPid) return false;
     this.adoptedPid = pid;
     this.status = "running";
+    this.startup = { startedAt: Date.now(), ready: true };
     const log = this.beginSession(onLog);
     log(managerLine(lt().adoptedDetected(pid)));
     log(
@@ -257,6 +288,11 @@ export class ServerManager {
     }
 
     this.status = "starting";
+    this.startup = {
+      startedAt: Date.now(),
+      ready: !spec.readyLine,
+      readyLine: spec.readyLine,
+    };
     // Nouvelle session à chaque démarrage (manuel, planifié, relance auto) :
     // un fichier neuf, et la vue de l'app repart de zéro.
     const log = this.beginSession(onLog, logNoise);
@@ -300,17 +336,23 @@ export class ServerManager {
 
       this.process.on("close", (code) => {
         const wasRunning = this.status === "running";
-        // Si on était en train d'arrêter volontairement, on passe à 'stopped' quel que soit le code
+        // Arrêt demandé par Nexum : 'stopped' quel que soit le code. Lanceur
+        // qui sort avec 0 même quand le jeu plante (exitCodeUnreliable) :
+        // toute autre fin est un plantage, pour que la relance s'applique.
+        const requested = this.status === "stopping";
+        const unexplained = !requested && spec.exitCodeUnreliable === true;
         this.status =
-          this.status === "stopping"
-            ? "stopped"
-            : code === 0
-              ? "stopped"
-              : "crashed";
+          requested || (code === 0 && !unexplained) ? "stopped" : "crashed";
         this.process = null;
         this.stopTailer(); // dernières lignes du jeu avant celle de Nexum
         const crashed = this.status === "crashed";
-        log(managerLine(exitText(code, crashed)));
+        log(
+          managerLine(
+            unexplained && code === 0
+              ? lt().launcherExited
+              : exitText(code, crashed),
+          ),
+        );
         // Avant de clore la session : les lignes de la relance auto (ou de
         // son abandon) restent dans le fichier de la session plantée.
         if (wasRunning && crashed) this.onCrash?.();
@@ -383,6 +425,19 @@ export class ServerManager {
   hurryStop(): void {
     this.hurried = true;
     this.skipShutdownWait?.();
+  }
+
+  /**
+   * « Tuer le processus » (Dashboard) : taskkill tout de suite, sans annonce
+   * ni sauvegarde, même pendant un arrêt qui ne répond plus. Passe par
+   * `stop()` sans config d'arrêt : statut `stopping`, donc la fin n'est pas
+   * lue comme un plantage (pas de relance automatique). ⚠️ Pas de
+   * `hurryStop()` : un arrêt ARK en attente enverrait alors `DoExit` (début
+   * de sauvegarde) juste avant le taskkill ; sans lui, il voit le processus
+   * mort et s'arrête là.
+   */
+  async kill(): Promise<{ success: boolean; error?: string }> {
+    return this.stop({});
   }
 
   private forceKill(pid: number): void {

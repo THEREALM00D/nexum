@@ -12,6 +12,7 @@ export default function InstallFolderCard({
   installPath,
   defaultInstallPath,
   running,
+  busy = false,
   steamInstalled,
   hasServerPath,
   onInstallPathChange,
@@ -22,6 +23,8 @@ export default function InstallFolderCard({
   installPath: string;
   defaultInstallPath: string;
   running: boolean;
+  /** Autre opération SteamCMD en cours (vérification) : boutons grisés, libellés inchangés. */
+  busy?: boolean;
   steamInstalled: boolean | null;
   hasServerPath: boolean;
   onInstallPathChange: (path: string) => void;
@@ -46,7 +49,7 @@ export default function InstallFolderCard({
             variant="contained"
             color="success"
             startIcon={<DownloadIcon />}
-            disabled={running || !steamInstalled}
+            disabled={running || busy || !steamInstalled}
             onClick={onInstallGame}
           >
             {running
@@ -59,7 +62,7 @@ export default function InstallFolderCard({
             fullWidth
             variant="outlined"
             startIcon={<UpdateIcon />}
-            disabled={running || !steamInstalled || !hasServerPath}
+            disabled={running || busy || !steamInstalled || !hasServerPath}
             onClick={onUpdate}
           >
             {t("install.folder.update")}

@@ -11,7 +11,6 @@ import {
 import { useTranslation } from "react-i18next";
 import type { FieldDef } from "./types";
 import ConfigFieldLabel from "./ConfigFieldLabel";
-import ConfigComboField from "./ConfigComboField";
 
 interface Props {
   field: FieldDef;
@@ -28,7 +27,7 @@ export default function ConfigField({
   i18nPrefix,
 }: Props) {
   const { t } = useTranslation();
-  const { key, type, options, required, min, max, step, allowCustom } = field;
+  const { key, type, options, required, min, max, step } = field;
   const baseLabel = t(`${i18nPrefix}.${key}.label`, { defaultValue: key });
   const label = required ? `${baseLabel} *` : baseLabel;
   const missing = !!required && String(value ?? "").trim() === "";
@@ -52,20 +51,6 @@ export default function ConfigField({
           ml: 0,
           flexDirection: "row-reverse",
         }}
-      />
-    );
-  }
-
-  if (type === "select" && allowCustom) {
-    return (
-      <ConfigComboField
-        label={label}
-        description={description}
-        options={options ?? []}
-        value={String(value ?? "")}
-        error={missing}
-        helperText={missing ? t("configPage.required") : undefined}
-        onChange={onChange}
       />
     );
   }

@@ -16,6 +16,7 @@ import {
 import AddIcon from "@mui/icons-material/Add";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { useTranslation } from "react-i18next";
+import { LIST_MAX_HEIGHT } from "../../../../../../theme";
 
 /**
  * Colonne d'un tableau éditable. `text` / `number` : champ libre ;
@@ -136,8 +137,10 @@ export default function EditableTable<Row extends object>({
 
   return (
     <>
-      <TableContainer>
-        <Table size="small">
+      {/* Défile seule : une longue liste (tailles de pile…) ne fait plus
+          défiler toute la page. Ajouter reste sous la table. */}
+      <TableContainer sx={{ maxHeight: LIST_MAX_HEIGHT }}>
+        <Table size="small" stickyHeader>
           <TableHead>
             <TableRow>
               {columns.map((column) => (

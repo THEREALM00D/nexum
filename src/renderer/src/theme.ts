@@ -52,12 +52,9 @@ export const NEXUM = {
   hexium: "#B48CF2", // violet
 } as const;
 
-// Mise en page : largeur max du contenu, centré dans la zone principale
-// (grands écrans). COMPACT_MEDIA = écrans de portable (1366×768, 1920×1080
-// à 125-150 %) : marges réduites pour garder de la place aux listes.
-export const CONTENT_MAX_WIDTH = 1280;
-export const COMPACT_MEDIA = "@media (max-height: 820px), (max-width: 1100px)";
-export const NARROW_WINDOW_QUERY = "(max-width: 1100px)";
+// Constantes de mise en page (largeurs, listes qui défilent, champ +
+// bouton) : layout.ts, réexportées ici.
+export * from "./layout";
 
 // Polices de la marque (chargées dans main.tsx via @fontsource)
 export const FONT_SANS = '"IBM Plex Sans", "Segoe UI", system-ui, sans-serif';

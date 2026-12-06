@@ -31,6 +31,8 @@ import modBrowseFr from "../../components/mods/__i18n__/fr";
 import modBrowseEn from "../../components/mods/__i18n__/en";
 import launchImportFr from "./components/launchImport/__i18n__/fr";
 import launchImportEn from "./components/launchImport/__i18n__/en";
+import copyConfigFr from "./components/copyConfig/__i18n__/fr";
+import copyConfigEn from "./components/copyConfig/__i18n__/en";
 import { arkExistingServer } from "./components/launchImport/existingServer";
 
 // Joueurs : ListPlayers en RCON (src/main/games/ark/ArkRconClient.ts). Mods :
@@ -74,6 +76,7 @@ export const arkPlugin: GamePlugin = {
       ...modsFr,
       ...modBrowseFr,
       ...launchImportFr,
+      ...copyConfigFr,
     },
     en: {
       ...dashboardEn,
@@ -88,8 +91,10 @@ export const arkPlugin: GamePlugin = {
       ...modsEn,
       ...modBrowseEn,
       ...launchImportEn,
+      ...copyConfigEn,
     },
   },
   // Dossier existant : ligne de lancement de l'ancien outil (carte, mods…).
   existingServer: arkExistingServer,
+  startupReadyHintKey: "arkDashboard.startupReadyHint",
 };

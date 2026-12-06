@@ -7,6 +7,9 @@ export const APP_ERRORS_EN: Record<AppErrorCode, string> = {
   SERVER_NOT_FOUND: "This server no longer exists ({{id}}).",
   UNKNOWN_GAME: "Unknown game: {{game}}",
   SERVER_ALREADY_RUNNING: "The server is already running.",
+  BULK_ACTION_RUNNING: "An action on all servers is already running.",
+  REMOTE_ADMIN_UNAVAILABLE:
+    "Command unavailable: enable the server's RCON or REST API (Configuration page).",
   SERVER_NOT_RUNNING: "The server is not running.",
   SERVER_EXE_NOT_FOUND:
     "{{exe}} not found in {{path}}. Install the server from the Installation page, or check the server folder.",
@@ -43,6 +46,36 @@ export const APP_ERRORS_EN: Record<AppErrorCode, string> = {
   ARK_MOD_DUPLICATE: "Mod {{id}} is already in the list.",
   ARK_SETTING_INVALID: "Invalid value for {{key}}: {{value}}",
   ARK_SETTING_UNKNOWN: "Unknown setting: {{key}}",
+  ARK_PROFILE_SERVER_RUNNING: "Stop the server to restore a player profile.",
+  ARK_PROFILE_NOT_FOUND: "This profile backup no longer exists.",
+  STEAMCMD_VERIFY_SERVER_RUNNING: "Stop the server to verify its files.",
+  STEAMCMD_VERIFY_UPDATE_AVAILABLE:
+    "A game update is available (build {{build}}): SteamCMD can only verify the latest version. Use Update, which also verifies the files.",
+  STEAMCMD_VERIFY_VERSION_UNKNOWN:
+    "Couldn't confirm that the server is up to date (Steam slow or unreachable, installed version unreadable). Try again, or use Update, which also verifies the files.",
+  STEAMCMD_VERIFY_IN_PROGRESS:
+    "This server's files are being verified: wait until it finishes before starting it.",
+  STEAMCMD_VERIFY_STEAM_LIBRARY:
+    "This server is installed in the Steam library: verify its files from Steam (Properties, Installed Files).",
+  CONFIG_BACKUP_SERVER_RUNNING:
+    "Stop the server, and the other servers that share its config files, to restore it.",
+  CONFIG_RESTORE_FAILED:
+    'Configuration restore interrupted: can\'t write {{path}} ({{detail}}). The previous configuration was backed up: restore the "Before restore" copy to go back.',
+  CONFIG_BACKUP_NOT_FOUND: "This configuration backup no longer exists.",
+  CONFIG_BACKUP_FAILED:
+    "Couldn't back up the configuration: {{path}} ({{detail}}). Check that the backup folder is reachable.",
+  ARK_COPY_FOLDER_RUNNING:
+    "Another server installed in the same folder is running: ARK would rewrite its settings when it stops. Stop it first.",
+  ARK_COPY_NO_CONFIG:
+    '"{{server}}", the copied server, has never been started: start it once before copying its settings.',
+  ARK_MODS_SERVER_RUNNING:
+    "Stop the server, and any other server installed in the same folder, to clean the mods folder.",
+  ARK_MODS_CLEAN_FAILED:
+    "Can't delete {{path}} ({{detail}}): a file may be open in another program.",
+  ARK_PROFILE_READ_FAILED:
+    "Can't read {{path}} ({{detail}}): check that the backup folder is reachable.",
+  ARK_PROFILE_COPY_FAILED:
+    "Can't copy {{path}} ({{detail}}): check that the folder exists and that you're allowed to write to it.",
   CURSEFORGE_FORBIDDEN:
     "CurseForge rejects this Nexum build's key for mod search.",
   CURSEFORGE_UNAVAILABLE:

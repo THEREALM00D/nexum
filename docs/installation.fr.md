@@ -120,7 +120,7 @@ Le monde repart de la dernière sauvegarde faite par le jeu : Nexum ne peut pas 
 Fermer la fenêtre de Nexum ne le quitte pas : Nexum continue de tourner dans la **zone de notification** de Windows, près de l'horloge, pour que les sauvegardes automatiques, les redémarrages planifiés et les logs des serveurs continuent. La première fois, une notification Windows vous le rappelle.
 
 - **Clic** sur l'icône : la fenêtre revient.
-- **Clic droit** : l'état de chaque serveur, avec **Démarrer**, **Arrêter** ou **Redémarrer**, et **Quitter Nexum**.
+- **Clic droit** : l'état de chaque serveur, avec **Démarrer**, **Arrêter** ou **Redémarrer**, et **Quitter Nexum**. Un [serveur masqué](servers.fr.md#filtrer-et-masquer-des-serveurs) n'y apparaît que pendant qu'il tourne.
 - Si l'icône n'est pas visible, cliquez sur la flèche **^** à côté de l'horloge : Windows y range certaines icônes. Vous pouvez la glisser près de l'horloge pour la garder visible.
 - Rouvrir Nexum (raccourci, menu Démarrer) ramène la fenêtre déjà ouverte au lieu de lancer une deuxième copie.
 
@@ -154,6 +154,16 @@ Pour mettre à jour (le serveur doit être arrêté) :
 Avant de lancer SteamCMD, Nexum sauvegarde le monde (option **Sauvegarder le monde avant chaque mise à jour** de la page **Sauvegardes**, activée par défaut, voir [Sauvegardes](backups.fr.md#sauvegarde-avant-chaque-mise-à-jour)). Pour que le serveur se mette à jour tout seul, activez **Mettre à jour le jeu au moment du redémarrage** dans la page [Planification](scheduling.fr.md).
 
 Serveur installé par un autre outil sur une ancienne version : Steam refuse de le mettre à jour normalement, Nexum l'indique dans le journal et réessaie en vérifiant chaque fichier déjà présent. Cette première mise à jour est plus longue et peut retélécharger la plus grande partie du jeu. Les sauvegardes et les réglages ne sont pas touchés.
+
+### Vérifier les fichiers
+
+Quand un serveur plante sans raison claire, un fichier du jeu abîmé est une cause fréquente. **Vérifier les fichiers** (page Installation, à côté de **Vérifier**, serveur arrêté) demande à SteamCMD de contrôler chaque fichier de la version installée et de retélécharger ceux qui sont abîmés ou absents, sans changer de version. Le journal montre la progression, et la carte dit ce qui s'est passé : « tous les fichiers sont intacts », ou combien de fichiers abîmés ont été retéléchargés et leur taille (testé : un fichier abîmé a bien été remis à l'identique).
+
+- **Mise à jour disponible** : la vérification est refusée, car SteamCMD ne sait vérifier que la dernière version. Utilisez **Mettre à jour**, qui vérifie aussi tous les fichiers.
+- **Version inconnue** (Steam lent ou injoignable) : la vérification est aussi refusée, pour ne jamais installer une nouvelle version sans la sauvegarde du monde que fait **Mettre à jour**. Réessayez un peu plus tard.
+- Pendant la vérification, le serveur ne peut pas être démarré.
+- **Install de la bibliothèque Steam** : le bouton est caché, vérifiez les fichiers depuis Steam (Propriétés, Fichiers installés).
+- Les sauvegardes et les réglages ne font pas partie des fichiers du jeu : ils ne sont pas touchés.
 
 ## Dépannage
 

@@ -39,7 +39,15 @@ export default function PageHeader({
             )}
             {onOpenFolder && (
               <Tooltip title={folderTooltip}>
-                <IconButton size="small" onClick={onOpenFolder}>
+                <IconButton
+                  size="small"
+                  onClick={onOpenFolder}
+                  aria-label={folderTooltip || undefined}
+                  // Marges négatives : 26 px de bouton dans une ligne de
+                  // texte de 20 px, sans la grandir (sous-titre à la même
+                  // hauteur avec ou sans bouton).
+                  sx={{ my: -0.375 }}
+                >
                   <FolderOpenIcon sx={{ fontSize: 16 }} />
                 </IconButton>
               </Tooltip>

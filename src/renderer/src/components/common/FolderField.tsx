@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { useServer } from "../../context/ServerContext";
 import { dialogService } from "../../services/dialogService";
 import InstallDirWarning from "./InstallDirWarning";
+import { FIELD_ICON_BUTTON_SX } from "../../theme";
 
 interface Props {
   label?: string;
@@ -32,6 +33,8 @@ interface Props {
   installDirWarning?: boolean;
   /** Boutons après Parcourir (ouvrir le dossier…). */
   actions?: ReactNode;
+  /** Champ et Parcourir inactifs (config verrouillée, serveur lancé…). */
+  disabled?: boolean;
 }
 
 /**
@@ -55,6 +58,7 @@ export default function FolderField({
   fallbackPath,
   installDirWarning = false,
   actions,
+  disabled = false,
 }: Props) {
   const { t } = useTranslation();
   const { state } = useServer();
@@ -86,17 +90,21 @@ export default function FolderField({
           error={error}
           placeholder={placeholder}
           autoFocus={autoFocus}
+          disabled={disabled}
           slotProps={readOnly ? { input: { readOnly: true } } : undefined}
           fullWidth
         />
         <Tooltip title={t("common.browse")}>
-          <IconButton
-            onClick={browse}
-            sx={{ mt: 0.5 }}
-            aria-label={t("common.browse")}
-          >
-            <FolderOpenIcon />
-          </IconButton>
+          <span>
+            <IconButton
+              onClick={browse}
+              disabled={disabled}
+              sx={FIELD_ICON_BUTTON_SX}
+              aria-label={t("common.browse")}
+            >
+              <FolderOpenIcon />
+            </IconButton>
+          </span>
         </Tooltip>
         {actions}
       </Stack>

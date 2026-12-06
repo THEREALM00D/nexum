@@ -1,7 +1,8 @@
 import { ipcMain } from "electron/main";
 import type { IpcContext } from "../context";
-import type { GameType } from "../../../shared/types";
-import { STEAM_APP_IDS } from "../../steamcmd/SteamCMD";
+import type { GameType, VerifyFilesResult } from "../../../shared/types";
+import { isSteamLibraryInstall, STEAM_APP_IDS } from "../../steamcmd/SteamCMD";
+import { isVerifyingFiles, verifyGame } from "../../steamcmd/verifyFiles";
 import { backupBeforeUpdate } from "../../backup/serverBackup";
 import { appError } from "../../utils/appError";
 
@@ -12,7 +13,7 @@ import { appError } from "../../utils/appError";
  */
 async function backupActiveServer(
   ctx: IpcContext,
-  onProgress: (msg: string) => void,
+  onProgress: (line: string) => void,
 ): Promise<string | null> {
   const server = ctx.getActiveServer();
   if (!server) return null;
@@ -45,8 +46,8 @@ export function registerSteamHandlers(ctx: IpcContext): void {
         };
       }
       ctx.setActiveServerPath(installPath);
-      const onProgress = (msg: string) =>
-        event.sender.send("steamcmd:progress", msg);
+      const onProgress = (line: string) =>
+        event.sender.send("steamcmd:progress", line);
       // Dossier qui contient déjà le serveur : c'est une mise à jour.
       const backupError = await backupActiveServer(ctx, onProgress);
       if (backupError) return { success: false, error: backupError };
@@ -61,11 +62,46 @@ export function registerSteamHandlers(ctx: IpcContext): void {
     if (!installPath) {
       return { success: false, error: appError("NO_SERVER_PATH") };
     }
-    const onProgress = (msg: string) =>
-      event.sender.send("steamcmd:progress", msg);
+    const onProgress = (line: string) =>
+      event.sender.send("steamcmd:progress", line);
     const backupError = await backupActiveServer(ctx, onProgress);
     if (backupError) return { success: false, error: backupError };
     return ctx.steamcmd.installGame(gameType, installPath, onProgress);
+  });
+
+  // « Vérifier les fichiers » : serverId explicite, serveur arrêté. Pas de
+  // sauvegarde du monde : la version ne change pas (verifyFiles.ts).
+  ipcMain.handle(
+    "steamcmd:verifyFiles",
+    async (event, serverId: string): Promise<VerifyFilesResult> => {
+      const server = ctx.servers.list().find((item) => item.id === serverId);
+      const installPath = ctx.getServerPath(serverId);
+      if (!server || !installPath)
+        return { success: false, error: appError("NO_SERVER_PATH") };
+      const status = ctx.serverManagers.getOrCreate(serverId).getStatus();
+      if (status !== "stopped" && status !== "crashed")
+        return {
+          success: false,
+          error: appError("STEAMCMD_VERIFY_SERVER_RUNNING"),
+        };
+      return verifyGame(
+        ctx.steamcmd,
+        serverId,
+        server.gameType,
+        installPath,
+        (message) => event.sender.send("steamcmd:progress", message),
+      );
+    },
+  );
+
+  // Bibliothèque Steam : le bouton Vérifier les fichiers est caché.
+  ipcMain.handle("steamcmd:installInfo", (_, serverId: string) => {
+    const installPath = ctx.getServerPath(serverId);
+    return {
+      steamLibrary: !!installPath && isSteamLibraryInstall(installPath),
+      // Page remontée pendant une vérification : elle retrouve l'état.
+      verifying: isVerifyingFiles(serverId),
+    };
   });
 
   ipcMain.handle("steamcmd:checkForUpdate", async () => {

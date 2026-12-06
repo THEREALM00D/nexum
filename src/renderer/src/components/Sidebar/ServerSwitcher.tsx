@@ -1,25 +1,13 @@
 import { useState } from "react";
-import {
-  Box,
-  Button,
-  ButtonBase,
-  Divider,
-  ListItemIcon,
-  ListItemText,
-  Menu,
-  MenuItem,
-  Tooltip,
-  Typography,
-} from "@mui/material";
+import { Box, Button, ButtonBase, Tooltip, Typography } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import CheckIcon from "@mui/icons-material/Check";
-import SettingsIcon from "@mui/icons-material/Settings";
 import { useTranslation } from "react-i18next";
 import { useServer } from "../../context/ServerContext";
 import type { Page } from "../../App";
 import LoadingSkeleton from "../common/LoadingSkeleton";
 import ServerTile from "../common/ServerTile";
 import StatusDot from "../common/StatusDot";
+import ServerSwitcherMenu from "./ServerSwitcherMenu";
 import { DEFAULT_GAME } from "../../games/registry";
 import { FOCUS_RING_SX, NEXUM } from "../../theme";
 
@@ -33,7 +21,6 @@ export default function ServerSwitcher({ onManage, collapsed }: Props) {
   const { t } = useTranslation();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
 
-  const open = Boolean(anchor);
   const handleOpen = (e: React.MouseEvent<HTMLElement>) =>
     setAnchor(e.currentTarget);
   const handleClose = () => setAnchor(null);
@@ -64,40 +51,12 @@ export default function ServerSwitcher({ onManage, collapsed }: Props) {
   const showStatus = !state.loaded || !!state.activeServer;
 
   const menu = (
-    <Menu
-      anchorEl={anchor}
-      open={open}
+    <ServerSwitcherMenu
+      anchor={anchor}
       onClose={handleClose}
-      slotProps={{ paper: { sx: { minWidth: 200 } } }}
-    >
-      {state.servers.length === 0 && (
-        <MenuItem disabled>
-          <ListItemText primary={t("sidebar.noServers")} />
-        </MenuItem>
-      )}
-      {state.servers.map((srv) => (
-        <MenuItem
-          key={srv.id}
-          selected={srv.id === state.activeServerId}
-          onClick={() => handleSelect(srv.id)}
-        >
-          <ListItemIcon>
-            <ServerTile name={srv.name} color={srv.color} />
-          </ListItemIcon>
-          <ListItemText primary={srv.name} />
-          {srv.id === state.activeServerId && (
-            <CheckIcon fontSize="small" sx={{ ml: 1, color: "primary.main" }} />
-          )}
-        </MenuItem>
-      ))}
-      <Divider />
-      <MenuItem onClick={handleManage}>
-        <ListItemIcon>
-          <SettingsIcon fontSize="small" />
-        </ListItemIcon>
-        <ListItemText primary={t("sidebar.manageServers")} />
-      </MenuItem>
-    </Menu>
+      onSelect={(id) => void handleSelect(id)}
+      onManage={handleManage}
+    />
   );
 
   if (collapsed) {

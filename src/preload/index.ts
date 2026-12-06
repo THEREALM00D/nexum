@@ -12,6 +12,9 @@ import type {
   ModInstallProgress,
   ModRegistry,
   RestartConfig,
+  BulkAction,
+  WatchdogEvent,
+  BulkRun,
   SelectFolderOptions,
   ServerArchiveImportChoice,
   SettingsImportChoice,
@@ -93,6 +96,10 @@ const api = {
       ipcRenderer.invoke("steamcmd:installGame", gameType, path),
     updateGame: () => ipcRenderer.invoke("steamcmd:updateGame"),
     checkForUpdate: () => ipcRenderer.invoke("steamcmd:checkForUpdate"),
+    verifyFiles: (serverId: string) =>
+      ipcRenderer.invoke("steamcmd:verifyFiles", serverId),
+    installInfo: (serverId: string) =>
+      ipcRenderer.invoke("steamcmd:installInfo", serverId),
     onProgress: (cb: (msg: string) => void) => {
       ipcRenderer.on("steamcmd:progress", (_e, msg) => cb(msg));
       return () => ipcRenderer.removeAllListeners("steamcmd:progress");
@@ -108,6 +115,23 @@ const api = {
     getJoinInfo: (serverId?: string) =>
       ipcRenderer.invoke("server:getJoinInfo", serverId),
     getPublicIp: () => ipcRenderer.invoke("server:getPublicIp"),
+    getCapabilities: (serverId: string) =>
+      ipcRenderer.invoke("server:capabilities", serverId),
+    saveNow: (serverId: string) =>
+      ipcRenderer.invoke("server:saveNow", serverId),
+    sendMessage: (serverId: string, message: string) =>
+      ipcRenderer.invoke("server:sendMessage", serverId, message),
+    kill: (serverId: string) => ipcRenderer.invoke("server:kill", serverId),
+    getWatchdogEvent: (serverId: string) =>
+      ipcRenderer.invoke("server:watchdogEvent", serverId),
+    dismissWatchdogEvent: (serverId: string) =>
+      ipcRenderer.invoke("server:dismissWatchdogEvent", serverId),
+    onWatchdog: (callback: (event: WatchdogEvent) => void) => {
+      const listener = (_event: IpcRendererEvent, event: WatchdogEvent) =>
+        callback(event);
+      ipcRenderer.on("server:watchdog", listener);
+      return () => ipcRenderer.removeListener("server:watchdog", listener);
+    },
     getStatuses: () => ipcRenderer.invoke("server:statuses"),
     getLaunchArgs: (serverId?: string) =>
       ipcRenderer.invoke("server:getLaunchArgs", serverId),
@@ -237,6 +261,21 @@ const api = {
     getRestart: () => ipcRenderer.invoke("schedule:getRestart"),
     setRestart: (cfg: RestartConfig) =>
       ipcRenderer.invoke("schedule:setRestart", cfg),
+  },
+  // Actions groupées (page Serveurs)
+  bulk: {
+    run: (action: BulkAction, warnPlayers: boolean, serverIds?: string[]) =>
+      ipcRenderer.invoke("bulk:run", action, warnPlayers, serverIds),
+    get: () => ipcRenderer.invoke("bulk:get"),
+    stopAfterCurrent: () => ipcRenderer.invoke("bulk:stopAfterCurrent"),
+    dismiss: () => ipcRenderer.invoke("bulk:dismiss"),
+    onlinePlayers: () => ipcRenderer.invoke("bulk:onlinePlayers"),
+    onChange: (callback: (run: BulkRun) => void) => {
+      const listener = (_event: IpcRendererEvent, run: BulkRun) =>
+        callback(run);
+      ipcRenderer.on("servers:bulk:changed", listener);
+      return () => ipcRenderer.removeListener("servers:bulk:changed", listener);
+    },
   },
   // Shell
   shell: {
@@ -469,6 +508,48 @@ const api = {
         saveDirectory,
       ),
   },
+  // Copier les mods et réglages d'un serveur ARK vers d'autres
+  arkCopy: {
+    preview: (request: unknown) =>
+      ipcRenderer.invoke("ark:copy:preview", request),
+    apply: (request: unknown) => ipcRenderer.invoke("ark:copy:apply", request),
+  },
+  // ServerAPI d'un serveur ARK (section des Essentiels)
+  arkServerApi: {
+    get: (serverId: string) => ipcRenderer.invoke("ark:serverApi", serverId),
+  },
+  // Copies des fichiers de config du jeu (onglet Configuration des Sauvegardes)
+  configBackup: {
+    getConfig: (serverId: string) =>
+      ipcRenderer.invoke("configBackup:getConfig", serverId),
+    setConfig: (serverId: string, settings: unknown) =>
+      ipcRenderer.invoke("configBackup:setConfig", serverId, settings),
+    list: (serverId: string) =>
+      ipcRenderer.invoke("configBackup:list", serverId),
+    files: (serverId: string) =>
+      ipcRenderer.invoke("configBackup:files", serverId),
+    create: (serverId: string) =>
+      ipcRenderer.invoke("configBackup:create", serverId),
+    restore: (serverId: string, id: string) =>
+      ipcRenderer.invoke("configBackup:restore", serverId, id),
+    delete: (serverId: string, id: string) =>
+      ipcRenderer.invoke("configBackup:delete", serverId, id),
+    diff: (serverId: string, id: string) =>
+      ipcRenderer.invoke("configBackup:diff", serverId, id),
+  },
+  // Profils des joueurs ARK : sauvegarde à part du monde (serverId explicite)
+  arkProfiles: {
+    getConfig: (serverId: string) =>
+      ipcRenderer.invoke("ark:profiles:getConfig", serverId),
+    setConfig: (serverId: string, config: unknown) =>
+      ipcRenderer.invoke("ark:profiles:setConfig", serverId, config),
+    list: (serverId: string) =>
+      ipcRenderer.invoke("ark:profiles:list", serverId),
+    backupNow: (serverId: string) =>
+      ipcRenderer.invoke("ark:profiles:backupNow", serverId),
+    restore: (serverId: string, eosId: string, versionId: string) =>
+      ipcRenderer.invoke("ark:profiles:restore", serverId, eosId, versionId),
+  },
   // Mods CurseForge d'un serveur ARK (serverId explicite)
   arkMods: {
     get: (serverId: string) => ipcRenderer.invoke("ark:mods:get", serverId),
@@ -480,6 +561,10 @@ const api = {
       ipcRenderer.invoke("ark:mods:takeFromArgs", serverId),
     search: (params: unknown) => ipcRenderer.invoke("ark:mods:search", params),
     categories: () => ipcRenderer.invoke("ark:mods:categories"),
+    cleanupPreview: (serverId: string) =>
+      ipcRenderer.invoke("ark:mods:cleanupPreview", serverId),
+    cleanup: (serverId: string) =>
+      ipcRenderer.invoke("ark:mods:cleanup", serverId),
   },
   // Enshrouded (serveur actif) — arguments de Nexum et groupes d'utilisateurs
   enshrouded: {
@@ -518,6 +603,7 @@ const api = {
   // App
   app: {
     getVersion: () => ipcRenderer.invoke("app:getVersion"),
+    getCpuCount: () => ipcRenderer.invoke("system:cpuCount"),
     getLaunchAtLogin: () => ipcRenderer.invoke("app:getLaunchAtLogin"),
     getCloseToTray: () => ipcRenderer.invoke("app:getCloseToTray"),
     setCloseToTray: (enabled: boolean) =>

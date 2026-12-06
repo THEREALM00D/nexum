@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { ArkModInfo } from "@shared/types";
 import { formatDay } from "../../../../../utils/format";
 import ModRow from "../../../../../components/mods/ModRow";
+import { ARK_CHIP_SX } from "../../../components/chipSx";
 
 interface Props {
   id: number;
@@ -65,7 +66,7 @@ export default function ArkModRow({
               label={t("arkMods.list.premium")}
               size="small"
               color="warning"
-              sx={{ typography: "micro", height: 18, px: 0.5 }}
+              sx={ARK_CHIP_SX}
             />
           )}
         </>

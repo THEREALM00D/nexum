@@ -2,14 +2,6 @@ export default {
   arkConfig: {
     title: "Configuration",
     subtitle: "GameUserSettings.ini, Game.ini et ligne de commande",
-    notice:
-      "Nom de session, mots de passe, PvE et RCON sont écrits dans GameUserSettings.ini ; carte, joueurs max, ports et BattlEye passent par la ligne de commande. Les autres réglages de l'INI se modifient à la main, serveur arrêté : le serveur réécrit le fichier à l'arrêt.",
-    groups: {
-      server: "Serveur",
-      access: "Accès et administration",
-      network: "Réseau",
-      advanced: "Avancé",
-    },
     maps: {
       TheIsland_WP: "The Island",
       TheCenter_WP: "The Center",
@@ -77,6 +69,11 @@ export default {
         label: "BattlEye",
         description:
           "Anti-triche. Désactivé : le serveur est lancé avec -NoBattlEye.",
+      },
+      useServerApi: {
+        label: "Lancer avec ServerAPI",
+        description:
+          "Le serveur est lancé par AsaApiLoader.exe, qui charge les plugins de ShooterGame/Binaries/Win64/ArkApi/Plugins. Désactivé : ArkAscendedServer.exe est lancé directement, sans plugin.",
       },
       saveDirectory: {
         label: "Dossier du monde (AltSaveDirectoryName)",

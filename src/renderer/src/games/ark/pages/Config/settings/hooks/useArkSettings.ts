@@ -80,7 +80,7 @@ export function useArkSettings() {
     [savedValues],
   );
 
-  const save = async () => {
+  const save = useCallback(async () => {
     const changes = Object.entries(edits).map(([id, value]) => ({ id, value }));
     if (changes.length === 0 || !serverId || failed) return;
     setSaving(true);
@@ -99,22 +99,61 @@ export function useArkSettings() {
     } finally {
       setSaving(false);
     }
-  };
+  }, [edits, serverId, failed, read, tabs, notify, t]);
 
-  return {
-    loading,
-    // Lecture échouée : rien à modifier, un enregistrement partirait d'un
-    // état vide.
-    locked: locked || failed,
-    running: locked,
-    saving,
-    unknown: saved.unknown,
-    isWritten: (id: string) => id in savedValues,
-    isEdited: (id: string) => id in edits,
-    valueOf,
-    setValue,
-    changeCount,
-    save,
-    discard: () => setEdits({}),
-  };
+  const isWritten = useCallback(
+    (id: string) => id in savedValues,
+    [savedValues],
+  );
+  const isEdited = useCallback((id: string) => id in edits, [edits]);
+  const discard = useCallback(() => setEdits({}), []);
+  /** Retire la modification d'un réglage : la valeur enregistrée revient. */
+  const revert = useCallback(
+    (id: string) =>
+      setEdits((current) => {
+        if (!(id in current)) return current;
+        const copy = { ...current };
+        delete copy[id];
+        return copy;
+      }),
+    [],
+  );
+
+  // Objet stable : c'est la valeur du contexte de la page (Essentiels et
+  // Réglages de jeu, en memo) ; recréé à chaque rendu, un simple changement
+  // d'onglet re-rendait les deux onglets masqués.
+  return useMemo(
+    () => ({
+      loading,
+      // Lecture échouée : rien à modifier, un enregistrement partirait d'un
+      // état vide.
+      locked: locked || failed,
+      running: locked,
+      saving,
+      unknown: saved.unknown,
+      isWritten,
+      isEdited,
+      valueOf,
+      setValue,
+      changeCount,
+      save,
+      discard,
+      revert,
+    }),
+    [
+      loading,
+      locked,
+      failed,
+      saving,
+      saved.unknown,
+      isWritten,
+      isEdited,
+      valueOf,
+      setValue,
+      changeCount,
+      save,
+      discard,
+      revert,
+    ],
+  );
 }

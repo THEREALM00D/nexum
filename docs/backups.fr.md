@@ -44,6 +44,7 @@ Vous pouvez choisir un autre dossier (disque externe, NAS) via le bouton **dossi
 Le champ **Sauvegardes à conserver** définit combien de backups sont gardés. Quand le nombre est dépassé, les plus anciennes sont supprimées automatiquement.
 
 - `0` : pas de rotation, tout est conservé
+- jusqu'à `1000`
 - `10` (défaut) : garde les 10 plus récentes
 
 Les sauvegardes faites **avant une mise à jour** (voir plus bas) sont comptées à part : avec `10`, Nexum garde les 10 dernières sauvegardes normales **et** les 10 dernières d'avant mise à jour. Une série de sauvegardes automatiques ne fait donc jamais disparaître la copie du monde d'avant le patch.
@@ -126,6 +127,55 @@ Bouton **Restaurer** sur chaque sauvegarde :
 ### Supprimer
 
 Bouton **Supprimer** sur chaque sauvegarde — confirmation requise.
+
+## Fichiers de configuration
+
+L'onglet **Configuration** de la page Sauvegardes (tous les jeux) garde des copies des fichiers de config du jeu, à part du monde :
+
+| Jeu                    | Fichiers                                                    |
+| ---------------------- | ----------------------------------------------------------- |
+| Palworld               | `PalWorldSettings.ini`, `GameUserSettings.ini`              |
+| ARK                    | `GameUserSettings.ini`, `Game.ini`                          |
+| Astroneer              | `AstroServerSettings.ini`, `Engine.ini`                     |
+| RuneScape: Dragonwilds | `DedicatedServer.ini`                                       |
+| Enshrouded             | `enshrouded_server.json`                                    |
+| Valheim                | listes admin, bannis et autorisés, dossier `BepInEx/config` |
+
+Une copie n'est faite que si un fichier a changé depuis la dernière : les copies restent petites et chacune correspond à un vrai changement. Activé par défaut :
+
+- **Sauvegarde automatique** : toutes les heures pendant que le serveur tourne (mêmes choix que la sauvegarde du monde).
+- **Sauvegarder avant chaque enregistrement** : quand Nexum écrit un fichier de config du jeu (réglages, listes, réglages d'un mod, reprise d'une ligne de lancement, copie vers d'autres serveurs ARK…, celle-ci même option décochée). Une copie par enregistrement, même quand plusieurs fichiers sont écrits. Pour Valheim, les réglages de la page Configuration sont des arguments de lancement, pas un fichier : ce sont les listes (administrateurs, bannis, autorisés) et les réglages des mods qui créent une copie.
+- **Sauvegarder avant chaque démarrage** : le jeu, une mise à jour ou un mod réécrit souvent sa config au démarrage.
+- **Sauvegardes à conserver** : 20 par défaut (de 1 à 100), toutes raisons confondues.
+
+Chaque copie affiche sa date, sa raison (**Avant enregistrement**, **Avant démarrage**, **Avant restauration**), les fichiers modifiés depuis la copie précédente et sa taille.
+
+- **Comparer** : compare la copie aux fichiers actuels, fichier par fichier. **− Avant** (en rouge) : ce que la copie contient ; **+ Maintenant** (en vert) : ce qu'il y a aujourd'hui. Seules les lignes modifiées sont affichées, avec deux lignes autour. Les listes de Valheim et les réglages des mods ont un nom lisible (« Liste des administrateurs », « Mod · nom.cfg »). Les mots de passe sont masqués.
+- **Restaurer** (serveur arrêté) : remet les fichiers de la copie. La configuration actuelle est d'abord sauvegardée, et chaque fichier garde une copie `.backup`. Un fichier absent de la copie est laissé tel quel.
+- **Supprimer** : retire une copie.
+
+Les copies sont dans `<dossier de sauvegarde>\config\`.
+
+## ARK : profils des joueurs
+
+Le niveau, l'expérience et les engrammes d'un joueur sont dans son propre fichier de profil (`<EOS ID>.arkprofile`), à côté du monde. Pour réparer un seul joueur (bug, transfert raté) sans faire reculer tout le monde, la page Sauvegardes d'ARK a un onglet **Profils des joueurs**, à côté de **Monde**.
+
+### Réglages
+
+- **Sauvegarde des profils** : intervalle, les mêmes choix que la sauvegarde du monde, **Désactivée** par défaut. Tourne pendant que le serveur est lancé, et aussi quelques secondes après la déconnexion d'un joueur (le jeu écrit alors le profil ; demande RCON, par lequel Nexum voit qui est en ligne).
+- Seuls les profils qui ont **changé** depuis leur dernière sauvegarde sont copiés : un joueur qui n'a pas joué garde ses anciennes versions au lieu de remplir la liste de copies identiques.
+- **Sauvegardes à garder par joueur** : de 1 à 100, 10 par défaut.
+- **Annoncer chaque sauvegarde en jeu** : un court message dans le chat (RCON) après une sauvegarde planifiée ou **Sauvegarder maintenant**, pas après une déconnexion.
+
+Chaque version contient le `.arkprofile` du joueur, son `.arktributetribe` et le fichier `.arktribe` de sa tribu, copiés tels quels dans `<dossier de sauvegarde>\player-profiles\<dossier du monde>\<carte>\<EOS ID>\<date>\` (`SavedArks`, ou le champ **Dossier du monde**). Les profils sont propres à chaque monde : une autre carte ou un autre dossier du monde affiche ses propres joueurs.
+
+### Restaurer un joueur
+
+La liste affiche chaque joueur (nom, nom du survivant, EOS ID) avec son nombre de sauvegardes ; recherche par nom ou ID. Dépliez un joueur, puis cliquez sur **Restaurer** sur une version, **serveur arrêté** (il réécrirait le profil sinon).
+
+- Le niveau, l'expérience et les engrammes reviennent à cette version.
+- Le personnage dans le monde, son inventaire, la tribu et les autres joueurs ne changent pas : ils font partie de la sauvegarde du monde. Le fichier de tribu est gardé dans chaque version pour référence mais jamais restauré, car tous les membres le partagent.
+- Le profil actuel est d'abord sauvegardé (même si le jeu vient de l'écrire), pour pouvoir revenir en arrière.
 
 ## Bonnes pratiques
 

@@ -1,5 +1,6 @@
 import { getLanguage } from "./language";
 import type { ConsoleSignal } from "../server/windowsCtrlC";
+import type { BulkAction, CpuPriority } from "../../shared/types";
 
 // Textes écrits par le main dans les logs d'un serveur et dans le journal
 // d'installation, dans la langue de l'interface au moment où la ligne est
@@ -7,6 +8,12 @@ import type { ConsoleSignal } from "../server/windowsCtrlC";
 // Le préfixe `[Manager]` n'est pas traduit : la page Logs s'en sert pour
 // colorer les lignes de Nexum. `EN` a le type de `FR` : une clé oubliée ne
 // compile pas.
+
+/** Taille lisible dans une ligne de log (Ko sous 1 Mo, une décimale). */
+const sizeText = (bytes: number, locale: string, kilo: string, mega: string) =>
+  bytes < 1024 * 1024
+    ? `${Math.max(1, Math.round(bytes / 1024)).toLocaleString(locale)} ${kilo}`
+    : `${(Math.round((bytes / 1024 / 1024) * 10) / 10).toLocaleString(locale)} ${mega}`;
 
 const FR = {
   // Démarrage / arrêt (ServerManager)
@@ -32,6 +39,8 @@ const FR = {
   consoleClosed: (hex: string) =>
     `Le serveur a été fermé depuis sa console (${hex} : CTRL+C, CTRL+Pause ou fermeture de la fenêtre), pas par Nexum.`,
   processError: (msg: string) => `Erreur du processus : ${msg}`,
+  launcherExited:
+    "Le serveur s'est arrêté sans que Nexum le demande. ServerAPI ne transmet pas le code de sortie du jeu : l'arrêt est traité comme un plantage.",
   announceSent: (msg: string) => `Annonce envoyée : ${msg}`,
   saving: "Sauvegarde en cours...",
   saved: "Sauvegarde terminée.",
@@ -44,6 +53,52 @@ const FR = {
   notResponding: "Le processus ne répond pas, arrêt forcé via taskkill...",
   waitingGraceful: (s: number) => `Attente de l'arrêt propre (${s} s)...`,
   forceKill: "Arrêt forcé via taskkill...",
+  cpuPriorityNames: {
+    low: "Basse",
+    belowNormal: "Sous la normale",
+    normal: "Normale",
+    aboveNormal: "Au-dessus de la normale",
+    high: "Haute",
+  } as Record<CpuPriority, string>,
+  processTuningApplied: (
+    priority: string,
+    cores: string | null,
+    processes: number,
+  ) =>
+    `Processeur : priorité ${priority}, ${cores === null ? "tous les cœurs" : `cœurs ${cores}`} (${processes} processus).`,
+  processTuningReset: (processes: number) =>
+    `Processeur : priorité Normale et tous les cœurs remis (${processes} processus, réglés avant par Nexum ou un autre outil).`,
+  processTuningFailed: (reason: string) =>
+    `Priorité et cœurs du processeur non appliqués (serveur lancé en administrateur ou par un autre utilisateur ?) : ${reason}`,
+  arkProfilesSaved: (count: number) =>
+    `Profils des joueurs sauvegardés : ${count} (les profils inchangés ne sont pas recopiés).`,
+  arkProfilesFailed: (reason: string) =>
+    `Sauvegarde des profils des joueurs impossible : ${reason}`,
+  arkProfileRestored: (name: string, date: string, previousKept: boolean) =>
+    `Profil de ${name} restauré (version du ${date}).${previousKept ? " Le profil d'avant a été sauvegardé." : ""}`,
+  arkProfilesAnnounce: "Profils des joueurs sauvegardés.",
+  configBackupRestored: (date: string) =>
+    `Configuration du jeu restaurée (sauvegarde du ${date}). La configuration d'avant a été sauvegardée.`,
+  /** Vue des différences : secret masqué qui a changé. */
+  secretChanged: "modifié",
+  configBackupFailed: (reason: string) =>
+    `Sauvegarde de la configuration du jeu impossible : ${reason}`,
+  arkModsCleaned: (mods: number, megabytes: number) =>
+    `Dossier des mods nettoyé, ${megabytes.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} Mo libérés${mods > 0 ? ` (${mods} mod${mods > 1 ? "s" : ""} hors liste : le serveur ${mods > 1 ? "les retéléchargera s'ils reviennent" : "le retéléchargera s'il revient"} dans la liste)` : ""}.`,
+  stuckStartKilled: (minutes: number, attempt: number, max: number) =>
+    `Le serveur n'a pas fini de démarrer après ${minutes} min (pas de ligne « prêt » dans son log) : arrêt forcé, relance dans 10 s (essai ${attempt} sur ${max}).`,
+  stuckStartRestarted: (attempt: number, max: number) =>
+    `Relancé automatiquement après un démarrage bloqué (tentative ${attempt}/${max}).`,
+  ramLimitGaveUp: (limitGb: number, max: number, hours: number) =>
+    `RAM du serveur encore au-dessus de ${limitGb} Go, déjà redémarré ${max} fois pour ça en ${hours} h : plus de redémarrage automatique pour la RAM pendant quelques heures. Cherchez la cause (mods, fuite de mémoire) ou relevez la limite.`,
+  stuckStartGaveUp: (minutes: number, max: number) =>
+    `Le serveur n'a pas fini de démarrer après ${minutes} min, déjà relancé ${max} fois en 30 min : arrêt forcé, plus de relance automatique.`,
+  ramLimitExceeded: (ramGb: number, limitGb: number, warned: boolean) =>
+    `RAM du serveur au-dessus de ${limitGb} Go pendant 5 minutes (${ramGb.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} Go) : ${warned ? "redémarrage avec annonces aux joueurs." : "redémarrage."}`,
+  killRequested:
+    "Arrêt forcé demandé depuis le Dashboard, sans annonce ni sauvegarde.",
+  saveNowRequested: "Sauvegarde du monde demandée depuis le Dashboard...",
+  saveNowDone: "Monde sauvegardé.",
   gracefulSignal: (signal: ConsoleSignal) =>
     `Envoi d'un arrêt propre (${signal === "ctrlBreak" ? "CTRL+Pause" : "CTRL+C"})...`,
   stoppingAdopted: "Arrêt du processus adopté...",
@@ -67,7 +122,7 @@ const FR = {
     `Relancé automatiquement après un plantage (tentative ${attempt}/${max}).`,
   autoRestartFailed: (err: string) => `Relance automatique impossible : ${err}`,
   autoRestartGaveUp: (max: number, minutes: number) =>
-    `Relance automatique abandonnée : ${max} plantages en moins de ${minutes} min. Consultez les logs des sessions plantées, puis démarrez le serveur à la main.`,
+    `Relance automatique abandonnée : ${max} relances automatiques (plantage ou démarrage bloqué) en moins de ${minutes} min. Consultez les logs des sessions précédentes, puis démarrez le serveur à la main.`,
 
   // Vérifications au démarrage
   gameUpToDate: (build: string) => `Serveur à jour (build ${build}).`,
@@ -110,9 +165,56 @@ const FR = {
 
   // Redémarrage planifié
   // Annonce envoyée aux joueurs (pas une ligne de log) quand le message du
-  // redémarrage planifié est vide. Même texte en placeholder côté renderer
-  // (`schedule.messageDefault`).
-  restartAnnounceDefault: "Le serveur va redémarrer dans {minutes} minutes",
+  // redémarrage planifié est vide. Même texte, avec {minutes}, en
+  // placeholder côté renderer (`schedule.messageDefault`).
+  restartAnnounce: (minutes: number) =>
+    minutes === 1
+      ? "Le serveur va redémarrer dans 1 minute"
+      : `Le serveur va redémarrer dans ${minutes} minutes`,
+  // Idem quand une mise à jour du jeu est trouvée pendant que le serveur tourne.
+  updateAnnounce: (minutes: number) =>
+    minutes === 1
+      ? "Mise à jour du jeu : le serveur va redémarrer dans 1 minute"
+      : `Mise à jour du jeu : le serveur va redémarrer dans ${minutes} minutes`,
+  restartCountdownStarted: (time: string) =>
+    `Redémarrage planifié à ${time} : annonces aux joueurs en cours.`,
+  restartCancelled:
+    "Redémarrage planifié annulé : le serveur a été arrêté ou relancé entre-temps, ou la planification a changé.",
+  updateCountdownStarted: (time: string) =>
+    `Mise à jour du jeu : redémarrage à ${time}, annonces aux joueurs en cours.`,
+  updateRestartCancelled:
+    "Redémarrage pour la mise à jour annulé : le serveur a été arrêté ou relancé entre-temps, ou la vérification a été désactivée.",
+  updateRetryPaused: (build: string) =>
+    `La mise à jour vers le build ${build} a échoué : pas de nouvel essai automatique pendant que le serveur tourne (il reprendra pour un build plus récent, au redémarrage planifié si « Mettre à jour le jeu au moment du redémarrage » est coché, ou au prochain lancement de Nexum).`,
+  updateFoundWhileRunning: (from: string, to: string, minutes: number) =>
+    `Mise à jour du jeu disponible (build ${from} → ${to}) : redémarrage dans ${minutes} min.`,
+  bulkStepFailed: (reason: string) =>
+    `Échec de l'action sur tous les serveurs : ${reason}`,
+  // Action groupée de la page Serveurs, dans la session de chaque serveur visé.
+  bulkActionStarted: (action: BulkAction) =>
+    `Action sur tous les serveurs : ${
+      {
+        startAll: "démarrer tous les serveurs",
+        restartRunning: "redémarrer les serveurs en ligne",
+        stopAll: "arrêter tous les serveurs",
+        updateStopped: "mettre à jour les serveurs arrêtés",
+        stopUpdateRestartAll: "arrêter, mettre à jour et redémarrer tout",
+      }[action]
+    }.`,
+  wildDinosDone:
+    "Créatures sauvages renouvelées (DestroyWildDinos) : elles réapparaissent selon les réglages actuels.",
+  wildDinosFailed: (reason: string) =>
+    `Renouvellement des créatures sauvages impossible : ${reason}`,
+  wildDinosNoRcon:
+    "Renouvellement des créatures sauvages ignoré : RCON est désactivé.",
+  serverApiPlugins: (
+    version: string | null,
+    loaded: number,
+    failed: string[],
+  ) =>
+    `ServerAPI${version ? ` ${version}` : ""} : ${loaded} plugin${loaded > 1 ? "s" : ""} chargé${loaded > 1 ? "s" : ""}${failed.length > 0 ? `, ${failed.length} en échec : ${failed.join(", ")}. Le détail est dans ShooterGame/Binaries/Win64/logs.` : "."}`,
+  serverApiNoReport:
+    "ServerAPI n'a pas fini de charger ses plugins après 5 min : voir ses logs dans ShooterGame/Binaries/Win64/logs.",
   // Nom d'un serveur Valheim tant que l'utilisateur n'en a pas choisi
   // (`ServerConfigStore`), visible dans la liste des serveurs du jeu.
   valheimDefaultServerName: "Serveur Valheim - hébergé par Nexum",
@@ -123,8 +225,8 @@ const FR = {
   gameUpToDateRestart: "Jeu à jour : simple redémarrage.",
   updateBackupFailed: (err: string) =>
     `Le serveur a redémarré sur la version installée, sans mise à jour : ${err}`,
-  updatedByScheduledRestart: (from: string, to: string) =>
-    `Jeu mis à jour par le redémarrage planifié (build ${from} → ${to}).`,
+  gameUpdated: (from: string, to: string) =>
+    `Jeu mis à jour (build ${from} → ${to}).`,
   updateFailed: (err: string) =>
     `Échec de la mise à jour du jeu, le serveur a redémarré sur la version installée : ${err}`,
   scheduledRestartWithUpdate: (from: string, to: string) =>
@@ -148,6 +250,10 @@ const FR = {
   installingApp: (appId: string | number, path: string) =>
     `Installation de l'application ${appId} dans : ${path}`,
   serverInstalled: "Serveur installé / mis à jour.",
+  verifyingFiles: "Vérification des fichiers du serveur (sans mise à jour)…",
+  filesIntact: "Fichiers vérifiés : tous les fichiers sont intacts.",
+  filesRepaired: (files: number, bytes: number) =>
+    `Fichiers vérifiés : ${files} fichier${files > 1 ? "s" : ""} abîmé${files > 1 ? "s" : ""} retéléchargé${files > 1 ? "s" : ""} (${sizeText(bytes, "fr-FR", "Ko", "Mo")}). Le serveur est prêt.`,
   manifestDeniedRetry:
     "Steam refuse la liste des fichiers de la version installée (installée par un autre outil ?). Nouvel essai en vérifiant les fichiers déjà présents : cette fois, c'est plus long.",
 };
@@ -174,6 +280,8 @@ const EN: typeof FR = {
   consoleClosed: (hex) =>
     `The server was closed from its console (${hex}: CTRL+C, CTRL+Break or closing the window), not by Nexum.`,
   processError: (msg) => `Process error: ${msg}`,
+  launcherExited:
+    "The server stopped without Nexum asking it to. ServerAPI doesn't pass on the game's exit code: the stop is treated as a crash.",
   announceSent: (msg) => `Announcement sent: ${msg}`,
   saving: "Saving...",
   saved: "Save complete.",
@@ -187,6 +295,47 @@ const EN: typeof FR = {
     "The process isn't responding, forcing it to stop (taskkill)...",
   waitingGraceful: (s) => `Waiting for a clean shutdown (${s} s)...`,
   forceKill: "Forcing the stop (taskkill)...",
+  cpuPriorityNames: {
+    low: "Low",
+    belowNormal: "Below normal",
+    normal: "Normal",
+    aboveNormal: "Above normal",
+    high: "High",
+  },
+  processTuningApplied: (priority, cores, processes) =>
+    `Processor: ${priority} priority, ${cores === null ? "all cores" : `cores ${cores}`} (${processes} process${processes > 1 ? "es" : ""}).`,
+  processTuningReset: (processes) =>
+    `Processor: Normal priority and all cores restored (${processes} process${processes > 1 ? "es" : ""}, set earlier by Nexum or another tool).`,
+  processTuningFailed: (reason) =>
+    `CPU priority and cores not applied (server started as administrator or by another user?): ${reason}`,
+  arkProfilesSaved: (count) =>
+    `Player profiles backed up: ${count} (unchanged profiles aren't copied again).`,
+  arkProfilesFailed: (reason) =>
+    `Couldn't back up the player profiles: ${reason}`,
+  arkProfileRestored: (name, date, previousKept) =>
+    `${name}'s profile restored (version from ${date}).${previousKept ? " The previous profile was backed up." : ""}`,
+  arkProfilesAnnounce: "Player profiles backed up.",
+  configBackupRestored: (date) =>
+    `Game configuration restored (backup from ${date}). The previous configuration was backed up.`,
+  secretChanged: "changed",
+  configBackupFailed: (reason) =>
+    `Couldn't back up the game configuration: ${reason}`,
+  arkModsCleaned: (mods, megabytes) =>
+    `Mods folder cleaned, ${megabytes.toLocaleString("en-US", { maximumFractionDigits: 1 })} MB freed${mods > 0 ? ` (${mods} mod${mods > 1 ? "s" : ""} not in the list: the server downloads ${mods > 1 ? "them again if they come" : "it again if it comes"} back to the list)` : ""}.`,
+  stuckStartKilled: (minutes, attempt, max) =>
+    `The server hadn't finished starting after ${minutes} min (no "ready" line in its log): forced stop, restart in 10 s (attempt ${attempt} of ${max}).`,
+  stuckStartRestarted: (attempt, max) =>
+    `Restarted automatically after a stuck start (attempt ${attempt}/${max}).`,
+  ramLimitGaveUp: (limitGb, max, hours) =>
+    `Server RAM still above ${limitGb} GB, already restarted ${max} times for it in ${hours} h: no more automatic restart for RAM for a few hours. Look for the cause (mods, memory leak) or raise the limit.`,
+  stuckStartGaveUp: (minutes, max) =>
+    `The server hadn't finished starting after ${minutes} min, already restarted ${max} times in 30 min: forced stop, no more automatic restart.`,
+  ramLimitExceeded: (ramGb, limitGb, warned) =>
+    `Server RAM above ${limitGb} GB for 5 minutes (${ramGb.toLocaleString("en-US", { maximumFractionDigits: 1 })} GB): ${warned ? "restarting with player warnings." : "restarting."}`,
+  killRequested:
+    "Forced stop requested from the Dashboard, without warning or saving.",
+  saveNowRequested: "World save requested from the Dashboard...",
+  saveNowDone: "World saved.",
   gracefulSignal: (signal: ConsoleSignal) =>
     `Sending a clean stop signal (${signal === "ctrlBreak" ? "CTRL+Break" : "CTRL+C"})...`,
   stoppingAdopted: "Stopping the adopted process...",
@@ -206,7 +355,7 @@ const EN: typeof FR = {
     `Restarted automatically after a crash (attempt ${attempt}/${max}).`,
   autoRestartFailed: (err) => `Automatic restart failed: ${err}`,
   autoRestartGaveUp: (max, minutes) =>
-    `Automatic restart stopped: ${max} crashes in less than ${minutes} min. Check the logs of the crashed sessions, then start the server manually.`,
+    `Automatic restart stopped: ${max} automatic restarts (crash or stuck start) in less than ${minutes} min. Check the logs of the previous sessions, then start the server manually.`,
 
   gameUpToDate: (build) => `Server up to date (build ${build}).`,
   gameUpdateAvailable: (installed, latest) =>
@@ -243,7 +392,45 @@ const EN: typeof FR = {
   backupRconHint:
     "Enable RCON (Config page) so Nexum makes the server save right before.",
 
-  restartAnnounceDefault: "The server will restart in {minutes} minutes",
+  restartAnnounce: (minutes) =>
+    minutes === 1
+      ? "The server will restart in 1 minute"
+      : `The server will restart in ${minutes} minutes`,
+  updateAnnounce: (minutes) =>
+    minutes === 1
+      ? "Game update: the server will restart in 1 minute"
+      : `Game update: the server will restart in ${minutes} minutes`,
+  restartCountdownStarted: (time) =>
+    `Scheduled restart at ${time}: warning players.`,
+  restartCancelled:
+    "Scheduled restart cancelled: the server was stopped or restarted in the meantime, or the schedule changed.",
+  updateCountdownStarted: (time) =>
+    `Game update: restart at ${time}, warning players.`,
+  updateRestartCancelled:
+    "Restart for the update cancelled: the server was stopped or restarted in the meantime, or the check was turned off.",
+  updateRetryPaused: (build) =>
+    `The update to build ${build} failed: no new automatic attempt while the server runs (it resumes for a newer build, at the scheduled restart if "Update the game at restart time" is on, or the next time Nexum starts).`,
+  updateFoundWhileRunning: (from, to, minutes) =>
+    `Game update available (build ${from} → ${to}): restarting in ${minutes} min.`,
+  bulkStepFailed: (reason) => `Action on all servers failed: ${reason}`,
+  bulkActionStarted: (action) =>
+    `Action on all servers: ${
+      {
+        startAll: "start all servers",
+        restartRunning: "restart running servers",
+        stopAll: "stop all servers",
+        updateStopped: "update stopped servers",
+        stopUpdateRestartAll: "stop, update and restart all",
+      }[action]
+    }.`,
+  wildDinosDone:
+    "Wild creatures renewed (DestroyWildDinos): they respawn with the current settings.",
+  wildDinosFailed: (reason) => `Couldn't renew the wild creatures: ${reason}`,
+  wildDinosNoRcon: "Wild creatures not renewed: RCON is disabled.",
+  serverApiPlugins: (version, loaded, failed) =>
+    `ServerAPI${version ? ` ${version}` : ""}: ${loaded} plugin${loaded === 1 ? "" : "s"} loaded${failed.length > 0 ? `, ${failed.length} failed: ${failed.join(", ")}. Details are in ShooterGame/Binaries/Win64/logs.` : "."}`,
+  serverApiNoReport:
+    "ServerAPI hadn't finished loading its plugins after 5 min: see its logs in ShooterGame/Binaries/Win64/logs.",
   valheimDefaultServerName: "Valheim Server - hosted by Nexum",
   autoUpdateSkippedSteam:
     "Automatic update skipped: the server was installed through the Steam library, Steam updates it.",
@@ -252,8 +439,7 @@ const EN: typeof FR = {
   gameUpToDateRestart: "Game up to date: plain restart.",
   updateBackupFailed: (err) =>
     `The server restarted on the installed version, without updating: ${err}`,
-  updatedByScheduledRestart: (from, to) =>
-    `Game updated by the scheduled restart (build ${from} → ${to}).`,
+  gameUpdated: (from, to) => `Game updated (build ${from} → ${to}).`,
   updateFailed: (err) =>
     `Game update failed, the server restarted on the installed version: ${err}`,
   scheduledRestartWithUpdate: (from, to) =>
@@ -272,6 +458,10 @@ const EN: typeof FR = {
   steamCmdInstalled: "SteamCMD installed successfully.",
   installingApp: (appId, path) => `Installing app ${appId} to: ${path}`,
   serverInstalled: "Server installed/updated successfully!",
+  verifyingFiles: "Verifying the server files (no update)…",
+  filesIntact: "Files verified: all files are intact.",
+  filesRepaired: (files, bytes) =>
+    `Files verified: ${files} damaged file${files > 1 ? "s" : ""} downloaded again (${sizeText(bytes, "en-US", "KB", "MB")}). The server is ready.`,
   manifestDeniedRetry:
     "Steam refuses the file list of the installed version (installed by another tool?). Trying again by checking the files already there: this takes longer.",
 };

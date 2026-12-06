@@ -13,7 +13,7 @@ import {
   setManifestAside,
   settleAsideManifest,
 } from "./deniedManifest";
-import { runAppUpdate } from "./appUpdate";
+import { runAppUpdate, type AppUpdateTarget } from "./appUpdate";
 
 /** AppId Steam du serveur dédié de chaque jeu (téléchargeable en anonyme). */
 export const STEAM_APP_IDS: Record<GameType, string> = {
@@ -110,6 +110,11 @@ export class SteamCMD {
     onProgress: (msg: string) => void,
   ): Promise<{ success: boolean; error?: string }> {
     return this.runInstall(STEAM_APP_IDS[gameType], installPath, onProgress);
+  }
+
+  /** Ce qu'il faut à `runAppUpdate` pour ce jeu (vérification des fichiers). */
+  updateTarget(appId: string): AppUpdateTarget {
+    return { exe: this.exe, steamcmdDir: this.steamcmdDir, appId };
   }
 
   private async runInstall(

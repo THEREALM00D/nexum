@@ -58,13 +58,16 @@ export default function BackupList({
         <>
           <Stack
             direction="row"
+            useFlexGap
+            spacing={1.5}
             sx={{
               alignItems: "center",
               justifyContent: "space-between",
+              flexWrap: "wrap",
               mb: 1.5,
             }}
           >
-            <LoadingSkeleton loading={loading}>
+            <LoadingSkeleton loading={loading} sx={{ flex: 1 }}>
               <SectionTitle>
                 {t("backup.list.title", { count: backups.length })}
               </SectionTitle>

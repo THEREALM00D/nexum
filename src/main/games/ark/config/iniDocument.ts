@@ -12,6 +12,7 @@ import {
   entryOf,
   normalize,
   parseLine,
+  sectionEnd,
   type IniEntry,
   type Line,
 } from "./iniLine";
@@ -64,6 +65,13 @@ export class IniDocument {
     return this.entryLines(section)
       .filter((position) => baseKey(this.lines[position].key ?? "") === wanted)
       .map((position) => this.valueAt(position));
+  }
+
+  /** Lignes d'entrée d'une section, telles qu'écrites. */
+  entryTexts(section: string): string[] {
+    return this.entryLines(section).map(
+      (position) => this.lines[position].text,
+    );
   }
 
   /** Sections du fichier (casse de la 1re occurrence, sans doublon). */
@@ -141,6 +149,21 @@ export class IniDocument {
     this.lines.splice(first, 1, ...replacement);
   }
 
+  /** Remplace les entrées d'une section, sauf les clés de base que `keep` garde. */
+  replaceSection(
+    section: string,
+    texts: string[],
+    keep: (key: string) => boolean,
+  ): void {
+    this.removePositions(
+      this.entryLines(section).filter(
+        (position) => !keep(baseKey(this.lines[position].key ?? "")),
+      ),
+    );
+    const added = texts.filter((text) => !keep(baseKey(entryOf(text).key)));
+    if (added.length > 0) this.insert(section, added);
+  }
+
   private removePositions(positions: number[]): void {
     // Du bas vers le haut : retirer une ligne ne décale pas les suivantes.
     const descending = [...positions].sort((left, right) => right - left);
@@ -152,17 +175,8 @@ export class IniDocument {
   /** Ajoute des lignes à la fin de la dernière section `section`, ou crée la section. */
   private insert(section: string, texts: string[]): void {
     const wanted = normalize(section);
-    let lastHeader = -1;
-    this.lines.forEach((line, position) => {
-      if (
-        line.key === null &&
-        line.section === wanted &&
-        SECTION_RE.test(line.text)
-      ) {
-        lastHeader = position;
-      }
-    });
-    if (lastHeader === -1) {
+    const end = sectionEnd(this.lines, wanted);
+    if (end === -1) {
       if (this.lines.length > 0 && this.lines.at(-1)?.text.trim() !== "") {
         this.lines.push({
           text: "",
@@ -173,17 +187,6 @@ export class IniDocument {
       this.lines.push(parseLine(`[${section}]`, ""));
       for (const text of texts) this.lines.push(parseLine(text, wanted));
       return;
-    }
-    // Après la dernière entrée de ce bloc (avant les lignes vides finales).
-    let end = lastHeader;
-    for (
-      let position = lastHeader + 1;
-      position < this.lines.length;
-      position += 1
-    ) {
-      const line = this.lines[position];
-      if (line.section !== wanted || SECTION_RE.test(line.text)) break;
-      if (line.text.trim() !== "") end = position;
     }
     this.lines.splice(
       end + 1,

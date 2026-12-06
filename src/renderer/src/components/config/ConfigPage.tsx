@@ -49,24 +49,13 @@ interface ConfigPageProps {
   lockWhileRunning?: boolean;
   /** Bloc d'information propre au jeu, affiché sous le titre. */
   notice?: ReactNode;
-  /**
-   * Contenu seul, sans `FormPage` ni en-tête : la page du jeu les fournit
-   * avec ses onglets (ARK). Une seule barre d'onglets pour toute la page,
-   * sinon celle d'un onglet masqué se mesurait à 0 px et décalait à
-   * l'affichage.
-   */
-  embedded?: boolean;
   /** Largeur de la page (FormPage, 720 px par défaut). */
   width?: number;
-  /** Relecture du fichier (sans saisie en cours) quand cette valeur change. */
-  reloadKey?: unknown;
-  /** Après un enregistrement réussi (ARK : les autres onglets relisent). */
-  onSaved?: () => void;
 }
 
 /**
  * Page de config .ini data-driven (groupes de champs, recherche,
- * expand/collapse) — partagée entre Palworld, Astroneer, Dragonwilds et ARK, qui
+ * expand/collapse) — partagée entre Palworld, Astroneer et Dragonwilds, qui
  * ne diffèrent que par le service de lecture/écriture, les clés i18n et
  * quelques options (preset Palworld, verrou serveur lancé).
  */
@@ -81,10 +70,7 @@ export default function ConfigPage({
   onFieldChange,
   lockWhileRunning,
   notice,
-  embedded,
   width,
-  reloadKey,
-  onSaved,
 }: ConfigPageProps) {
   const { t } = useTranslation();
   const { state } = useServer();
@@ -100,7 +86,6 @@ export default function ConfigPage({
         const res = await writeConfig(value);
         if (res.success) {
           markClean();
-          onSaved?.();
           setSaved(true);
           setTimeout(() => setSaved(false), SAVE_FLASH_MS);
         } else
@@ -121,7 +106,6 @@ export default function ConfigPage({
         form.setFieldValue(key as never, val as never),
       ),
     lockWhileRunning,
-    reloadKey,
   );
 
   if (!state.serverPath) {
@@ -143,7 +127,6 @@ export default function ConfigPage({
 
   return (
     <PageFrame
-      embedded={embedded}
       width={width}
       header={
         <PageHeader

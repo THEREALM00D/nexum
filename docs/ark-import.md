@@ -28,19 +28,20 @@ You can edit the line before saving.
 
 The summary shows what Nexum will use:
 
-| On the launch line                                          | In Nexum                                                         |
-| ----------------------------------------------------------- | ---------------------------------------------------------------- |
-| Map (`TheIsland_WP`, modded map…)                           | **Configuration → General**, Map                                 |
-| `?Port=` or `-port=`, `?QueryPort=`, `?RCONPort=`           | **Configuration → General**, Network (`?Port` wins over `-port`) |
-| `-WinLiveMaxPlayers=`, `-NoBattlEye`                        | **Configuration → General**                                      |
-| `-mods=`                                                    | **Mods** page, in the same order                                 |
-| `-clusterid=`, `-ClusterDirOverride=`, `-ServerPlatform=`…  | **Configuration → Game settings**, launch options                |
-| `?SessionName=`, `?ServerAdminPassword=` and other `?` keys | Written to `GameUserSettings.ini`, as the server itself does     |
-| Anything else (`-servergamelogincludetribelogs`…)           | **Configuration → General**, extra arguments                     |
+| On the launch line                                          | In Nexum                                                          |
+| ----------------------------------------------------------- | ----------------------------------------------------------------- |
+| Map (`TheIsland_WP`, modded map…)                           | **Configuration → Essentials**, Map                               |
+| `?Port=` or `-port=`, `?QueryPort=`, `?RCONPort=`           | **Configuration → Essentials**, Ports (`?Port` wins over `-port`) |
+| `-WinLiveMaxPlayers=`, `-NoBattlEye`                        | **Configuration → Essentials**                                    |
+| `-mods=`                                                    | **Mods** page, in the same order                                  |
+| `-passivemods=`                                             | **Mods** page, as passive mods (active if also in `-mods=`)       |
+| `-clusterid=`, `-ClusterDirOverride=`, `-ServerPlatform=`…  | **Configuration → Game settings**, launch options                 |
+| `?SessionName=`, `?ServerAdminPassword=` and other `?` keys | Written to `GameUserSettings.ini`, as the server itself does      |
+| Anything else (`-servergamelogincludetribelogs`…)           | **Configuration → Essentials**, extra arguments                   |
 
 The RCON port and max players come from `GameUserSettings.ini` when the line doesn't set them.
 
-**World**: Nexum looks for the map's world in `SavedArks` and in every `AltSaveDirectoryName` folder, and picks the most recent one. If several are found, choose one in the summary: the line's `?AltSaveDirectoryName=` doesn't decide, since an old tool may have left it while the world was saved elsewhere. The folder you pick is kept in the **World folder** field of the General tab.
+**World**: Nexum looks for the map's world in `SavedArks` and in every `AltSaveDirectoryName` folder, and picks the most recent one. If several are found, choose one in the summary: the line's `?AltSaveDirectoryName=` doesn't decide, since an old tool may have left it while the world was saved elsewhere. The folder you pick is kept in the **World folder** field of the Essentials tab.
 
 The summary also lists the mod settings kept in place: mod sections of the INI files and the files mods write in `ShooterGame\Saved\SaveGames`. Afterwards, each mod section is a **Mod: [Section]** group in **Configuration → Game settings**, where you can change its settings ([ARK page](ark.md#game-settings)). The `SaveGames` files are written by the mods themselves: they keep working, but Nexum doesn't edit them.
 
@@ -48,10 +49,10 @@ The summary also lists the mod settings kept in place: mod sections of the INI f
 
 - **Ports already used** by another Nexum server, running or not. Two servers of a cluster often share the default query port (27015): give each one its own before starting them together.
 - Options Nexum can't take over as is: a value with spaces (for example a cluster folder path with spaces), an invalid value, `-MULTIHOME` (kept, but RCON may stop answering).
-- **ServerAPI plugins** (`AsaApiLoader.exe`): Nexum starts `ArkAscendedServer.exe` directly, so these plugins are not loaded.
+- **ServerAPI plugins** (`AsaApiLoader.exe`), for information: Nexum starts the server through ServerAPI, so they are loaded. If **Start with ServerAPI** is off, the message says they won't be ([ServerAPI](ark.md#serverapi-plugins)).
 - Script variables (`%NAME%`) in a `.bat` line: replace them with their value in the line.
 - **No world found**: the server will create a new world on its first start. Check the map and the folder.
 
 ## Server already added
 
-For an ARK server added before this feature, or to take over a new line: **Configuration → General → Take over a launch line**. It replaces the map, ports, mods, launch options and extra arguments of the server.
+For an ARK server added before this feature, or to take over a new line: **Configuration → Essentials → Take over a launch line**. It replaces the map, ports, mods, launch options and extra arguments of the server. To reuse the mods and settings of another Nexum server, see [Copy to other servers](ark.md#copy-to-other-servers).

@@ -1,6 +1,32 @@
 import { APP_ERRORS_EN } from "@shared/appErrors/en";
 
 export default {
+  // Éditeur INI (components/common/IniEditor : textes de CodeMirror).
+  iniEditor: {
+    find: "Find",
+    replace: "Replace",
+    next: "next",
+    previous: "previous",
+    all: "all",
+    matchCase: "match case",
+    regexp: "regexp",
+    byWord: "by word",
+    replaceOne: "replace",
+    replaceAll: "replace all",
+    close: "close",
+    currentMatch: "current match",
+    onLine: "on line",
+    replacedMatchOnLine: "replaced match on line $",
+    replacedMatches: "replaced $ matches",
+    goToLine: "Go to line",
+    go: "go",
+    foldLine: "Fold section",
+    unfoldLine: "Unfold section",
+    unfold: "unfold",
+    foldedCode: "folded section",
+    to: "to",
+    controlCharacter: "Control character",
+  },
   common: {
     save: "Save",
     cancel: "Cancel",
@@ -42,8 +68,10 @@ export default {
   },
   autoRestart: {
     gaveUp:
-      "{{name}}: auto-restart stopped after {{crashes}} crashes in less than {{minutes}} min. Check the logs of the crashed sessions, then start the server manually.",
+      "{{name}}: auto-restart stopped after {{crashes}} restarts (crash or stuck start) in less than {{minutes}} min. Check the logs of the previous sessions, then start the server manually.",
     failed: "{{name}} could not be restarted after its crash: {{error}}",
+    failedStuck:
+      "{{name}} could not be restarted after a stuck start: {{error}}",
     viewLogs: "View logs",
   },
   autoStart: {
@@ -68,12 +96,14 @@ export default {
   },
   backup: {
     title: "Backups",
+    tabs: { world: "World", config: "Configuration" },
     config: {
       title: "Configuration",
       dir: "Backup folder",
       dirOpen: "Open in explorer",
       keep: "Backups to keep (rotation)",
-      keepHelper: "0 = no rotation. Pre-update backups are counted separately.",
+      keepHelper:
+        "0 to 1000; 0 = no rotation. Pre-update backups are counted separately.",
       auto: "Automatic backup",
       autoOff: "Disabled",
       auto15: "Every 15 minutes",
@@ -113,12 +143,54 @@ export default {
   },
   schedule: {
     title: "Schedule",
-    subtitle: "Automatic daily server restart",
+    subtitle: "Server restarts, player warnings and updates",
+    sections: {
+      restarts: "Restarts",
+      warnings: "Warn players",
+      updates: "Game updates",
+    },
     enabled: "Enable scheduled restart",
-    time: "Time (24h)",
-    warning: "Warning (minutes before)",
-    warningHelper:
-      "Delay between the announcement and the shutdown (0 = immediate)",
+    mode: {
+      label: "Schedule type",
+      times: "Fixed times",
+      interval: "Every X hours",
+    },
+    times: "Shutdown times (24h)",
+    addTime: "Add a time",
+    newTime: "Time (24h)",
+    add: "Add",
+    remove: "Remove {{value}}",
+    noTimes: "Add at least one time.",
+    alreadyListed: "Already in the list.",
+    days: {
+      label: "Days",
+      none: "Pick at least one day.",
+      mon: "Mon",
+      tue: "Tue",
+      wed: "Wed",
+      thu: "Thu",
+      fri: "Fri",
+      sat: "Sat",
+      sun: "Sun",
+    },
+    intervalHours: "Every (hours)",
+    intervalStart: "Starting at (24h)",
+    next: {
+      label: "Next restart: {{when}}",
+      intervalLabel: "Next restart: {{when}} ({{times}})",
+      none: "No restart planned",
+      today: "today at {{time}}",
+      tomorrow: "tomorrow at {{time}}",
+      other: "{{day}} at {{time}}",
+    },
+    warnings: {
+      label: "Announcements before the stop (minutes)",
+      helper:
+        "One announcement per delay. The world is saved just before the stop.",
+      none: "No announcement: the server stops without warning.",
+      newDelay: "Minutes before the stop",
+      range: "Between 1 and {{max}} minutes.",
+    },
     message: "Announcement message",
     messageHelper:
       "{minutes} will be replaced by the delay. Empty: default message, in Nexum's language.",
@@ -126,6 +198,12 @@ export default {
     updateGame: "Update the game at restart time",
     updateGameHelper:
       "If a server update is available: shutdown, world backup, update with SteamCMD, then start. No effect for a server installed through the Steam library.",
+    checkUpdates: "Check for updates while the server runs",
+    checkUpdatesHelper:
+      "When an update is found: players are warned, then shutdown, backup, update and start, without waiting for the next restart. No effect for a server installed through the Steam library.",
+    checkEvery: "Check every",
+    hours: "{{count}} h",
+    updateWarning: "Warn players (minutes before)",
     save: "Save",
     notify: {
       saved: "Schedule saved",

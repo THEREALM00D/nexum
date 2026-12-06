@@ -2,14 +2,6 @@ export default {
   arkConfig: {
     title: "Configuration",
     subtitle: "GameUserSettings.ini, Game.ini and command line",
-    notice:
-      "Session name, passwords, PvE and RCON are written to GameUserSettings.ini; map, max players, ports and BattlEye go on the command line. Other INI settings are edited by hand while the server is stopped: the server rewrites the file when it stops.",
-    groups: {
-      server: "Server",
-      access: "Access and administration",
-      network: "Network",
-      advanced: "Advanced",
-    },
     maps: {
       TheIsland_WP: "The Island",
       TheCenter_WP: "The Center",
@@ -75,6 +67,11 @@ export default {
       battlEye: {
         label: "BattlEye",
         description: "Anti-cheat. Off: the server starts with -NoBattlEye.",
+      },
+      useServerApi: {
+        label: "Start with ServerAPI",
+        description:
+          "The server is started through AsaApiLoader.exe, which loads the plugins in ShooterGame/Binaries/Win64/ArkApi/Plugins. Off: ArkAscendedServer.exe is started directly, without plugins.",
       },
       saveDirectory: {
         label: "World folder (AltSaveDirectoryName)",

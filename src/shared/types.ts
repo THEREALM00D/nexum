@@ -1,6 +1,8 @@
 // Types partagés entre main, preload et renderer.
 // Tout ce qui transite via IPC doit avoir le même type des deux côtés.
 
+import type { ARK_COPY_PARTS } from "./arkCopy";
+
 // --- Serveurs ---
 export type GameType =
   "palworld" | "valheim" | "astroneer" | "dragonwilds" | "enshrouded" | "ark";
@@ -16,7 +18,24 @@ export interface Server {
   autoStart?: boolean;
   // Relancé automatiquement après un plantage (cf. server/crashRestart.ts)
   autoRestart?: boolean;
+  // Tué et relancé s'il n'est pas prêt après ce nombre de minutes (jeux
+  // avec une ligne « prêt », cf. server/stuckStartWatch.ts). Absent : non.
+  stuckStartMinutes?: number;
+  // Redémarré (avec annonces) quand sa RAM reste au-dessus, en Go
+  // (cf. monitor/ramWatch.ts). Absent : non.
+  ramLimitGb?: number;
+  // Priorité du processeur et cœurs, appliqués au démarrage et à l'adoption
+  // (cf. server/processTuning.ts). Absents : Normale, tous les cœurs.
+  cpuPriority?: CpuPriority;
+  cpuCores?: number[];
+  // Masqué du sélecteur de la Sidebar (affichage seulement : il tourne et
+  // garde ses tâches). Absent : visible. Pas emporté vers un autre PC.
+  hidden?: boolean;
 }
+
+/** Priorité du processeur d'un serveur (`PriorityClass` de Windows). */
+export type CpuPriority =
+  "low" | "belowNormal" | "normal" | "aboveNormal" | "high";
 
 // « Lancer Nexum au démarrage de Windows » — `supported` faux en dev
 export interface LaunchAtLoginState {
@@ -36,6 +55,10 @@ export interface ServerConfig {
   arkConfig: ArkLaunchConfig;
   backup: BackupConfig;
   restart: RestartConfig;
+  /** ARK seulement : sauvegarde des profils des joueurs. */
+  arkProfileBackup: ArkProfileBackupConfig;
+  /** Fichiers de config du jeu (onglet Configuration des Sauvegardes). */
+  configBackup: ConfigBackupSettings;
 }
 
 // Payload émis par le main vers le renderer pour chaque ligne de log
@@ -123,14 +146,185 @@ export interface BackupConfig {
   backupBeforeUpdate: boolean;
 }
 
+/** Sauvegarde des fichiers de config du jeu (`ServerConfig.configBackup`). */
+export interface ConfigBackupSettings {
+  /** 0 = pas de copie à intervalle. */
+  intervalMinutes: number;
+  keep: number;
+  /** Copie avant que Nexum écrive un fichier de config. */
+  beforeSave: boolean;
+  /** Copie juste avant chaque démarrage du serveur. */
+  beforeStart: boolean;
+}
+
+export type ConfigBackupReason =
+  "manual" | "interval" | "beforeSave" | "beforeStart" | "beforeRestore";
+
+export interface ConfigBackupEntry {
+  /** Nom du dossier de la copie. */
+  id: string;
+  createdAt: number;
+  reason: ConfigBackupReason;
+  /** Fichiers de la copie (clés de `getGameTransferFiles`, chemins relatifs dans un dossier). */
+  files: string[];
+  /** Fichiers différents de la copie précédente (tous pour la plus ancienne). */
+  changed: string[];
+  size: number;
+}
+
+/** Un fichier comparé : texte de la copie et texte actuel, mots de passe masqués. null = absent. */
+export interface ConfigFileDiff {
+  file: string;
+  backup: string | null;
+  current: string | null;
+  /** Trop gros ou binaire : pas de comparaison ligne à ligne. */
+  tooLarge: boolean;
+}
+
+/**
+ * Sauvegarde des profils des joueurs ARK (`.arkprofile`), à part du monde.
+ * Clé à part de `BackupConfig` : la page Monde renvoie toute sa config.
+ */
+export interface ArkProfileBackupConfig {
+  /** 0 = désactivée. */
+  intervalMinutes: number;
+  /** Versions gardées par joueur. */
+  keep: number;
+  /** Message dans le chat (RCON) après une sauvegarde. */
+  announce: boolean;
+}
+
+export interface ArkProfileVersion {
+  /** Nom du dossier de la version (`YYYY-MM-DD_HH-MM-SS`). */
+  id: string;
+  createdAt: number;
+  size: number;
+}
+
+export interface ArkProfilePlayer {
+  eosId: string;
+  /** Nom du joueur lu dans le profil, null si illisible. */
+  playerName: string | null;
+  /** Nom du survivant. */
+  characterName: string | null;
+  /** Plus récente d'abord. */
+  versions: ArkProfileVersion[];
+}
+
+// --- Commandes du Dashboard (menu « ⋯ ») ---
+/** Pourquoi une commande d'administration n'est pas disponible. */
+export type RemoteAdminUnavailable =
+  "noCommand" | "restApiDisabled" | "rconDisabled";
+
+export interface AdminCapabilities {
+  /** Sauvegarder maintenant : null si disponible, sinon la raison. */
+  save: RemoteAdminUnavailable | null;
+  /** Envoyer un message aux joueurs : null si disponible. */
+  announce: RemoteAdminUnavailable | null;
+  /** Le chat du jeu n'affiche pas les accents : Nexum les retire. */
+  asciiChat: boolean;
+  /** Joueurs connectés, null si le jeu ne les donne pas. */
+  players: number | null;
+}
+
+// --- Actions groupées (page Serveurs) ---
+export type BulkAction =
+  | "startAll"
+  | "restartRunning"
+  | "stopAll"
+  | "updateStopped"
+  | "stopUpdateRestartAll";
+
+export type BulkStepState =
+  "waiting" | "running" | "done" | "failed" | "skipped";
+
+/** Étape en cours d'un serveur (texte traduit par le renderer). */
+export type BulkPhase =
+  "warning" | "stopping" | "checking" | "updating" | "starting";
+
+/** Issue d'un serveur traité. */
+export type BulkOutcome =
+  | "started"
+  | "stopped"
+  | "restarted"
+  | "updated"
+  | "updatedRestarted"
+  | "upToDate"
+  | "upToDateRestarted"
+  | "steamLibrary"
+  | "noSteamCmd"
+  | "updateUnknown"
+  | "alreadyRunning"
+  | "notRunning"
+  | "busy";
+
+export interface BulkStep {
+  serverId: string;
+  /** Lancé au départ de l'action : décide de ce qui lui est fait. */
+  wasRunning: boolean;
+  state: BulkStepState;
+  phase?: BulkPhase;
+  outcome?: BulkOutcome;
+  /** Erreur codée (`AppError`) d'un échec. */
+  error?: string;
+  /** Avancée de SteamCMD (0-100), absente si inconnue. */
+  percent?: number;
+  /** Build installé par la mise à jour. */
+  build?: string;
+}
+
+export interface BulkRun {
+  action: BulkAction;
+  warnPlayers: boolean;
+  steps: BulkStep[];
+  /** « Arrêter après ce serveur » demandé : les suivants seront `skipped`. */
+  stopAfterCurrent: boolean;
+  finished: boolean;
+}
+
+/** Joueurs connectés d'un serveur lancé ; `count` null sans source de joueurs. */
+export interface OnlinePlayers {
+  serverId: string;
+  count: number | null;
+}
+
 // --- Scheduler ---
+/** Heures fixes (avec jours de la semaine) ou toutes les X heures. */
+export type RestartMode = "times" | "interval";
+
+/** Renouvellement des créatures sauvages d'ARK (`DestroyWildDinos`, RCON). */
+export interface WildDinosConfig {
+  /** Après chaque démarrage du serveur. */
+  afterStart: boolean;
+  /** Pendant que le serveur tourne, toutes les `everyHours` heures. */
+  repeat: boolean;
+  everyHours: number;
+}
+
 export interface RestartConfig {
+  /** Redémarrage planifié (heures fixes ou intervalle). */
   enabled: boolean;
-  time: string; // "HH:MM" 24h
-  warningMinutes: number;
+  mode: RestartMode;
+  /** Heures d'arrêt `HH:MM` (24 h), triées, mode `times`. */
+  times: string[];
+  /** Jours du mode `times` : 0 = dimanche … 6 = samedi (`Date.getDay`). */
+  weekdays: number[];
+  /** Mode `interval` : un arrêt toutes les `intervalHours` heures depuis `intervalStart`. */
+  intervalHours: number;
+  intervalStart: string;
+  /** Annonces aux joueurs, en minutes avant l'arrêt, de la plus longue à la plus courte. */
+  warnings: number[];
+  /** Vide : message par défaut dans la langue de Nexum au moment de l'envoi. */
   message: string;
   /** Met le jeu à jour (SteamCMD) au moment du redémarrage s'il y a une mise à jour. */
   updateGame: boolean;
+  /** Vérifie les mises à jour pendant que le serveur tourne (indépendant de `enabled`). */
+  checkUpdates: boolean;
+  checkUpdatesHours: number;
+  /** Mise à jour trouvée : délai avant l'arrêt, en minutes. */
+  updateWarningMinutes: number;
+  /** ARK seulement, ignoré par les autres jeux. */
+  wildDinos: WildDinosConfig;
 }
 
 // --- Firewall ---
@@ -149,6 +343,15 @@ export interface FirewallRuleStatus {
 }
 
 // --- Update check ---
+/** « Vérifier les fichiers » (page Installation). */
+export interface VerifyFilesResult {
+  success: boolean;
+  error?: string;
+  /** Fichiers abîmés retéléchargés (0 : tout était intact). */
+  repairedFiles?: number;
+  repairedBytes?: number;
+}
+
 export interface UpdateCheckResult {
   upToDate: boolean;
   installedBuild: string | null;
@@ -178,9 +381,28 @@ export interface ModUpdateNotice {
 }
 
 /**
+ * Ce que la surveillance d'un serveur a fait seule (démarrage bloqué,
+ * RAM), gardé dans le main jusqu'à ce que le Dashboard le masque.
+ */
+export interface WatchdogEvent {
+  serverId: string;
+  kind: "stuckStart" | "stuckGaveUp" | "ramLimit" | "ramGaveUp";
+  at: number;
+  /** Minutes sans ligne « prêt » (démarrage bloqué). */
+  minutes?: number;
+  attempt?: number;
+  maxAttempts?: number;
+  ramGb?: number;
+  limitGb?: number;
+  /** RAM : joueurs prévenus avant l'arrêt (le jeu sait annoncer). */
+  playersWarned?: boolean;
+}
+
+/**
  * Envoyé au renderer (`server:autoRestartGaveUp`) quand la relance après un
  * plantage abandonne (`crashRestart.ts`).
  */
+
 export interface AutoRestartGaveUpNotice {
   serverId: string;
   /** Plantages comptés dans la fenêtre. */
@@ -196,7 +418,7 @@ export interface AutoRestartGaveUpNotice {
  */
 export interface AutoStartFailedNotice {
   serverId: string;
-  kind: "autoStart" | "crashRestart";
+  kind: "autoStart" | "crashRestart" | "stuckRestart";
   /** Erreur telle que renvoyée par `startServer` (codée, traduite par le renderer). */
   error: string;
 }
@@ -336,6 +558,8 @@ export type AppErrorCode =
   | "SERVER_NOT_RUNNING"
   | "SERVER_EXE_NOT_FOUND"
   | "SERVER_STOP_TIMEOUT"
+  | "BULK_ACTION_RUNNING"
+  | "REMOTE_ADMIN_UNAVAILABLE"
   // Sauvegardes
   | "STOP_BEFORE_RESTORE"
   | "BACKUP_SOURCE_NOT_FOUND"
@@ -360,6 +584,23 @@ export type AppErrorCode =
   | "ARK_MOD_DUPLICATE"
   | "ARK_SETTING_INVALID"
   | "ARK_SETTING_UNKNOWN"
+  | "ARK_PROFILE_SERVER_RUNNING"
+  | "ARK_PROFILE_NOT_FOUND"
+  | "ARK_PROFILE_COPY_FAILED"
+  | "ARK_PROFILE_READ_FAILED"
+  | "ARK_MODS_SERVER_RUNNING"
+  | "ARK_COPY_FOLDER_RUNNING"
+  | "ARK_COPY_NO_CONFIG"
+  | "CONFIG_BACKUP_SERVER_RUNNING"
+  | "CONFIG_BACKUP_NOT_FOUND"
+  | "CONFIG_BACKUP_FAILED"
+  | "CONFIG_RESTORE_FAILED"
+  | "STEAMCMD_VERIFY_SERVER_RUNNING"
+  | "STEAMCMD_VERIFY_UPDATE_AVAILABLE"
+  | "STEAMCMD_VERIFY_STEAM_LIBRARY"
+  | "STEAMCMD_VERIFY_VERSION_UNKNOWN"
+  | "STEAMCMD_VERIFY_IN_PROGRESS"
+  | "ARK_MODS_CLEAN_FAILED"
   | "CURSEFORGE_UNAVAILABLE"
   | "CURSEFORGE_FORBIDDEN"
   // Réseau / téléchargements (registres de mods, SteamCMD, IP publique)
@@ -461,6 +702,11 @@ export interface ArkLaunchConfig {
   rconPort: number;
   maxPlayers: number;
   battlEye: boolean;
+  /**
+   * Lancer par `AsaApiLoader.exe` (ServerAPI) quand il est installé : les
+   * plugins de `ArkApi/Plugins` sont chargés. Sans effet sinon.
+   */
+  useServerApi: boolean;
   customArgs: string;
   /**
    * `?AltSaveDirectoryName=` : le monde est dans `Saved/<dossier>/<Carte>`
@@ -539,8 +785,33 @@ export interface ArkModSettings {
   iniSections: string[];
   /** Fichiers de `Saved/SaveGames` (dossier suivi d'un « / »). */
   files: string[];
-  /** Plugins ServerAPI (AsaApiLoader.exe présent), non chargés par Nexum. */
+  /** Plugins ServerAPI (AsaApiLoader.exe présent). */
   serverApiPlugins: string[];
+}
+
+/** Plugin ServerAPI d'un serveur ARK (`ArkApi/Plugins/<dossier>`). */
+export interface ArkServerApiPlugin {
+  folder: string;
+  /** `FullName` de `PluginInfo.json`, sinon le nom du dossier. */
+  name: string;
+  version: string | null;
+  /**
+   * D'après le dernier log de ServerAPI. pending : chargement pas terminé
+   * dans ce log (en cours, ou serveur arrêté pendant) ; unknown : absent
+   * d'un log terminé, ou aucun log.
+   */
+  state: "loaded" | "failed" | "pending" | "unknown";
+  /** Code d'erreur Windows d'un échec (`Error code: 1114`). */
+  errorCode: number | null;
+}
+
+/** ServerAPI installé sur un serveur ARK (`ark:serverApi`). */
+export interface ArkServerApiInfo {
+  /** Version lue dans le dernier log (`ARK:SA Api V2.02`). */
+  apiVersion: string | null;
+  /** Date du dernier log, null si ServerAPI n'a jamais été lancé. */
+  lastRunAt: number | null;
+  plugins: ArkServerApiPlugin[];
 }
 
 /** Aperçu de l'import d'une ligne de lancement ARK. */
@@ -555,6 +826,53 @@ export interface ArkLaunchImport {
   notices: ArkImportNotice[];
   conflicts: ArkImportPortConflict[];
   modSettings: ArkModSettings;
+}
+
+// --- Copier les mods et réglages d'un serveur ARK vers d'autres ---
+export type ArkCopyPart = (typeof ARK_COPY_PARTS)[number];
+export type ArkCopyModsMode = "add" | "replace";
+
+export interface ArkCopyRequest {
+  sourceId: string;
+  targetIds: string[];
+  parts: ArkCopyPart[];
+  modsMode: ArkCopyModsMode;
+}
+
+export interface ArkCopyMod {
+  id: number;
+  /** Vide si le mod n'a jamais été téléchargé. */
+  name: string;
+}
+
+/** Ce que la copie changerait chez une cible (des noms, jamais de valeur). */
+export interface ArkCopyPreview {
+  serverId: string;
+  /** Erreur codée : serveur lancé, ou un autre de son dossier ; source jamais lancée. */
+  blocked: string | null;
+  /** Même installation que la source : mêmes fichiers INI, rien à y copier. */
+  sharedConfig: boolean;
+  /** Autres serveurs du dossier de la cible, dont les réglages changent aussi. */
+  alsoChanged: string[];
+  /** Carte de la cible (moddée : un mod retiré peut être le sien). */
+  map: string;
+  addedMods: ArkCopyMod[];
+  removedMods: ArkCopyMod[];
+  /** Mods ajoutés depuis une source pas cross-plateforme vers une cible qui l'est. */
+  platformDiffers: boolean;
+  /** Ordre ou état (passif, désactivé) différent pour les mods communs. */
+  modsChanged: boolean;
+  settings: string[];
+  /** Retirés de la cible : ils reviennent au défaut du jeu. */
+  resetSettings: string[];
+  /** Sections de mods des INI. */
+  modSettings: string[];
+  options: string[];
+}
+
+export interface ArkCopyResult {
+  serverId: string;
+  error?: string;
 }
 
 /** Onglet « Réglages de jeu » : valeurs écrites, le reste vaut le défaut du jeu. */
@@ -659,16 +977,39 @@ export interface ArkSpawnLists {
   replacements: ArkNpcReplacement[];
 }
 
+/** Une ressource d'un coût de fabrication (BaseCraftingResourceRequirements). */
+export interface ArkCraftingResource {
+  /** Champs que Nexum n'édite pas, réécrits tels quels (structure UE). */
+  extra?: string;
+  /** ResourceItemTypeString. */
+  resource: string;
+  /** BaseResourceRequirement. */
+  quantity: string;
+  /** bCraftingRequireExactResourceType : seule cette ressource compte, pas ses équivalents. */
+  exact: boolean;
+}
+
+/** ConfigOverrideItemCraftingCosts : remplace toutes les ressources d'un objet. */
+export interface ArkCraftingCost {
+  /** Champs que Nexum n'édite pas, réécrits tels quels (structure UE). */
+  extra?: string;
+  /** ItemClassString. */
+  item: string;
+  resources: ArkCraftingResource[];
+}
+
 export interface ArkGameLists {
   stats: ArkPerLevelStats;
   stackSizes: ArkStackSize[];
   engrams: ArkEngramLists;
   spawns: ArkSpawnLists;
+  craftingCosts: ArkCraftingCost[];
   /** Lignes illisibles, gardées telles quelles à l'enregistrement. */
   unreadable: string[];
 }
 
-export type ArkListName = "stats" | "stackSizes" | "engrams" | "spawns";
+export type ArkListName =
+  "stats" | "stackSizes" | "engrams" | "spawns" | "craftingCosts";
 
 /** Modification d'un réglage ; value null = retirer (valeur par défaut du jeu). */
 export interface ArkSettingChange {
@@ -680,7 +1021,15 @@ export interface ArkSettingChange {
 export interface ArkMod {
   id: number;
   enabled: boolean;
+  /**
+   * Passif (`-passivemods`) : ses données sont chargées, ses fonctions non
+   * (cluster). Absent = actif (`-mods`). Sans effet si `enabled` est faux.
+   */
+  passive?: boolean;
 }
+
+/** État d'un mod de la liste, tel que la page Mods l'affiche. */
+export type ArkModState = "active" | "passive" | "disabled";
 
 /**
  * Ce que Nexum sait d'un mod : library.json du serveur (mod déjà téléchargé)
@@ -702,6 +1051,20 @@ export interface ArkModInfo {
 
 export interface ArkModEntry extends ArkMod {
   info: ArkModInfo | null;
+}
+
+export interface ArkDownloadedMod extends ArkModInfo {
+  /** Taille de son dossier dans `Mods/83374` (octets). */
+  size: number;
+}
+
+/** Ce que « Nettoyer le dossier des mods » supprimerait. */
+export interface ArkModsCleanup {
+  /** Mods téléchargés hors liste (ni dans la liste ni dans `-mods=` perso). */
+  mods: { id: number; name: string; size: number }[];
+  /** Restes du dossier de travail `.temp` du serveur (octets). */
+  tempSize: number;
+  total: number;
 }
 
 export type ArkModSort = "popular" | "updated" | "downloads" | "name";
@@ -739,8 +1102,11 @@ export interface ArkModCategory {
 
 export interface ArkModsState {
   mods: ArkModEntry[];
-  /** Téléchargés par le serveur (library.json) mais absents de la liste. */
-  downloadedNotListed: ArkModInfo[];
+  /**
+   * Téléchargés par le serveur (library.json, dossier encore sur le disque)
+   * mais absents de la liste.
+   */
+  downloadedNotListed: ArkDownloadedMod[];
   /** ID encore écrits dans les arguments perso (-mods=…). */
   argsMods: number[];
   /** Build avec clé CurseForge : un ID ajouté est vérifié, Parcourir existe. */

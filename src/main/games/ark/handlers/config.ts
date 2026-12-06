@@ -65,15 +65,19 @@ export function registerArkHandlers(ctx: IpcContext): void {
     if (status !== "stopped" && status !== "crashed") {
       return { success: false, error: appError("CONFIG_LOCKED") };
     }
-    // Sans les mods (page Mods) ni les options de lancement (Réglages de jeu) :
-    // la mise à jour fusionne, elles restent.
+    // Ne sert plus qu'à activer RCON (Dashboard, Planification) : l'onglet
+    // Essentiels passe par ark:settings:write. Sans les mods ni les options
+    // de lancement (la mise à jour fusionne) ; joueurs max et ports
+    // enregistrés gardés tels quels.
+    const stored = ctx.getArkConfig();
     const launch: Omit<ArkLaunchConfig, "mods" | "launchOptions"> = {
       map: String(settings.map ?? "").trim(),
-      port: Number(settings.port),
-      queryPort: Number(settings.queryPort),
-      rconPort: Number(settings.rconPort),
-      maxPlayers: Number(settings.maxPlayers),
+      port: stored.port,
+      queryPort: stored.queryPort,
+      rconPort: stored.rconPort,
+      maxPlayers: stored.maxPlayers,
       battlEye: settings.battlEye === true,
+      useServerApi: stored.useServerApi,
       customArgs: String(settings.customArgs ?? ""),
       saveDirectory: String(settings.saveDirectory ?? "").trim(),
     };

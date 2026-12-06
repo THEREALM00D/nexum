@@ -5,6 +5,7 @@ import PageHeader from "../../../../components/common/PageHeader";
 import DismissibleHint from "../../../../components/common/DismissibleHint";
 import ModCountTab from "../../../../components/mods/ModCountTab";
 import { useServer } from "../../../../context/ServerContext";
+import CopyConfigButton from "../../components/copyConfig/CopyConfigButton";
 import { useArkMods } from "./hooks/useArkMods";
 import { useArkModBrowser } from "./hooks/useArkModBrowser";
 import ModsNotices from "./components/ModsNotices";
@@ -35,7 +36,11 @@ export default function ArkMods() {
 
   return (
     <Stack spacing={3} sx={{ height: "100%" }}>
-      <PageHeader title={t("arkMods.title")} subtitle={t("arkMods.subtitle")} />
+      <PageHeader
+        title={t("arkMods.title")}
+        subtitle={t("arkMods.subtitle")}
+        actions={<CopyConfigButton />}
+      />
 
       <DismissibleHint
         storageKey="arkMods.hintHidden"

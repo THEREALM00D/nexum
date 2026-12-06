@@ -1,6 +1,12 @@
 import type { ArkLaunchConfig, ArkMod } from "../../../shared/types";
 import { appError } from "../../utils/appError";
 import { sanitizeLaunchOptions } from "./config/launchOptions";
+import { isModId, mergeLineMods, parseModIds } from "./mods/modIds";
+import {
+  ARK_DEFAULT_MAP,
+  ARK_LAUNCH_FIELD_DEFAULTS,
+  ARK_LAUNCH_FIELD_LIMITS,
+} from "../../../shared/arkSettings/essentials";
 
 // Nom d'une carte sur la ligne de commande (« TheIsland_WP ») : lettres,
 // chiffres et « _ » seulement. Sinon il casserait la chaîne d'options `?`
@@ -9,25 +15,35 @@ export const ARK_MAP_NAME = /^[A-Za-z0-9_]+$/;
 
 // Borne de sécurité (pas une limite vérifiée du jeu) : le serveur annonce
 // 70 par défaut.
-export const ARK_MAX_PLAYERS = 255;
+export const ARK_MAX_PLAYERS = ARK_LAUNCH_FIELD_LIMITS.maxPlayers.max;
 
 // Ports et joueurs max par défaut du serveur (vérifiés).
 export const DEFAULT_ARK_CONFIG: ArkLaunchConfig = {
-  map: "TheIsland_WP",
-  port: 7777,
-  queryPort: 27015,
-  rconPort: 27020,
-  maxPlayers: 70,
+  map: ARK_DEFAULT_MAP,
+  ...ARK_LAUNCH_FIELD_DEFAULTS,
   battlEye: true,
+  useServerApi: true,
   customArgs: "",
   saveDirectory: "",
   mods: [],
   launchOptions: {},
 };
 
-// ID de projet CurseForge : entier positif (int32 côté API).
-export const isModId = (value: unknown): value is number =>
-  Number.isInteger(value) && Number(value) >= 1 && Number(value) <= 2147483647;
+export { isModId };
+
+/**
+ * Ancienne option « Mods passifs » (`launchOptions.passivemods`, texte
+ * d'ID) : ses mods passent dans la liste avec l'état qu'ils avaient sur la
+ * ligne (`mergeLineMods` : un mod désactivé de la liste devient passif), et l'option
+ * disparaît (`sanitizeLaunchOptions` ne la connaît plus). Sinon deux
+ * `-passivemods=` partaient sur la ligne.
+ */
+function withPassiveOption(mods: ArkMod[], launchOptions: unknown): ArkMod[] {
+  const raw = (launchOptions as Record<string, unknown> | undefined)
+    ?.passivemods;
+  if (typeof raw !== "string") return mods;
+  return mergeLineMods(mods, [], parseModIds(raw).ids);
+}
 
 /** Mods valides seulement, sans doublon, dans l'ordre. */
 export function sanitizeArkMods(stored: unknown): ArkMod[] {
@@ -38,7 +54,13 @@ export function sanitizeArkMods(stored: unknown): ArkMod[] {
     const id = (entry as Partial<ArkMod> | null)?.id;
     if (!isModId(id) || seen.has(id)) continue;
     seen.add(id);
-    mods.push({ id, enabled: (entry as ArkMod).enabled !== false });
+    const enabled = (entry as ArkMod).enabled !== false;
+    // `passive` gardé seulement s'il est vrai (absent = actif).
+    mods.push(
+      (entry as ArkMod).passive === true
+        ? { id, enabled, passive: true }
+        : { id, enabled },
+    );
   }
   return mods;
 }
@@ -108,13 +130,14 @@ export function sanitizeArkLaunch(
       DEFAULT_ARK_CONFIG.maxPlayers,
     ),
     battlEye: merged.battlEye !== false,
+    useServerApi: merged.useServerApi !== false,
     customArgs: typeof merged.customArgs === "string" ? merged.customArgs : "",
     saveDirectory: pick(
       isSaveDirectory(merged.saveDirectory),
       merged.saveDirectory,
       "",
     ),
-    mods: sanitizeArkMods(merged.mods),
+    mods: withPassiveOption(sanitizeArkMods(merged.mods), merged.launchOptions),
     launchOptions: sanitizeLaunchOptions(merged.launchOptions),
   };
 }

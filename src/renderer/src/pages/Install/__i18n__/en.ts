@@ -27,6 +27,16 @@ export default {
       available: "Update available",
       availableWithBuild: "Update available (build {{build}}).",
     },
+    verify: {
+      button: "Verify files",
+      verifying: "Verifying…",
+      stopFirst: "Stop the server to verify its files.",
+      intact: "Files verified: all files are intact.",
+      repaired_one:
+        "Files verified: {{count}} damaged file downloaded again ({{size}}). The server is ready.",
+      repaired_other:
+        "Files verified: {{count}} damaged files downloaded again ({{size}}). The server is ready.",
+    },
     launchArgs: {
       title: "Launch arguments",
       publicLobby: "Public lobby (Xbox / PS crossplay)",

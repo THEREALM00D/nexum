@@ -14,7 +14,12 @@ import { backupBeforeWrite } from "../../../utils/ini";
 import {
   GAME_INI_REL_PATH,
   GAME_USER_SETTINGS_REL_PATH,
+  readGameUserSettings,
 } from "../gameUserSettingsIni";
+import {
+  essentialFieldValues,
+  splitEssentialChanges,
+} from "../config/launchFields";
 import { readArkSettings, writeArkSettings } from "../config/settingsStore";
 import { readGameLists, writeGameList } from "../config/lists/gameLists";
 
@@ -36,11 +41,23 @@ const isRawFile = (file: unknown): file is RawFile =>
 export function registerArkSettingsHandlers(ctx: IpcContext): void {
   const lockedError = (serverId: string) => arkConfigLockedError(ctx, serverId);
 
-  ipcMain.handle("ark:settings:read", (_, serverId: string): ArkSettingsState =>
-    readArkSettings(
-      ctx.getServerPath(serverId),
-      ctx.getArkConfig(serverId).launchOptions,
-    ),
+  // Champs de l'onglet Essentiels hors catalogue (config de lancement de
+  // Nexum, nom, mots de passe, PvE, RCON) avec les réglages du catalogue :
+  // un seul brouillon.
+  ipcMain.handle(
+    "ark:settings:read",
+    (_, serverId: string): ArkSettingsState => {
+      const launch = ctx.getArkConfig(serverId);
+      const serverPath = ctx.getServerPath(serverId);
+      const state = readArkSettings(serverPath, launch.launchOptions);
+      return {
+        ...state,
+        values: {
+          ...state.values,
+          ...essentialFieldValues(launch, readGameUserSettings(serverPath)),
+        },
+      };
+    },
   );
 
   ipcMain.handle(
@@ -49,12 +66,20 @@ export function registerArkSettingsHandlers(ctx: IpcContext): void {
       const locked = lockedError(serverId);
       if (locked) return { success: false, error: locked };
       try {
-        const launchOptions = writeArkSettings(
-          ctx.getServerPath(serverId),
+        const current = ctx.getArkConfig(serverId);
+        const serverPath = ctx.getServerPath(serverId);
+        // Tout est validé avant la 1re écriture (carte, ports, bornes).
+        const { patch, ini, rest } = splitEssentialChanges(
           Array.isArray(changes) ? changes : [],
-          ctx.getArkConfig(serverId).launchOptions,
+          current,
         );
-        ctx.updateArkConfig(serverId, { launchOptions });
+        const launchOptions = writeArkSettings(
+          serverPath,
+          rest,
+          current.launchOptions,
+          ini,
+        );
+        ctx.updateArkConfig(serverId, { ...patch, launchOptions });
         return { success: true };
       } catch (error) {
         return { success: false, error: String((error as Error).message) };

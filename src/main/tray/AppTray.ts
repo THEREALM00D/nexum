@@ -25,8 +25,15 @@ export function createAppTray(ctx: IpcContext, opts: TrayOptions): Tray {
   const buildMenu = (): Menu => {
     const s = trayStrings(opts.getLanguage());
     const statuses = ctx.serverManagers.statuses();
+    // Serveur masqué : seulement en ligne (ou en train de démarrer ou de
+    // s'arrêter), pour pouvoir l'arrêter sans ouvrir Nexum. Le filtre par
+    // jeu de la page Serveurs ne s'applique pas ici.
     const servers: MenuItemConstructorOptions[] = ctx.servers
       .list()
+      .filter((server) => {
+        const status = statuses[server.id] ?? "stopped";
+        return !server.hidden || (status !== "stopped" && status !== "crashed");
+      })
       .map((server) => {
         const status = statuses[server.id] ?? "stopped";
         const busy = status === "starting" || status === "stopping";
@@ -61,7 +68,9 @@ export function createAppTray(ctx: IpcContext, opts: TrayOptions): Tray {
       { type: "separator" },
       ...(servers.length > 0
         ? servers
-        : [{ label: s.noServers, enabled: false }]),
+        : ctx.servers.list().length > 0
+          ? [{ label: s.allHidden, click: opts.showWindow }]
+          : [{ label: s.noServers, enabled: false }]),
       { type: "separator" },
       { label: s.quit, click: opts.quit },
     ]);

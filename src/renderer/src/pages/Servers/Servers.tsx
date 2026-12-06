@@ -12,6 +12,16 @@ import PageHeader from "../../components/common/PageHeader";
 import ExportDialog from "../../components/transfer/ExportDialog";
 import ImportServerDialog from "./components/ImportServerDialog";
 import { useServerTransfer } from "./hooks/useServerTransfer";
+import { useBulkActions } from "./hooks/useBulkActions";
+import { useServerSelection } from "./hooks/useServerSelection";
+import BulkActionsMenu from "./components/BulkActionsMenu";
+import BulkConfirmDialog from "./components/BulkConfirmDialog";
+import BulkProgressDialog from "./components/BulkProgressDialog";
+import BulkProgressBanner from "./components/BulkProgressBanner";
+import GameFilterChips, {
+  FilterEmptyState,
+} from "./components/GameFilterChips";
+import { useGameFilter } from "../../hooks/useGameFilter";
 
 export default function Servers({ onOpenSetup }: { onOpenSetup: () => void }) {
   const { t } = useTranslation();
@@ -28,12 +38,18 @@ export default function Servers({ onOpenSetup }: { onOpenSetup: () => void }) {
     closeDeleteConfirm,
     confirmDelete,
     handleActivate,
+    handleToggleHidden,
     handleServerAction,
   } = useServers();
   const transfer = useServerTransfer();
+  const filter = useGameFilter(state.servers);
+  const shown = state.servers.filter(filter.matches);
+  const selection = useServerSelection(shown, filter.games);
+  const bulk = useBulkActions(shown, filter.games, selection.selected);
 
   return (
-    <Stack spacing={3}>
+    // Colonne de hauteur contrainte : la liste des serveurs défile seule.
+    <Stack spacing={3} sx={{ height: "100%" }}>
       <PageHeader
         title={t("servers.title")}
         subtitle={t("servers.subtitle")}
@@ -69,6 +85,15 @@ export default function Servers({ onOpenSetup }: { onOpenSetup: () => void }) {
             >
               {t("servers.setupWizard")}
             </Button>
+            {state.servers.length > 0 && (
+              <BulkActionsMenu
+                label={bulk.label}
+                counts={bulk.counts}
+                hasSelection={bulk.hasSelection}
+                busy={bulk.busy}
+                onSelect={bulk.request}
+              />
+            )}
             <Button
               variant="contained"
               startIcon={<AddIcon />}
@@ -80,20 +105,41 @@ export default function Servers({ onOpenSetup }: { onOpenSetup: () => void }) {
         }
       />
 
+      {bulk.run && !bulk.dialogOpen && (
+        // Reste après la fin : le bilan (un échec) ne doit pas passer inaperçu.
+        <BulkProgressBanner
+          run={bulk.run}
+          servers={state.servers}
+          onStopAfterCurrent={bulk.stopAfterCurrent}
+          onShowDetails={bulk.openDialog}
+          onDismiss={bulk.dismiss}
+        />
+      )}
+
+      <GameFilterChips
+        servers={state.servers}
+        filter={filter}
+        shownCount={shown.length}
+      />
+
       {state.servers.length === 0 ? (
         <ServersEmptyState onOpenSetup={onOpenSetup} onImport={openAdd} />
+      ) : shown.length === 0 ? (
+        <FilterEmptyState onClear={filter.clear} />
       ) : (
         <ServersTable
-          servers={state.servers}
+          servers={shown}
           statuses={state.statuses}
           activeServerId={state.activeServerId}
           onActivate={handleActivate}
+          selection={selection}
           onStart={(srv) => handleServerAction("start", srv)}
           onStop={(srv) => handleServerAction("stop", srv)}
           onRestart={(srv) => handleServerAction("restart", srv)}
           onEdit={openEdit}
           onExport={transfer.openExport}
           onDelete={openDeleteConfirm}
+          onToggleHidden={handleToggleHidden}
         />
       )}
 
@@ -122,6 +168,21 @@ export default function Servers({ onOpenSetup }: { onOpenSetup: () => void }) {
         preview={transfer.preview}
         onCancel={transfer.cancelImport}
         onImport={transfer.runImport}
+      />
+
+      <BulkConfirmDialog
+        confirmation={bulk.confirmation}
+        servers={state.servers}
+        onCancel={bulk.cancelConfirmation}
+        onConfirm={bulk.launch}
+      />
+      <BulkProgressDialog
+        open={bulk.dialogOpen}
+        run={bulk.run}
+        servers={state.servers}
+        onClose={bulk.closeDialog}
+        onStopAfterCurrent={bulk.stopAfterCurrent}
+        onViewLogs={bulk.viewLogs}
       />
 
       <ConfirmDeleteDialog

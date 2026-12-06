@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useInstall } from "./hooks/useInstall";
+import { useVerifyFiles } from "./hooks/useVerifyFiles";
 import SteamCmdCard from "./components/SteamCmdCard";
 import InstallFolderCard from "./components/InstallFolderCard";
 import LaunchArgsCard from "./components/LaunchArgsCard";
@@ -17,7 +18,9 @@ export default function Install() {
     installPath,
     setInstallPath,
     logs,
-    running,
+    clearLogs,
+    reportFailure,
+    running: installing,
     checkingUpdate,
     updateStatus,
     launchArgs,
@@ -30,6 +33,18 @@ export default function Install() {
     handleCheckUpdate,
     defaultInstallPath,
   } = useInstall();
+  const verify = useVerifyFiles(clearLogs, reportFailure);
+  // Une mise à jour ou une installation rend le résultat de la vérification périmé.
+  const update = () => {
+    verify.resetOutcome();
+    void handleUpdate();
+  };
+  const installGame = () => {
+    verify.resetOutcome();
+    void handleInstallGame();
+  };
+  // Une seule opération SteamCMD à la fois (installation, mise à jour, vérification).
+  const running = installing || verify.verifying;
 
   return (
     <FormPage>
@@ -50,12 +65,13 @@ export default function Install() {
         gameType={gameType}
         installPath={installPath}
         defaultInstallPath={defaultInstallPath}
-        running={running}
+        running={installing}
+        busy={verify.verifying}
         steamInstalled={steamInstalled}
         hasServerPath={!!state.serverPath}
         onInstallPathChange={setInstallPath}
-        onInstallGame={handleInstallGame}
-        onUpdate={handleUpdate}
+        onInstallGame={installGame}
+        onUpdate={update}
       />
 
       {gameType === "palworld" && (
@@ -76,7 +92,8 @@ export default function Install() {
           running={running}
           steamInstalled={steamInstalled}
           onCheckUpdate={handleCheckUpdate}
-          onUpdate={handleUpdate}
+          onUpdate={update}
+          verify={verify}
         />
       )}
 

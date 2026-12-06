@@ -12,7 +12,10 @@ import {
   defaultBackupDirForServer,
 } from "../backup/defaultBackupDir";
 import { RestartScheduler } from "../scheduler/RestartScheduler";
-import { BackupScheduler } from "../scheduler/BackupScheduler";
+import {
+  createIntervalSchedulers,
+  startSchedulers,
+} from "../scheduler/startSchedulers";
 import { PalworldApiClient } from "../games/palworld/PalworldApiClient";
 import { OdinEyeApiClient } from "../games/valheim/OdinEyeApiClient";
 import { ServerRegistry } from "../servers/ServerRegistry";
@@ -39,6 +42,10 @@ import { registerServerHandlers } from "./handlers/server";
 import { registerFirewallHandlers } from "./handlers/firewall";
 import { registerBackupHandlers } from "./handlers/backup";
 import { registerScheduleHandlers } from "./handlers/schedule";
+import { registerBulkHandlers } from "./handlers/bulk";
+import { startStuckStartWatch } from "../server/stuckStartWatch";
+import { startRamWatch } from "../monitor/ramWatch";
+import { scheduleProcessTuning } from "../server/processTuning";
 import { registerServersHandlers } from "./handlers/servers";
 import { registerTransferHandlers } from "./handlers/transfer";
 import { registerAutoUpdater } from "../update/AutoUpdater";
@@ -53,18 +60,23 @@ import { registerDragonwildsWorldHandlers } from "../games/dragonwilds/handlers/
 import { registerEnshroudedHandlers } from "../games/enshrouded/handlers/config";
 import { registerArkHandlers } from "../games/ark/handlers/config";
 import { registerArkModsHandlers } from "../games/ark/handlers/mods";
+import { registerArkModsCleanupHandlers } from "../games/ark/handlers/modsCleanup";
 import { registerArkSettingsHandlers } from "../games/ark/handlers/settings";
 import { registerArkLaunchImportHandlers } from "../games/ark/handlers/launchImport";
-import { ArkRconClient } from "../games/ark/ArkRconClient";
-import { readRconSettings } from "../games/ark/gameUserSettingsIni";
+import { registerArkCopyHandlers } from "../games/ark/handlers/copy";
+import { registerArkServerApiHandlers } from "../games/ark/handlers/serverApi";
+import { arkRconClient } from "../games/ark/rcon";
+import { registerConfigBackupHandlers } from "./handlers/configBackup";
+import {
+  backupProfileAfterLeave,
+  registerArkProfileHandlers,
+} from "../games/ark/handlers/profiles";
+import type { ArkRconClient } from "../games/ark/ArkRconClient";
 import { getGameStopConfig } from "../games/registry";
 import { autoStartServers } from "../server/startServer";
 import { registerCrashRestart } from "../server/crashRestart";
-import { runScheduledRestart } from "../scheduler/scheduledRestart";
-import { backupServer } from "../backup/serverBackup";
-import { AppError, appErrorLogText } from "../utils/appError";
+import { AppError } from "../utils/appError";
 import { sendToRenderer } from "./rendererEvents";
-import { lt, managerLine } from "../i18n/logStrings";
 
 export async function registerIpcHandlers(): Promise<IpcContext> {
   // electron-store est en ESM pur depuis la v9 (plus de build CommonJS) —
@@ -196,7 +208,7 @@ export async function registerIpcHandlers(): Promise<IpcContext> {
   const firewall = new FirewallManager();
   const backup = new BackupManager();
   const restartScheduler = new RestartScheduler();
-  const backupScheduler = new BackupScheduler();
+  const intervalSchedulers = createIntervalSchedulers();
   const playerHistories = new PlayerHistoryRegistry(
     app.getPath("userData"),
     servers,
@@ -238,47 +250,6 @@ export async function registerIpcHandlers(): Promise<IpcContext> {
     );
   };
 
-  // Sauvegarde automatique de chaque serveur lancé, à son intervalle (voir
-  // BackupScheduler). Avant : un seul minuteur, sur le serveur actif.
-  const isRunning = (id: string) =>
-    serverManagers
-      .entries()
-      .find((e) => e.serverId === id)
-      ?.manager.getStatus() === "running";
-  const getBackupSchedules = () =>
-    servers.list().map((s) => ({
-      serverId: s.id,
-      intervalMinutes: serverConfigs.get(s.id).backup.backupIntervalMinutes,
-      running: isRunning(s.id),
-    }));
-  backupScheduler.start(getBackupSchedules, async (serverId) => {
-    // Arrêté pendant l'attente dans la file : rien à faire.
-    if (!isRunning(serverId)) return;
-    // Un échec était avalé sans trace : il va dans les logs du serveur.
-    try {
-      await backupServer(ctx, serverId);
-    } catch (e) {
-      serverManagers
-        .getOrCreate(serverId)
-        .log(
-          managerLine(
-            lt().autoBackupFailed(appErrorLogText((e as Error).message)),
-          ),
-        );
-    }
-  });
-
-  // Redémarrage quotidien de chaque serveur, à son heure (mise à jour du jeu
-  // comprise si l'option est cochée).
-  const getRestartSchedules = () =>
-    servers.list().map((s) => ({
-      serverId: s.id,
-      config: serverConfigs.get(s.id).restart,
-    }));
-  restartScheduler.start(getRestartSchedules, (serverId) =>
-    runScheduledRestart(ctx, serverId),
-  );
-
   // Tracker d'historique : démarre par serveur quand son API de suivi joueurs
   // est dispo (REST Palworld, plugin Odin-Eye pour Valheim, RCON pour ARK ;
   // pas de source pour les autres), s'arrête sinon. Chaque serveur est suivi indépendamment
@@ -303,11 +274,8 @@ export async function registerIpcHandlers(): Promise<IpcContext> {
       const serverPath = getServerPath(serverId);
       if (gameType === "ark") {
         // ListPlayers en RCON, seulement si RCON est activé dans l'INI.
-        if (!serverPath) return null;
-        const { rconPort } = serverConfigs.get(serverId).arkConfig;
-        const rcon = readRconSettings(serverPath, rconPort);
-        if (!rcon.enabled) return null;
-        return new ArkRconClient(rcon.port, rcon.password);
+        // `ctx` est créé plus bas, mais ce client n'est demandé qu'au suivi.
+        return serverPath ? arkRconClient(ctx, serverId) : null;
       }
       if (gameType !== "palworld") return null;
 
@@ -324,6 +292,16 @@ export async function registerIpcHandlers(): Promise<IpcContext> {
       }
     };
 
+  // Page Serveurs (confirmation d'une action groupée) : liste à jour du
+  // dernier passage du suivi (30 s au plus).
+  const getOnlinePlayers = (serverId: string): number | null => {
+    if (getApiClientForServer(serverId)() === null) return null;
+    return playerHistories
+      .getOrCreate(serverId)
+      .list()
+      .filter((entry) => entry.online).length;
+  };
+
   const trackedServers = new Set<string>();
   setInterval(() => {
     const currentIds = new Set<string>();
@@ -335,9 +313,13 @@ export async function registerIpcHandlers(): Promise<IpcContext> {
       const shouldTrack = !!mgr && mgr.getStatus() === "running";
       const isTracked = trackedServers.has(server.id);
       if (shouldTrack && !isTracked) {
+        // ARK : profil du joueur parti sauvegardé (si l'option est active).
         playerHistories
           .getOrCreate(server.id)
-          .start(getApiClientForServer(server.id));
+          .start(getApiClientForServer(server.id), {
+            onLeave: (entry) =>
+              backupProfileAfterLeave(ctx, server.id, entry.userId),
+          });
         trackedServers.add(server.id);
       } else if (!shouldTrack && isTracked) {
         playerHistories.getOrCreate(server.id).stop();
@@ -384,6 +366,7 @@ export async function registerIpcHandlers(): Promise<IpcContext> {
     restartScheduler,
     playerHistories,
     broadcastLog,
+    getOnlinePlayers,
     getBackupDir,
     getRestartConfig,
     getStopConfig,
@@ -410,7 +393,20 @@ export async function registerIpcHandlers(): Promise<IpcContext> {
   // Serveurs marqués « démarrage automatique » : après l'adoption, pour ne
   // pas relancer un serveur déjà en cours (voir server/startServer.ts).
   adoption.then(() => autoStartServers(ctx, broadcastLog)).catch(() => {});
+  // Serveurs adoptés (Dragonwilds : le `…-Shipping.exe` survit à Nexum) :
+  // priorité et cœurs réappliqués, ou remis par défaut.
+  adoption
+    .then(() => {
+      for (const server of servers.list())
+        if (serverManagers.getOrCreate(server.id).getStatus() === "running")
+          scheduleProcessTuning(ctx, server.id, { adopted: true });
+    })
+    .catch(() => {});
   registerCrashRestart(ctx);
+  // Surveillance : démarrage bloqué (ligne « prêt » du jeu) et limite de RAM.
+  startStuckStartWatch(ctx);
+  startRamWatch(ctx);
+  startSchedulers(ctx, intervalSchedulers);
 
   registerMiscHandlers(ctx);
   registerLogsHandlers(ctx);
@@ -423,6 +419,7 @@ export async function registerIpcHandlers(): Promise<IpcContext> {
   registerFirewallHandlers(ctx);
   registerBackupHandlers(ctx);
   registerScheduleHandlers(ctx);
+  registerBulkHandlers(ctx);
   registerPlayersHandlers(ctx);
   registerServersHandlers(ctx, servers);
   registerTransferHandlers(ctx);
@@ -434,7 +431,12 @@ export async function registerIpcHandlers(): Promise<IpcContext> {
   registerEnshroudedHandlers(ctx);
   registerArkHandlers(ctx);
   registerArkModsHandlers(ctx);
+  registerArkModsCleanupHandlers(ctx);
   registerArkSettingsHandlers(ctx);
   registerArkLaunchImportHandlers(ctx);
+  registerArkCopyHandlers(ctx);
+  registerArkServerApiHandlers(ctx);
+  registerArkProfileHandlers(ctx);
+  registerConfigBackupHandlers(ctx);
   return ctx;
 }

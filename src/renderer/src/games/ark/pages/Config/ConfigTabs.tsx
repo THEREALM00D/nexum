@@ -1,9 +1,15 @@
-import { createContext, useContext } from "react";
+import { createContext, useContext, useEffect } from "react";
 import { Tab, Tabs } from "@mui/material";
 import { useTranslation } from "react-i18next";
 
-export type ConfigTab = "general" | "settings" | "lists" | "raw";
-export const CONFIG_TABS: ConfigTab[] = ["general", "settings", "lists", "raw"];
+export type ConfigTab = "essentials" | "settings" | "lists" | "raw";
+// Essentiels en premier : la page s'ouvre sur les réglages les plus modifiés.
+export const CONFIG_TABS: ConfigTab[] = [
+  "essentials",
+  "settings",
+  "lists",
+  "raw",
+];
 
 interface Props {
   tab: ConfigTab;
@@ -11,7 +17,7 @@ interface Props {
 }
 
 /**
- * Onglets de la page Config ARK : une seule barre pour les quatre onglets
+ * Onglets de la page Config ARK : une seule barre pour tous les onglets
  * (une 2e barre, masquée, se mesurait à 0 px et décalait à l'affichage).
  */
 export function ArkConfigTabs({ tab, onSelect }: Props) {
@@ -34,6 +40,9 @@ interface SavedState {
   /** Incrémenté à chaque enregistrement d'un onglet. */
   revision: number;
   saved: () => void;
+  /** Saisie en cours dans Listes ou Fichiers bruts (brouillons à part). */
+  otherDirty: boolean;
+  reportDirty: (tab: ConfigTab, dirty: boolean) => void;
 }
 
 /**
@@ -45,6 +54,17 @@ interface SavedState {
 export const ConfigSavedContext = createContext<SavedState>({
   revision: 0,
   saved: () => {},
+  otherDirty: false,
+  reportDirty: () => {},
 });
 
 export const useConfigSaved = () => useContext(ConfigSavedContext);
+
+/** Signale la saisie en cours d'un onglet qui a son propre brouillon. */
+export function useReportDirty(tab: ConfigTab, dirty: boolean): void {
+  const { reportDirty } = useConfigSaved();
+  useEffect(() => {
+    reportDirty(tab, dirty);
+    return () => reportDirty(tab, false);
+  }, [tab, dirty, reportDirty]);
+}

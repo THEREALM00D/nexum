@@ -1,25 +1,31 @@
 import { memo } from "react";
 import {
   Alert,
-  Button,
   InputAdornment,
   Stack,
   TextField,
+  ToggleButton,
+  ToggleButtonGroup,
   Typography,
 } from "@mui/material";
-import SaveIcon from "@mui/icons-material/Save";
 import SearchIcon from "@mui/icons-material/Search";
 import { useTranslation } from "react-i18next";
 import LoadingSkeleton, {
   skeletonRows,
 } from "../../../../../components/common/LoadingSkeleton";
 import ScrollPanel from "../../../../../components/common/ScrollPanel";
-import { useArkSettings } from "./hooks/useArkSettings";
-import { useSettingsGroups } from "./hooks/useSettingsGroups";
+import { useArkSettingsDraft } from "./ArkSettingsContext";
+import {
+  useSettingsGroups,
+  type SettingsFileFilter,
+} from "./hooks/useSettingsGroups";
 import SettingsGroupHeader from "./components/SettingsGroupHeader";
 import SettingsList from "./components/SettingsList";
+import SettingsSaveButtons from "./components/SettingsSaveButtons";
 
 const noop = () => {};
+// Vue par fichier : comme les guides (« à mettre dans Game.ini »).
+const FILE_FILTERS: SettingsFileFilter[] = ["all", "gus", "game", "cli"];
 
 /**
  * Onglet Réglages de jeu : tous les réglages ASA du catalogue
@@ -29,9 +35,9 @@ const noop = () => {};
  */
 function SettingsTab() {
   const { t } = useTranslation();
-  const settings = useArkSettings();
+  // Brouillon de la page, partagé avec l'onglet Essentiels.
+  const settings = useArkSettingsDraft();
   const groups = useSettingsGroups(settings.unknown);
-  const disabled = settings.locked || settings.saving;
 
   const header = (
     <Stack
@@ -56,21 +62,29 @@ function SettingsTab() {
         }}
         sx={{ flex: "1 1 280px" }}
       />
-      {settings.changeCount > 0 && (
-        <Button onClick={settings.discard} disabled={settings.saving}>
-          {t("arkSettingsUi.discard")}
-        </Button>
-      )}
-      <Button
-        variant="contained"
-        startIcon={<SaveIcon />}
-        disabled={disabled || settings.changeCount === 0}
-        onClick={() => void settings.save()}
+      <ToggleButtonGroup
+        exclusive
+        size="small"
+        value={groups.fileFilter}
+        onChange={(_, next: SettingsFileFilter | null) =>
+          next && groups.setFileFilter(next)
+        }
+        aria-label={t("arkSettingsUi.fileFilter.label")}
+        sx={{ flexWrap: "wrap" }}
       >
-        {settings.changeCount > 0
-          ? t("arkSettingsUi.saveCount", { count: settings.changeCount })
-          : t("arkSettingsUi.save")}
-      </Button>
+        {FILE_FILTERS.map((filter) => (
+          <ToggleButton
+            key={filter}
+            value={filter}
+            sx={{ textTransform: "none" }}
+          >
+            {filter === "all"
+              ? t("arkSettingsUi.fileFilter.all")
+              : t(`arkSettingsUi.sources.${filter}`)}
+          </ToggleButton>
+        ))}
+      </ToggleButtonGroup>
+      <SettingsSaveButtons />
     </Stack>
   );
 
@@ -108,8 +122,8 @@ function SettingsTab() {
             groups={groups.groups}
             isExpanded={groups.isExpanded}
             onToggle={groups.toggle}
-            settings={settings}
-            resetKey={groups.search}
+            resetKey={`${groups.search}|${groups.fileFilter}`}
+            showSource={groups.fileFilter === "all"}
           />
         )}
       </ScrollPanel>

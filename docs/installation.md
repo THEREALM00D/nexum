@@ -120,7 +120,7 @@ The world is only as recent as the game's last save: Nexum can't save a world wh
 Closing the Nexum window doesn't quit it: Nexum keeps running in the Windows **notification area**, near the clock, so automatic backups, scheduled restarts and server logs keep working. The first time, a Windows notification tells you so.
 
 - **Click** the icon to bring the window back.
-- **Right-click** it to see each server's status and **Start**, **Stop** or **Restart** it, or to **Quit Nexum**.
+- **Right-click** it to see each server's status and **Start**, **Stop** or **Restart** it, or to **Quit Nexum**. A [hidden server](servers.md#filter-and-hide-servers) is listed only while it runs.
 - If the icon isn't visible, click the **^** arrow next to the clock: Windows hides some icons there. You can drag it next to the clock to keep it visible.
 - Opening Nexum again (shortcut, Start menu) brings back the window that's already running instead of starting a second copy.
 
@@ -154,6 +154,16 @@ To update (the server must be stopped):
 Before running SteamCMD, Nexum backs up the world (**Back up the world before every update** option on the **Backups** page, on by default, see [Backups](backups.md#backup-before-every-update)). To have the server update itself, turn on **Update the game at restart time** on the [Schedule](scheduling.md) page.
 
 Server installed by another tool on an old version: Steam refuses to update it the usual way, so Nexum says so in the log and tries again by checking every file already there. This first update takes longer and can download most of the game again. Saves and settings are not touched.
+
+### Verifying the files
+
+When a server crashes for no clear reason, a damaged game file is a common cause. **Verify files** (Installation page, next to **Check**, server stopped) asks SteamCMD to check every file of the installed version and to download again the damaged or missing ones, without changing the version. The log shows the progress, and the card says what happened: "all files are intact", or how many damaged files were downloaded again and their size (tested: a damaged file was put back as it should be).
+
+- **Update available**: the verification is refused, because SteamCMD can only verify the latest version. Use **Update**, which also verifies every file.
+- **Version unknown** (Steam slow or unreachable): the verification is refused too, so that it never installs a new version without the world backup that **Update** makes. Try again a little later.
+- During the verification, the server cannot be started.
+- **Steam library install**: the button is hidden, verify the files from Steam (Properties, Installed Files).
+- Saves and settings are not part of the game files: they are not touched.
 
 ## Troubleshooting
 
