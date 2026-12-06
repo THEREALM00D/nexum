@@ -17,7 +17,7 @@ import { useTranslation } from "react-i18next";
 import type { PalPlayer } from "@shared/types";
 import { useNotification } from "../../../../../context/NotificationContext";
 import SectionTitle from "../../../../../components/common/SectionTitle";
-import { LIST_MAX_HEIGHT } from "../../../../../theme";
+import { ROW_LIST_SX } from "../../../../../theme";
 
 interface Props {
   players: PalPlayer[];
@@ -33,7 +33,9 @@ export default function PlayersPanel({ players, setPlayers }: Props) {
     try {
       await window.api.palapi.kick(player.userId);
       notify(t("dashboard.players.kicked", { name: player.name }), "success");
-      setPlayers((prev) => prev.filter((p) => p.userId !== player.userId));
+      setPlayers((previous) =>
+        previous.filter((current) => current.userId !== player.userId),
+      );
     } catch {
       notify(t("dashboard.players.cannotKick", { name: player.name }));
     }
@@ -43,7 +45,9 @@ export default function PlayersPanel({ players, setPlayers }: Props) {
     try {
       await window.api.palapi.ban(player.userId);
       notify(t("dashboard.players.banned", { name: player.name }), "success");
-      setPlayers((prev) => prev.filter((p) => p.userId !== player.userId));
+      setPlayers((previous) =>
+        previous.filter((current) => current.userId !== player.userId),
+      );
     } catch {
       notify(t("dashboard.players.cannotBan", { name: player.name }));
     }
@@ -72,13 +76,10 @@ export default function PlayersPanel({ players, setPlayers }: Props) {
           {t("dashboard.players.none")}
         </Typography>
       ) : (
-        <Stack
-          spacing={1}
-          sx={{ maxHeight: LIST_MAX_HEIGHT, overflowY: "auto" }}
-        >
-          {players.map((p) => (
+        <Stack spacing={1} sx={ROW_LIST_SX}>
+          {players.map((player) => (
             <Box
-              key={p.userId}
+              key={player.userId}
               sx={{
                 display: "flex",
                 justifyContent: "space-between",
@@ -88,10 +89,10 @@ export default function PlayersPanel({ players, setPlayers }: Props) {
             >
               <Box>
                 <Typography variant="body2" sx={{ fontWeight: 500 }}>
-                  {p.name}
+                  {player.name}
                 </Typography>
                 <Typography variant="caption" sx={{ color: "text.secondary" }}>
-                  {t("dashboard.players.level", { level: p.level })}
+                  {t("dashboard.players.level", { level: player.level })}
                 </Typography>
               </Box>
               <Stack
@@ -100,7 +101,7 @@ export default function PlayersPanel({ players, setPlayers }: Props) {
                 sx={{ alignItems: "center" }}
               >
                 <Chip
-                  label={`${p.ping.toFixed(0)} ms`}
+                  label={`${player.ping.toFixed(0)} ms`}
                   size="small"
                   variant="outlined"
                 />
@@ -108,7 +109,7 @@ export default function PlayersPanel({ players, setPlayers }: Props) {
                   <IconButton
                     size="small"
                     color="warning"
-                    onClick={() => handleKick(p)}
+                    onClick={() => handleKick(player)}
                   >
                     <PersonRemoveIcon fontSize="small" />
                   </IconButton>
@@ -117,7 +118,7 @@ export default function PlayersPanel({ players, setPlayers }: Props) {
                   <IconButton
                     size="small"
                     color="error"
-                    onClick={() => handleBan(p)}
+                    onClick={() => handleBan(player)}
                   >
                     <BlockIcon fontSize="small" />
                   </IconButton>

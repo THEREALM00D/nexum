@@ -18,3 +18,19 @@ export const FIELD_ICON_BUTTON_SX = {
 // Listes de cartes (chaque carte a sa table) : un peu plus haut.
 export const LIST_MAX_HEIGHT = "clamp(220px, 40vh, 400px)";
 export const CARD_LIST_MAX_HEIGHT = "clamp(320px, 60vh, 640px)";
+
+// Liste qui défile seule, le bouton Ajouter / Importer reste dessous. Marge
+// droite : la barre de défilement ne colle pas au contenu.
+// Lignes (mondes Dragonwilds, joueurs Palworld, serveurs cibles ARK) :
+export const ROW_LIST_SX = {
+  maxHeight: LIST_MAX_HEIGHT,
+  overflowY: "auto",
+  pr: 0.5,
+} as const;
+// Cartes (conteneurs d'apparition, coûts de fabrication ARK), masquée vide :
+export const CARD_LIST_SX = {
+  maxHeight: CARD_LIST_MAX_HEIGHT,
+  overflowY: "auto",
+  pr: 0.5,
+  "&:empty": { display: "none" },
+} as const;
