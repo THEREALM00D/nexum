@@ -1,4 +1,4 @@
-import { Alert, Button } from "@mui/material";
+import { Alert } from "@mui/material";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -7,8 +7,8 @@ import RestartTimesSection from "./RestartTimesSection";
 import WarningsSection from "./WarningsSection";
 import GameUpdatesSection from "./GameUpdatesSection";
 import FormPage from "../common/FormPage";
-import LoadingSkeleton from "../common/LoadingSkeleton";
 import PageHeader from "../common/PageHeader";
+import UnsavedChangesBar from "../common/UnsavedChangesBar";
 
 interface Props {
   /** Texte d'information du jeu (comment se passe l'arrêt). */
@@ -29,8 +29,16 @@ export default function RestartSchedulePage({
   extraSections,
 }: Props) {
   const { t } = useTranslation();
-  const { config, loading, dirty, invalid, update, save } =
-    useRestartSchedule();
+  const {
+    config,
+    loading,
+    changeCount,
+    saving,
+    invalid,
+    update,
+    cancel,
+    save,
+  } = useRestartSchedule();
   const form: ScheduleForm = { config, update, loading };
 
   return (
@@ -52,16 +60,17 @@ export default function RestartSchedulePage({
       <GameUpdatesSection {...form} />
       {extraSections?.(form)}
 
-      <LoadingSkeleton loading={loading} sx={{ alignSelf: "flex-end" }}>
-        <Button
-          variant="contained"
-          disabled={loading || !dirty || invalid}
-          onClick={save}
-          sx={{ alignSelf: "flex-end" }}
-        >
-          {t("schedule.save")}
-        </Button>
-      </LoadingSkeleton>
+      {/* Collée en bas de l'écran : la page est longue, Enregistrer reste
+          à portée après une modification en haut. */}
+      <UnsavedChangesBar
+        count={changeCount}
+        saveLabel={t("schedule.save")}
+        saving={saving}
+        invalid={invalid}
+        invalidText={t("schedule.invalid")}
+        onCancel={cancel}
+        onSave={save}
+      />
     </FormPage>
   );
 }

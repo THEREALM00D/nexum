@@ -5,6 +5,7 @@ import type { RestartConfig } from "@shared/types";
 import { DEFAULT_RESTART, MAX_WARNING_MINUTES } from "@shared/restartSchedule";
 import { errorMessage } from "../../utils/appErrorMessage";
 import { isIntegerInRange } from "./integerInput";
+import { countScheduleChanges } from "./scheduleChanges";
 
 /** Formulaire de la page Planification, passé aux cartes propres à un jeu. */
 export interface ScheduleForm {
@@ -38,7 +39,10 @@ export function useRestartSchedule() {
   const { t } = useTranslation();
   const { notify } = useNotification();
   const [config, setConfig] = useState<RestartConfig>(DEFAULT_RESTART);
-  const [dirty, setDirty] = useState(false);
+  // Dernière config enregistrée : base du compteur de modifications et
+  // valeur remise par Annuler.
+  const [saved, setSaved] = useState<RestartConfig>(DEFAULT_RESTART);
+  const [saving, setSaving] = useState(false);
   // Vrai tant que la config n'est pas lue : la page affiche des skeletons
   // plutôt que DEFAULT_RESTART (l'interrupteur passait de OFF à ON).
   const [loading, setLoading] = useState(true);
@@ -46,7 +50,10 @@ export function useRestartSchedule() {
   useEffect(() => {
     window.api.schedule
       .getRestart()
-      .then(setConfig)
+      .then((loaded) => {
+        setConfig(loaded);
+        setSaved(loaded);
+      })
       .catch((error) => notify(errorMessage(t, error), "error"))
       .finally(() => setLoading(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -54,27 +61,37 @@ export function useRestartSchedule() {
 
   const update = (patch: Partial<RestartConfig>) => {
     setConfig((previous) => ({ ...previous, ...patch }));
-    setDirty(true);
   };
 
+  const cancel = () => setConfig(saved);
+
   const save = async () => {
+    setSaving(true);
     try {
       // Relu après l'écriture : le main trie et nettoie les valeurs.
       await window.api.schedule.setRestart(config);
-      setConfig(await window.api.schedule.getRestart());
-      setDirty(false);
+      const stored = await window.api.schedule.getRestart();
+      setConfig(stored);
+      setSaved(stored);
       notify(t("schedule.notify.saved"), "success");
     } catch (error) {
       notify(errorMessage(t, error, t("schedule.notify.saveFailed")), "error");
+    } finally {
+      setSaving(false);
     }
   };
+
+  // Revenir à la valeur enregistrée efface la modification
+  const changeCount = loading ? 0 : countScheduleChanges(saved, config);
 
   return {
     config,
     loading,
-    dirty,
+    changeCount,
+    saving,
     invalid: isScheduleInvalid(config),
     update,
+    cancel,
     save,
   };
 }
