@@ -97,7 +97,7 @@ Option **Sauvegarder le monde avant chaque mise à jour**, activée par défaut.
 
 Ces sauvegardes s'appellent `backup-YYYY-MM-DD_HH-MM-SS-before-update.zip` et portent la mention **Avant mise à jour** dans la liste. Pour revenir en arrière, restaurez-la serveur arrêté (et réinstallez l'ancienne version des mods si besoin).
 
-- Rien n'est sauvegardé pour une **première installation** (pas encore de monde) ni si le dossier des mondes n'existe pas encore.
+- Rien n'est sauvegardé pour une **première installation** (pas encore de monde) ni si le dossier des mondes n'existe pas encore ou est vide.
 - Si la sauvegarde **échoue** (dossier de sauvegarde inaccessible, disque plein…), la mise à jour **n'est pas lancée** et un message l'explique. Corrigez le dossier, ou désactivez l'option pour mettre à jour quand même.
 
 ## Actions

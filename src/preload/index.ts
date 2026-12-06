@@ -280,6 +280,8 @@ const api = {
   // Shell
   shell: {
     openPath: (path: string) => ipcRenderer.invoke("shell:openPath", path),
+    openFolder: (path: string, serverRoot?: string) =>
+      ipcRenderer.invoke("shell:openFolder", path, serverRoot),
     openExternal: (url: string) =>
       ipcRenderer.invoke("shell:openExternal", url),
     showItemInFolder: (path: string) =>

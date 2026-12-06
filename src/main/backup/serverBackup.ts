@@ -6,7 +6,7 @@ import { getGameSaveRequest } from "../games/saveRequests";
 import { hasExpectedExe } from "../servers/detectGameType";
 import { AppError, appErrorLogText } from "../utils/appError";
 import { lt, managerLine } from "../i18n/logStrings";
-import { newestMtime, waitForStableSave } from "./saveFiles";
+import { hasSaveFiles, newestMtime, waitForStableSave } from "./saveFiles";
 
 interface BackupOptions {
   /** Sauvegarde d'avant mise à jour (suffixe, rotation à part). */
@@ -149,7 +149,7 @@ export async function backupBeforeUpdate(
   const cfg = ctx.getServerConfig(serverId);
   if (!cfg.backup.backupBeforeUpdate) return null;
   if (!hasExpectedExe(server.path, server.gameType)) return null;
-  if (!existsSync(getGameSavePath(server.gameType, server.path, cfg))) {
+  if (!hasSaveFiles(getGameSavePath(server.gameType, server.path, cfg))) {
     log(managerLine(lt().backupNoWorld));
     return null;
   }

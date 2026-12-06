@@ -28,6 +28,28 @@ export function newestMtime(dir: string): number | null {
   return newest;
 }
 
+/**
+ * Vrai si le dossier contient au moins un fichier (sous-dossiers compris).
+ * Un dossier du monde vide (créé par « Ouvrir le dossier du monde » avant le
+ * 1er démarrage) n'est pas un monde : rien à sauvegarder.
+ */
+export function hasSaveFiles(dir: string): boolean {
+  let names: string[];
+  try {
+    names = readdirSync(dir);
+  } catch {
+    return false;
+  }
+  return names.some((name) => {
+    const full = join(dir, name);
+    try {
+      return statSync(full).isDirectory() ? hasSaveFiles(full) : true;
+    } catch {
+      return false;
+    }
+  });
+}
+
 export interface StableSave {
   /** Dernière écriture du jeu (ms), null si le dossier est vide. */
   newest: number | null;

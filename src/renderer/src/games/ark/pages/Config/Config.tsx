@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import FormPage from "../../../../components/common/FormPage";
 import PageHeader from "../../../../components/common/PageHeader";
 import { useServer } from "../../../../context/ServerContext";
+import { useOpenFolder } from "../../../../hooks/useOpenFolder";
 import SettingsTab from "./settings/SettingsTab";
 import { ArkSettingsProvider } from "./settings/ArkSettingsContext";
 import EssentialsTab from "./essentials/EssentialsTab";
@@ -35,6 +36,7 @@ const configFolder = (serverPath: string) =>
 export default function ArkConfig() {
   const { t } = useTranslation();
   const { state } = useServer();
+  const openFolder = useOpenFolder();
   const [tab, setTab] = useState<ConfigTab>("essentials");
   const [visited, setVisited] = useState<Set<ConfigTab>>(
     () => new Set(["essentials"]),
@@ -100,7 +102,7 @@ export default function ArkConfig() {
                 title={t("arkConfig.title")}
                 subtitle={t("arkConfig.subtitle")}
                 onOpenFolder={() =>
-                  window.api.shell.openPath(configFolder(state.serverPath))
+                  openFolder(configFolder(state.serverPath), state.serverPath)
                 }
                 folderTooltip={t("config.openFolder")}
               />

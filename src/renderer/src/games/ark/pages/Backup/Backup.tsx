@@ -2,6 +2,7 @@ import { useServer } from "../../../../context/ServerContext";
 import BackupPage from "../../../../components/backup/BackupPage";
 import { arkConfigService } from "../../services/configService";
 import ProfilesTab from "./components/ProfilesTab";
+import { useOpenFolder } from "../../../../hooks/useOpenFolder";
 
 // Onglet à côté de « Monde » : profils des joueurs, sauvegardés à part.
 const TABS = [
@@ -14,6 +15,7 @@ const TABS = [
 
 export default function ArkBackup() {
   const { state } = useServer();
+  const openFolder = useOpenFolder();
 
   // Dossier du monde de la carte choisie : Saved/SavedArks/<Carte>, ou
   // Saved/<dossier>/<Carte> avec AltSaveDirectoryName (comme getSavePath).
@@ -21,8 +23,9 @@ export default function ArkBackup() {
     const { map, saveDirectory } = await arkConfigService
       .readConfig()
       .catch(() => ({ map: "TheIsland_WP", saveDirectory: "" }));
-    window.api.shell.openPath(
+    openFolder(
       `${state.serverPath}/ShooterGame/Saved/${saveDirectory || "SavedArks"}/${map}`,
+      state.serverPath,
     );
   };
 
