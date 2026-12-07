@@ -28,6 +28,7 @@ export default {
     controlCharacter: "Control character",
   },
   common: {
+    moreActions: "More actions",
     save: "Save",
     cancel: "Cancel",
     delete: "Delete",

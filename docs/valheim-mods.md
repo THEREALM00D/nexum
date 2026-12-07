@@ -68,6 +68,8 @@ Manually installed mods are not covered: without a known registry, Nexum can che
 - **Install via code**: paste an `Author-ModName-Version` code and pick its registry (the same code can exist on both).
 - **Import profile**: paste a profile code exported from r2modman, Gale, Thunderstore or Hexium, or import a `.r2z` file. Profiles mixing Thunderstore and Hexium mods are supported.
 
+In a narrow window, **Import profile**, **Share modpack** and the mods and config folder buttons are in the **⋯** menu, at the end of the button row.
+
 ### Share the modpack with your players
 
 **Share modpack** creates a profile code with all the **active** mods of the server (plus BepInEx). Give it to your players: in **[Gale](https://github.com/Kesomannen/gale)** or **r2modman**, import a profile from a code and paste it. They get exactly the same mods and versions as the server.

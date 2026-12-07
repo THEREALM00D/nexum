@@ -66,7 +66,6 @@ export default {
     },
     actions: {
       activate: "Activer",
-      more: "Plus d'actions",
       openFolder: "Ouvrir le dossier",
       edit: "Modifier",
       delete: "Supprimer",

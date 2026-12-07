@@ -4,6 +4,9 @@
 export const CONTENT_MAX_WIDTH = 1280;
 export const COMPACT_MEDIA = "@media (max-height: 820px), (max-width: 1100px)";
 export const NARROW_WINDOW_QUERY = "(max-width: 1100px)";
+// Fenêtre basse (1366×768 moins la barre des tâches, 1080p à 150 %) : le
+// sous-titre des pages est masqué pour laisser la hauteur aux listes.
+export const SHORT_WINDOW_MEDIA = "@media (max-height: 720px)";
 // Hauteur d'un champ `size="small"` (mesurée : 37 px). Un bouton posé à
 // côté prend cette hauteur, sans marge ajustée à la main (`mt: 0.5` ne
 // tombait juste nulle part : boutons de 40 px décalés vers le bas).
