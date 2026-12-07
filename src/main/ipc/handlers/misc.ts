@@ -14,13 +14,20 @@ import { existsSync } from "fs";
 import { mkdir } from "fs/promises";
 import { AppError } from "../../utils/appError";
 import type { IpcContext } from "../context";
-import type { SelectFolderOptions } from "../../../shared/types";
+import type {
+  CloseToTrayState,
+  SelectFolderOptions,
+} from "../../../shared/types";
 import { relativeToBase, startFolder } from "../../utils/folderDialog";
 import {
   getLaunchAtLogin,
   setLaunchAtLogin,
 } from "../../startup/launchAtLogin";
 import { installDirConflict } from "../../utils/installDir";
+import {
+  closeToTrayEnabled,
+  closeToTraySupported,
+} from "../../tray/windowLifecycle";
 
 export function registerMiscHandlers(ctx: IpcContext): void {
   // Window controls
@@ -120,13 +127,16 @@ export function registerMiscHandlers(ctx: IpcContext): void {
   // Cœurs logiques de ce PC (dialogue du serveur, section Processeur).
   ipcMain.handle("system:cpuCount", () => cpus().length);
   ipcMain.handle("app:getLaunchAtLogin", () => getLaunchAtLogin());
-  // Fermer la fenêtre = rester dans la zone de notification (voir main/index.ts)
-  ipcMain.handle("app:getCloseToTray", () =>
-    ctx.store.get("closeToTray", true),
-  );
+  // Fermer la fenêtre = rester dans la zone de notification (voir
+  // tray/windowLifecycle.ts). Non supporté en dev et en build QA.
+  const closeToTrayState = (): CloseToTrayState => ({
+    supported: closeToTraySupported(),
+    enabled: closeToTrayEnabled(ctx),
+  });
+  ipcMain.handle("app:getCloseToTray", () => closeToTrayState());
   ipcMain.handle("app:setCloseToTray", (_, enabled: boolean) => {
-    ctx.store.set("closeToTray", enabled);
-    return enabled;
+    if (closeToTraySupported()) ctx.store.set("closeToTray", enabled);
+    return closeToTrayState();
   });
   // Le renderer a posé ses écouteurs et lu la liste des serveurs : les
   // événements mis en file pendant son chargement partent (`rendererEvents.ts`).

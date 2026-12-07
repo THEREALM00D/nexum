@@ -20,6 +20,8 @@ export default {
         label: "Garder Nexum dans la zone de notification à la fermeture",
         helper:
           "Fermer la fenêtre garde Nexum près de l'horloge, pour que les sauvegardes et redémarrages planifiés continuent. Clic droit sur l'icône pour piloter vos serveurs ou quitter.",
+        unsupported:
+          "Dans l'application installée seulement : en mode développement et en build QA, fermer la fenêtre quitte Nexum.",
         on: "Fermer la fenêtre gardera Nexum dans la zone de notification",
         off: "Fermer la fenêtre quittera Nexum",
       },

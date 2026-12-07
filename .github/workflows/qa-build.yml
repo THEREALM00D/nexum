@@ -140,7 +140,7 @@ jobs:
 
           **[Download $QA_FILE.zip]($ARTIFACT_URL)** · \`$QA_LABEL\` · kept 14 days, GitHub sign-in required
 
-          A portable exe that runs next to the installed Nexum, on a copy of its data (settings, servers, logs; backups kept apart). **Quit Nexum first** and don't reopen it while the QA build runs: the QA build refuses to start next to Nexum (and Nexum versions that include this build refuse to open next to it). Game server folders and Windows firewall rules are the real ones.
+          A portable exe that runs next to the installed Nexum, on a copy of its data (settings, servers, logs; backups kept apart). **Quit Nexum first** and don't reopen it while the QA build runs (closing the QA window quits it): the QA build refuses to start next to Nexum (and Nexum versions that include this build refuse to open next to it). Game server folders and Windows firewall rules are the real ones.
 
           _Updated $(date -u '+%Y-%m-%d %H:%M UTC')._"
           comment_id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" --paginate --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id" | head -1)

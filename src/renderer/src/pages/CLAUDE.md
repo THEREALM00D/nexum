@@ -10,7 +10,7 @@
 
 ## Paramètres (`Settings/`)
 
-Démarrage (`LaunchAtLoginSwitch`, `CloseToTraySwitch`), Langue (`components/common/LanguageToggle`, seul endroit où la changer), Mises à jour (`UpdateIndicator`, `BetaUpdatesSwitch`), Changer de PC (`TransferSection` : export / import des réglages, `ImportSettingsDialog`), Aide et à propos (Discord, docs, bug, confidentialité). Après un import, les interrupteurs sont remontés (`key={revision}`) pour relire les réglages importés. Règle : réglage **de l'app** → Paramètres ; réglage **d'un serveur** → `ServerDialog` ou les pages du jeu.
+Démarrage (`LaunchAtLoginSwitch`, `CloseToTraySwitch`, tous deux sur `InstalledAppSwitch` : réglage de l'app installée seulement, grisé avec une explication en dev et en build QA), Langue (`components/common/LanguageToggle`, seul endroit où la changer), Mises à jour (`UpdateIndicator`, `BetaUpdatesSwitch`), Changer de PC (`TransferSection` : export / import des réglages, `ImportSettingsDialog`), Aide et à propos (Discord, docs, bug, confidentialité). Après un import, les interrupteurs sont remontés (`key={revision}`) pour relire les réglages importés. Règle : réglage **de l'app** → Paramètres ; réglage **d'un serveur** → `ServerDialog` ou les pages du jeu.
 
 ## Serveurs (`Servers/`)
 
