@@ -20,7 +20,7 @@ export const APP_ERRORS_FR: Record<AppErrorCode, string> = {
   SERVER_STOP_TIMEOUT: "Le serveur n'a pas répondu à la demande d'arrêt.",
   STOP_BEFORE_RESTORE: "Arrêtez le serveur avant de restaurer une sauvegarde.",
   BACKUP_SOURCE_NOT_FOUND:
-    "Rien à sauvegarder : le dossier du monde n'existe pas ({{path}}). Démarrez le serveur une fois pour qu'il crée son monde.",
+    "Rien à sauvegarder : le dossier du monde n'existe pas ou est vide ({{path}}). Démarrez le serveur une fois pour qu'il crée son monde.",
   BACKUP_TIMEOUT:
     "La sauvegarde a pris trop longtemps et a été annulée (fichiers verrouillés par un autre programme ?).",
   BACKUP_FILE_NOT_FOUND: "Fichier de sauvegarde introuvable : {{path}}",
@@ -103,6 +103,9 @@ export const APP_ERRORS_FR: Record<AppErrorCode, string> = {
   STEAMCMD_EXTRACT_FAILED: "Impossible d'extraire SteamCMD (code {{code}}).",
   FILE_NOT_FOUND: "Fichier introuvable : {{path}}",
   INVALID_FILE_NAME: "Nom de fichier invalide.",
+  FOLDER_OPEN_FAILED: "Impossible d'ouvrir le dossier {{path}} : {{reason}}",
+  SERVER_FOLDER_NOT_FOUND:
+    "Le dossier du serveur n'existe plus : {{path}}. Vérifiez-le dans la page Serveurs.",
   MOD_NOT_FOUND: "Mod {{name}} introuvable sur les registres de mods.",
   MOD_CODE_INVALID:
     "Format invalide. Attendu : Auteur-NomDuMod-Version (ex : denikson-BepInExPack_Valheim-5.4.2202).",

@@ -23,6 +23,19 @@ export function firewallErrorMessage(
   }
 }
 
+// Règle envoyée au main, sans l'état affiché
+const namedRule = ({
+  name,
+  port,
+  protocol,
+  legacyName,
+}: FirewallRuleStatus): FirewallNamedRule => ({
+  name,
+  port,
+  protocol,
+  legacyName,
+});
+
 /**
  * Règles de pare-feu « nommées » d'un jeu (Valheim, Astroneer…) + règles
  * personnalisées. « Tout appliquer » / « Tout supprimer » passent par une
@@ -44,7 +57,7 @@ export function useNamedRulesFirewall(
   // Règles connues d'avance : affichées tout de suite (état en skeleton
   // pendant la vérification) plutôt qu'un tableau vide.
   const [statuses, setStatuses] = useState<FirewallRuleStatus[]>(() =>
-    rules.map((r) => ({ ...r, active: false })),
+    rules.map((rule) => ({ ...rule, active: false })),
   );
   const [customRules, setCustomRules] = useState<FirewallRuleStatus[]>([]);
   const [loading, setLoading] = useState(true);
@@ -55,22 +68,18 @@ export function useNamedRulesFirewall(
     setLoading(true);
     try {
       const list: FirewallNamedRule[] = JSON.parse(rulesKey);
-      const [admin, custom] = await Promise.all([
+      const [admin, custom, actives] = await Promise.all([
         window.api.firewall.isAdmin(),
         window.api.firewall.listCustomRules(),
+        window.api.firewall.checkNamedRules(list),
       ]);
       setIsAdmin(admin);
       setStatuses(
-        await Promise.all(
-          list.map(async (r) => ({
-            ...r,
-            active: await window.api.firewall.checkRule(r.name),
-          })),
-        ),
+        list.map((rule, index) => ({ ...rule, active: actives[index] })),
       );
       setCustomRules(custom);
-    } catch (e) {
-      notify(errorMessage(t, e), "error");
+    } catch (error) {
+      notify(errorMessage(t, error), "error");
     } finally {
       setLoading(false);
     }
@@ -81,36 +90,32 @@ export function useNamedRulesFirewall(
   }, [refresh, ready]);
 
   const report = useCallback(
-    (res: { success: boolean; error?: string }, okMsg: string) => {
-      if (res.success) notify(okMsg, "success");
-      else notify(firewallErrorMessage(t, res.error), "error");
+    (result: { success: boolean; error?: string }, successMessage: string) => {
+      if (result.success) notify(successMessage, "success");
+      else notify(firewallErrorMessage(t, result.error), "error");
     },
     [notify, t],
   );
 
+  // Une règle seule passe par le même lot que « Tout appliquer » : l'ancienne
+  // règle sans port de ce serveur est remplacée ou supprimée avec elle.
   const onToggle = useCallback(
     async (rule: FirewallRuleStatus) => {
+      const named = namedRule(rule);
       try {
         if (rule.active) {
           report(
-            await window.api.firewall.disableNamedRule(
-              rule.name,
-              rule.protocol,
-            ),
+            await window.api.firewall.removeNamedRules([named]),
             t("network.standard.ruleRemoved", { name: rule.name }),
           );
         } else {
           report(
-            await window.api.firewall.enableNamedRule(
-              rule.name,
-              rule.port,
-              rule.protocol,
-            ),
+            await window.api.firewall.applyNamedRules([named]),
             t("network.standard.ruleAdded", { name: rule.name }),
           );
         }
-      } catch (e) {
-        notify(errorMessage(t, e), "error");
+      } catch (error) {
+        notify(errorMessage(t, error), "error");
       }
     },
     [notify, report, t],
@@ -122,22 +127,19 @@ export function useNamedRulesFirewall(
         await window.api.firewall.applyNamedRules(JSON.parse(rulesKey)),
         t("network.standard.allApplied"),
       );
-    } catch (e) {
-      notify(errorMessage(t, e), "error");
+    } catch (error) {
+      notify(errorMessage(t, error), "error");
     }
   }, [rulesKey, notify, report, t]);
 
   const onRemoveAll = useCallback(async () => {
     try {
-      const list: FirewallNamedRule[] = JSON.parse(rulesKey);
       report(
-        await window.api.firewall.removeNamedRules(
-          list.map((r) => ({ name: r.name, protocol: r.protocol })),
-        ),
+        await window.api.firewall.removeNamedRules(JSON.parse(rulesKey)),
         t("network.standard.allRemoved"),
       );
-    } catch (e) {
-      notify(errorMessage(t, e), "error");
+    } catch (error) {
+      notify(errorMessage(t, error), "error");
     }
   }, [rulesKey, notify, report, t]);
 

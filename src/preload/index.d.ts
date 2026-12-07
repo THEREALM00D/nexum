@@ -211,32 +211,13 @@ interface API {
   };
   firewall: {
     isAdmin: () => Promise<boolean>;
-    getStatus: (
-      gamePort: number,
-      rconPort: number,
-      restApiPort: number,
-    ) => Promise<FirewallRuleStatus[]>;
-    applyAll: (
-      gamePort: number,
-      rconPort: number,
-      restApiPort: number,
-    ) => Promise<{ success: boolean; errors: string[] }>;
-    removeAll: () => Promise<void>;
-    checkRule: (name: string) => Promise<boolean>;
+    /** État de chaque règle, dans l'ordre reçu. */
+    checkNamedRules: (rules: FirewallNamedRule[]) => Promise<boolean[]>;
     applyNamedRules: (
       rules: FirewallNamedRule[],
     ) => Promise<{ success: boolean; error?: string }>;
     removeNamedRules: (
-      rules: { name: string; protocol?: "TCP" | "UDP" }[],
-    ) => Promise<{ success: boolean; error?: string }>;
-    enableNamedRule: (
-      name: string,
-      port: number,
-      protocol: "TCP" | "UDP",
-    ) => Promise<{ success: boolean; error?: string }>;
-    disableNamedRule: (
-      name: string,
-      protocol?: "TCP" | "UDP",
+      rules: FirewallNamedRule[],
     ) => Promise<{ success: boolean; error?: string }>;
     listCustomRules: () => Promise<FirewallRuleStatus[]>;
     createCustomRule: (
@@ -295,6 +276,11 @@ interface API {
   };
   shell: {
     openPath: (path: string) => Promise<void>;
+    /**
+     * Crée le dossier s'il manque, puis l'ouvre. `serverRoot` doit exister
+     * (SERVER_FOLDER_NOT_FOUND) ; autre échec : FOLDER_OPEN_FAILED.
+     */
+    openFolder: (path: string, serverRoot?: string) => Promise<void>;
     openExternal: (url: string) => Promise<void>;
     showItemInFolder: (path: string) => Promise<void>;
   };

@@ -97,7 +97,7 @@ The server logs say what happened, for example `Backup created: backup-….zip` 
 
 These backups are named `backup-YYYY-MM-DD_HH-MM-SS-before-update.zip` and are tagged **Before update** in the list. To roll back, restore it while the server is stopped (and reinstall the older mod versions if needed).
 
-- Nothing is backed up for a **first install** (no world yet) or if the world folder doesn't exist yet.
+- Nothing is backed up for a **first install** (no world yet) or if the world folder doesn't exist yet or is empty.
 - If the backup **fails** (backup folder unreachable, disk full…), the update **does not run** and a message explains why. Fix the folder, or turn the option off to update anyway.
 
 ## Actions
@@ -112,6 +112,8 @@ These backups are named `backup-YYYY-MM-DD_HH-MM-SS-before-update.zip` and are t
 4. Shows a success notification
 
 Creating a backup can take from a few seconds to several minutes depending on the world's size.
+
+In the list, each backup shows its date and size; hover the date to see the file name.
 
 ### Restore
 

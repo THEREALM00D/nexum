@@ -7,6 +7,7 @@ import { useServer } from "../../context/ServerContext";
 import { useNotification } from "../../context/NotificationContext";
 import { useConfigGroups } from "./useConfigGroups";
 import { useConfigLoad } from "./useConfigLoad";
+import { useOpenFolder } from "../../hooks/useOpenFolder";
 import ConfigGroup from "./ConfigGroup";
 import ConfigField from "./ConfigField";
 import ConfigSearchBar from "./ConfigSearchBar";
@@ -73,6 +74,7 @@ export default function ConfigPage({
   width,
 }: ConfigPageProps) {
   const { t } = useTranslation();
+  const openFolder = useOpenFolder();
   const { state } = useServer();
   const { notify } = useNotification();
   const [saved, setSaved] = useState(false);
@@ -133,7 +135,7 @@ export default function ConfigPage({
           title={t(titleKey)}
           subtitle={t(subtitleKey)}
           onOpenFolder={() =>
-            window.api.shell.openPath(folderPath(state.serverPath))
+            openFolder(folderPath(state.serverPath), state.serverPath)
           }
           folderTooltip={t("config.openFolder")}
         />

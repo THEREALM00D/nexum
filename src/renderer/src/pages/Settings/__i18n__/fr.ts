@@ -12,7 +12,7 @@ export default {
         helper:
           "Nexum démarre en arrière-plan (icône près de l'horloge, ou réduit dans la barre des tâches), puis démarre les serveurs marqués « Démarrer automatiquement ».",
         unsupported:
-          "Disponible uniquement dans l'application installée (pas en mode développement).",
+          "Disponible uniquement dans l'application installée (pas en mode développement ni en build QA).",
         on: "Nexum se lancera au démarrage de Windows",
         off: "Nexum ne se lancera plus au démarrage de Windows",
       },

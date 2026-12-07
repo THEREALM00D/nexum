@@ -1,5 +1,6 @@
 import { app } from "electron/main";
 import type { LaunchAtLoginState } from "../../shared/types";
+import { runsBesideInstalledApp } from "./qaBuild";
 
 // Argument ajouté au lancement par Windows : l'app sait qu'elle a été ouverte
 // à la connexion de l'utilisateur et démarre réduite (pas de fenêtre qui
@@ -15,10 +16,11 @@ const exePath = (): string =>
  * « Lancer Nexum au démarrage de Windows » — l'état vit dans Windows (entrée
  * Run du registre gérée par Electron), pas dans notre config : il reste juste
  * même si l'utilisateur le désactive depuis le Gestionnaire des tâches.
- * Non supporté en dev (on enregistrerait electron.exe au démarrage).
+ * Non supporté en dev (on enregistrerait electron.exe au démarrage) ni en
+ * build QA (exe portable temporaire, à côté de l'app installée).
  */
 export function getLaunchAtLogin(): LaunchAtLoginState {
-  if (!app.isPackaged || process.platform !== "win32") {
+  if (runsBesideInstalledApp() || process.platform !== "win32") {
     return { supported: false, enabled: false };
   }
   const { openAtLogin } = app.getLoginItemSettings({
@@ -29,7 +31,7 @@ export function getLaunchAtLogin(): LaunchAtLoginState {
 }
 
 export function setLaunchAtLogin(enabled: boolean): LaunchAtLoginState {
-  if (app.isPackaged && process.platform === "win32") {
+  if (!runsBesideInstalledApp() && process.platform === "win32") {
     app.setLoginItemSettings({
       openAtLogin: enabled,
       path: exePath(),

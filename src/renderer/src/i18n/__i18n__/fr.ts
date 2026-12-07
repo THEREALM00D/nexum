@@ -47,6 +47,8 @@ export default {
     maximize: "Agrandir",
     restore: "Restaurer",
     close: "Fermer",
+    qaBuild:
+      "Build de test : réglages et serveurs copiés de Nexum, sauvegardes à part. Les dossiers des jeux et les règles du pare-feu Windows sont les vrais.",
   },
   serverControls: {
     startFailed: "Impossible de démarrer le serveur",

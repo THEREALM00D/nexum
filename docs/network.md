@@ -21,7 +21,13 @@ Nexum runs without administrator rights. When you add or remove a rule, Windows 
 
 ## Standard rules
 
-Pre-configured rules correspond to the Palworld ports (the game port gets one rule per protocol):
+Each server has its own rules: their name contains the port, so that several servers of the same game on the same PC each have their own.
+
+> Rules created by an older version of Nexum (`Valheim Server - Game`, `Palworld Server - RCON`… without the port) are still recognized for the server whose port they open. **Apply all** replaces them with the new ones, **Remove all** removes them.
+
+### Palworld
+
+The game port gets one rule per protocol:
 
 | Rule         | Port (default) | Protocol  | Purpose            |
 | ------------ | -------------- | --------- | ------------------ |
@@ -29,28 +35,28 @@ Pre-configured rules correspond to the Palworld ports (the game port gets one ru
 | **RCON**     | 25575          | TCP       | Admin console      |
 | **REST API** | 8212           | TCP       | Local HTTP API     |
 
-Ports are read from `PalWorldSettings.ini` (`PublicPort`, `RCONPort`, `RESTAPIPort`). In the Windows firewall, these rules are named `Palworld Server - Game UDP`, `Palworld Server - Game TCP`, `Palworld Server - RCON` and `Palworld Server - REST API`.
+Ports are read from `PalWorldSettings.ini` (`PublicPort`, `RCONPort`, `RESTAPIPort`). In the Windows firewall, these rules are named `Palworld Server - Game UDP (8211)`, `Palworld Server - Game TCP (8211)`, `Palworld Server - RCON (25575)` and `Palworld Server - REST API (8212)`, with your server's ports. After changing a port, remove the old rule (Windows Firewall) and click **Apply all** again.
 
 ### Valheim
 
 Two UDP rules:
 
-| Rule                       | Port (default) | Protocol | Purpose            |
-| -------------------------- | -------------- | -------- | ------------------ |
-| **Valheim Server - Game**  | 2456           | UDP      | Player connections |
-| **Valheim Server - Query** | 2457           | UDP      | Steam query        |
+| Rule                              | Port (default) | Protocol | Purpose            |
+| --------------------------------- | -------------- | -------- | ------------------ |
+| **Valheim Server - Game (2456)**  | 2456           | UDP      | Player connections |
+| **Valheim Server - Query (2457)** | 2457           | UDP      | Steam query        |
 
-The game port comes from **Configuration**, the query port is the game port + 1. After changing the port, click **Apply all** again. Forward the ports shown on the **Join the server** card on your router for players outside your network.
+The game port comes from **Configuration**, the query port is the game port + 1. After changing the port, remove the old rule (Windows Firewall) and click **Apply all** again. Forward the ports shown on the **Join the server** card on your router for players outside your network.
 
 ### Astroneer
 
 A single UDP rule:
 
-| Rule                        | Port (default) | Protocol | Purpose            |
-| --------------------------- | -------------- | -------- | ------------------ |
-| **Astroneer Server - Game** | 8777           | UDP      | Player connections |
+| Rule                               | Port (default) | Protocol | Purpose            |
+| ---------------------------------- | -------------- | -------- | ------------------ |
+| **Astroneer Server - Game (8777)** | 8777           | UDP      | Player connections |
 
-The port comes from **Configuration** (`Engine.ini`). After changing it, click **Apply all** again. Forward this port on your router for players outside your network. The console port (`ConsolePort`) gets no rule: never expose it.
+The port comes from **Configuration** (`Engine.ini`). After changing it, remove the old rule (Windows Firewall) and click **Apply all** again. Forward this port on your router for players outside your network. The console port (`ConsolePort`) gets no rule: never expose it.
 
 ### RuneScape: Dragonwilds
 

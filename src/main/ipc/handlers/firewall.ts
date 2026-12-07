@@ -7,43 +7,17 @@ type Protocol = "TCP" | "UDP";
 export function registerFirewallHandlers(ctx: IpcContext): void {
   ipcMain.handle("firewall:isAdmin", () => ctx.firewall.isAdmin());
 
-  ipcMain.handle(
-    "firewall:getStatus",
-    (_, gamePort: number, rconPort: number, restApiPort: number) =>
-      ctx.firewall.getStatus(gamePort, rconPort, restApiPort),
+  // État des règles d'un jeu (anciennes règles sans port comprises)
+  ipcMain.handle("firewall:checkNamedRules", (_, rules: FirewallNamedRule[]) =>
+    ctx.firewall.checkNamedRules(rules),
   );
 
-  ipcMain.handle(
-    "firewall:applyAll",
-    (_, gamePort: number, rconPort: number, restApiPort: number) =>
-      ctx.firewall.applyAll(gamePort, rconPort, restApiPort),
-  );
-
-  ipcMain.handle("firewall:removeAll", () => ctx.firewall.removeAll());
-
-  ipcMain.handle("firewall:checkRule", (_, name: string) =>
-    ctx.firewall.checkRule(name),
-  );
-
-  ipcMain.handle(
-    "firewall:enableNamedRule",
-    (_, name: string, port: number, protocol: Protocol) =>
-      ctx.firewall.enableNamedRule(name, port, protocol),
-  );
-
-  ipcMain.handle(
-    "firewall:disableNamedRule",
-    (_, name: string, protocol?: Protocol) =>
-      ctx.firewall.disableNamedRule(name, protocol),
-  );
   // Opérations groupées : une seule invite UAC pour tout le lot
   ipcMain.handle("firewall:applyNamedRules", (_, rules: FirewallNamedRule[]) =>
     ctx.firewall.applyNamedRules(rules),
   );
-  ipcMain.handle(
-    "firewall:removeNamedRules",
-    (_, rules: { name: string; protocol?: Protocol }[]) =>
-      ctx.firewall.removeNamedRules(rules),
+  ipcMain.handle("firewall:removeNamedRules", (_, rules: FirewallNamedRule[]) =>
+    ctx.firewall.removeNamedRules(rules),
   );
   ipcMain.handle("firewall:listCustomRules", () =>
     ctx.firewall.listCustomRules(),
