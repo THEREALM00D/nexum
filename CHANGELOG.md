@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.28.0](https://github.com/THEREALM00D/nexum/compare/v0.27.0...v0.28.0) (2026-12-07)
+
+
+### Features
+
+* scroll Dragonwilds world lists on their own ([#319](https://github.com/THEREALM00D/nexum/issues/319)) ([3cb682b](https://github.com/THEREALM00D/nexum/commit/3cb682b8e3c01efb2b16223960bd7f7a941c0aa4))
+* show the date as the backup row title ([#317](https://github.com/THEREALM00D/nexum/issues/317)) ([89aec3b](https://github.com/THEREALM00D/nexum/commit/89aec3bb161d9e8df4cd6000372f626bfe86d9c9))
+* show unsaved schedule changes in a save bar ([#318](https://github.com/THEREALM00D/nexum/issues/318)) ([4a5145e](https://github.com/THEREALM00D/nexum/commit/4a5145eaef8f9dfbacfd8450c21235e09e1bce0c))
+
+
+### Bug Fixes
+
+* create missing config and world folders before opening them ([#316](https://github.com/THEREALM00D/nexum/issues/316)) ([a1a2cb1](https://github.com/THEREALM00D/nexum/commit/a1a2cb19c6d11e1812c0641000dd97fa9708ca09))
+* give each server its own firewall rules ([#315](https://github.com/THEREALM00D/nexum/issues/315)) ([73ca479](https://github.com/THEREALM00D/nexum/commit/73ca47990edaba96906aba9766cfaa6d91ece972))
+
 ## [0.27.0](https://github.com/THEREALM00D/nexum/compare/v0.26.0...v0.27.0) (2026-12-06)
 
 
