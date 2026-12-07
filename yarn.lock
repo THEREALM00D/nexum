@@ -1072,31 +1072,12 @@
     csstype "^3.2.3"
     prop-types "^15.8.1"
 
-"@mui/types@^9.5.0":
-  version "9.5.0"
-  resolved "https://registry.yarnpkg.com/@mui/types/-/types-9.5.0.tgz#a317cd2685505ac6194210b03c2c946f3923b5d1"
-  integrity sha512-O0S6xS80qEQqW2CYNrd4GlBEQ1xpMOHZ5b4zO/DaLu6NZmtthM6smEg0Gz/u9gX5vL+8NB3EiBIxmxSCcG590Q==
-  dependencies:
-    "@babel/runtime" "^7.29.7 || ^8.0.5"
-
 "@mui/types@^9.6.0":
   version "9.6.0"
   resolved "https://registry.yarnpkg.com/@mui/types/-/types-9.6.0.tgz#1c64e63c569df09e5d9d807ba6b2c0e0a49f2bcb"
   integrity sha512-51w7j6oeH1SC8VosQM/lI0lXxWPiVEMIdYM0TNzpDL8gbBwKMC91nNLgh+1qJxV3cwXchLPllSYMl+NdVe5+hA==
   dependencies:
     "@babel/runtime" "^7.29.7 || ^8.0.5"
-
-"@mui/utils@^9.5.0":
-  version "9.5.0"
-  resolved "https://registry.yarnpkg.com/@mui/utils/-/utils-9.5.0.tgz#984e40fbbf2f17ba98a4d9268c5e855330e7041f"
-  integrity sha512-8m0LfSgE2pj58znY3kZ+anwRKbnBkcu/7AJPA8L/77wEjN0QnpX4/zRAccyplp1VEUnMsUBADeTRin5Mkf7epA==
-  dependencies:
-    "@babel/runtime" "^7.29.7 || ^8.0.5"
-    "@mui/types" "^9.5.0"
-    "@types/prop-types" "^15.7.15"
-    clsx "^2.1.1"
-    prop-types "^15.8.1"
-    react-is "^19.3.0"
 
 "@mui/utils@^9.6.0":
   version "9.6.0"
@@ -1110,27 +1091,27 @@
     prop-types "^15.8.1"
     react-is "^19.3.0"
 
-"@mui/x-date-pickers@^9.18.0":
-  version "9.18.0"
-  resolved "https://registry.yarnpkg.com/@mui/x-date-pickers/-/x-date-pickers-9.18.0.tgz#de638540fc915918855b290f66cf0af52b45120f"
-  integrity sha512-Tm85SkZuzJa4JXSczItG7VOaBD9TvuEEgSiQDLv+AYfq1IRIRIioUQf4IyyI3wFTb1FYCH9hqi7xI1Pcjyw1tQ==
+"@mui/x-date-pickers@^9.19.0":
+  version "9.19.0"
+  resolved "https://registry.yarnpkg.com/@mui/x-date-pickers/-/x-date-pickers-9.19.0.tgz#bcab6283e17bb70476175aa289610b9164f69e10"
+  integrity sha512-lWYm4nzKpFe2Q1UPQxcTKGOo4ycqoHsak/h/sqnOMqAFxuM+e9IbwW/OBX7hyEqqFnjhTlqCtLFYjZs+d+AkFg==
   dependencies:
     "@babel/runtime" "^7.29.7 || ^8.0.0"
-    "@mui/utils" "^9.5.0"
-    "@mui/x-internals" "9.18.0"
+    "@mui/utils" "^9.6.0"
+    "@mui/x-internals" "9.19.0"
     "@types/react-transition-group" "^4.4.12"
     clsx "^2.1.1"
     prop-types "^15.8.1"
     react-transition-group "^4.4.5"
 
-"@mui/x-internals@9.18.0":
-  version "9.18.0"
-  resolved "https://registry.yarnpkg.com/@mui/x-internals/-/x-internals-9.18.0.tgz#4a5da56dc25309b3ab79b6988a74cebaf100d343"
-  integrity sha512-6gdqj9FjwmnIeqxX63ZL0eGIiLVNxusn4x6GCVQNZ7Unor3DepzRea4cKh8g0NPuUbeXV7yqTzv5sOcwkkAoCQ==
+"@mui/x-internals@9.19.0":
+  version "9.19.0"
+  resolved "https://registry.yarnpkg.com/@mui/x-internals/-/x-internals-9.19.0.tgz#b11fb2ff51e3983c27b1d8421fa29154cae6c062"
+  integrity sha512-iIRubpLLjB10X7pYcNmDi9OPHgZklLU0JPE0q7WfXSKP7NaAv1lo1lFjLVVGkSzXOa53wr4fMrMkVoQXeWK30Q==
   dependencies:
     "@babel/runtime" "^7.29.7 || ^8.0.0"
     "@base-ui/utils" "^0.5.0"
-    "@mui/utils" "^9.5.0"
+    "@mui/utils" "^9.6.0"
 
 "@noble/hashes@1.8.0", "@noble/hashes@^1.8.0":
   version "1.8.0"
@@ -1506,10 +1487,10 @@
   resolved "https://registry.yarnpkg.com/@types/ms/-/ms-2.1.0.tgz#052aa67a48eccc4309d7f0191b7e41434b90bb78"
   integrity sha512-GsCCIZDE/p3i96vtEqx+7dBUGXrc7zeSK3wwPHIaRThS+9OhWIXRqzs4d6k1SVU8g91DrNRWxWUGhp5KXQb2VA==
 
-"@types/node@*":
-  version "26.6.6"
-  resolved "https://registry.yarnpkg.com/@types/node/-/node-26.6.6.tgz#9ed7b5817e728ed9216ef7c5b7d373fe3b777104"
-  integrity sha512-MzQj+8Kx3XI40OmUAE6Qoh58ZMNstNNMwn2nfd3qWsfe7nDNSqJNzes4njhz6AHwrSHOffSLwXU6yb474Q4aog==
+"@types/node@*", "@types/node@^26.6.11":
+  version "26.6.11"
+  resolved "https://registry.yarnpkg.com/@types/node/-/node-26.6.11.tgz#17799a1ddc1edfc99222a906a0952b3c9be8794a"
+  integrity sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ==
   dependencies:
     undici-types "~8.9.0"
 
@@ -1519,13 +1500,6 @@
   integrity sha512-YJ7EqCstVTzIr0fMr7qul/977en+pQHrfmuKIo6Zr9i75Be21dr3MovcfvGtyvi2HAUrRerWps5sMO9I7WaxDw==
   dependencies:
     undici-types "~7.18.0"
-
-"@types/node@^26.6.11":
-  version "26.6.11"
-  resolved "https://registry.yarnpkg.com/@types/node/-/node-26.6.11.tgz#17799a1ddc1edfc99222a906a0952b3c9be8794a"
-  integrity sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ==
-  dependencies:
-    undici-types "~8.9.0"
 
 "@types/parse-json@^4.0.0":
   version "4.0.2"
@@ -2597,10 +2571,10 @@ electron-vite@^5.0.0:
     magic-string "^0.30.19"
     picocolors "^1.1.1"
 
-electron@45.5.0:
-  version "45.5.0"
-  resolved "https://registry.yarnpkg.com/electron/-/electron-45.5.0.tgz#889e2e645c3447f4b37306ad2036e6ae64ec8010"
-  integrity sha512-rBQ0Czu1Qrtrs6Fygq7Qtfcgkhpt79SylMkaFb1AhtXItdxh0Wq3ERQoPfBYECYf+FxptAiXKCZ7p+H/39CWIA==
+electron@45.6.1:
+  version "45.6.1"
+  resolved "https://registry.yarnpkg.com/electron/-/electron-45.6.1.tgz#0033a8800eee540c104ee4049ad6ef832ebc7a80"
+  integrity sha512-HgOQLBBGC7adDbgrU/d75XczdR/MFledQootE+nLeXieizOCKaY32LmSb5yzz8MD7R4ILv8FF4ygkl8YmXk8Lw==
   dependencies:
     "@electron-internal/extract-zip" "^1.0.1"
     "@electron/get" "^5.0.0"
@@ -4131,10 +4105,10 @@ prettier-linter-helpers@^1.0.1:
   dependencies:
     fast-diff "^1.1.2"
 
-prettier@^3.10.1:
-  version "3.10.1"
-  resolved "https://registry.yarnpkg.com/prettier/-/prettier-3.10.1.tgz#00b1c1872f9650ec22093d5bdafdca0fe6760f77"
-  integrity sha512-70vp3ZUYoPlFbF9uiTdXHUUCGEIp7d4+6p+8DYbkm2jP7x/3i/paXVF6dopSI3zd/CEitrZN1rc4i85xWmmXlg==
+prettier@^3.10.2:
+  version "3.10.2"
+  resolved "https://registry.yarnpkg.com/prettier/-/prettier-3.10.2.tgz#b5cecbafb490b54f749723ca735ee3407a5834c9"
+  integrity sha512-VQGIFOC0JNYLvfT57+Tre9wvgpc1Njx0JcnTDwRD6IFQGPTfPMghvi2A7gSwa/I0emKTK4KpBIN4mWYHyCDNDQ==
 
 proc-log@^6.0.0:
   version "6.1.0"
