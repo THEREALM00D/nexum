@@ -6,6 +6,8 @@ import { resolveUserDataDir } from "./startup/userDataMigration";
 import { checkForUpdateOnStartup } from "./update/AutoUpdater";
 import { launchedAtLogin } from "./startup/launchAtLogin";
 import { appIconPath } from "./utils/appIcon";
+import { isQaBuild, QA_APP_USER_MODEL_ID } from "./startup/qaBuild";
+import { installedAppCanStart, qaBuildCanStart } from "./startup/qaData";
 import type { IpcContext } from "./ipc/context";
 import {
   attachCloseToTray,
@@ -21,8 +23,13 @@ resolveUserDataDir();
 // Une seule instance : avec l'icône de la zone de notification, rouvrir le
 // raccourci doit ramener la fenêtre existante, pas lancer un 2e Nexum qui
 // piloterait les mêmes serveurs. Pas en dev : le dossier de données est
-// partagé avec l'app installée, qui bloquerait `yarn dev`.
-const gotLock = !app.isPackaged || app.requestSingleInstanceLock();
+// partagé avec l'app installée, qui bloquerait `yarn dev`. Build QA et app
+// installée ne tournent jamais ensemble (`startup/qaData.ts`) : la QA
+// refuse si l'app installée tourne (puis copie ses données), l'app installée
+// refuse si une QA tourne.
+const gotLock =
+  (!app.isPackaged || app.requestSingleInstanceLock()) &&
+  (isQaBuild ? qaBuildCanStart() : !app.isPackaged || installedAppCanStart());
 if (!gotLock) app.quit();
 
 let mainWindow: BrowserWindow | null = null;
@@ -97,8 +104,13 @@ app.whenReady().then(async () => {
     // des tâches + notifications Windows. ⚠️ Identifiant distinct en dev :
     // sinon electron.exe (icône = atome d'Electron) partage l'identité de
     // l'app installée et Windows finit par afficher l'atome pour celle-ci.
+    // Build QA : `-c.appId` du workflow QA.
     app.setAppUserModelId(
-      app.isPackaged ? "com.serverforge.app" : "com.serverforge.app.dev",
+      isQaBuild
+        ? QA_APP_USER_MODEL_ID
+        : app.isPackaged
+          ? "com.serverforge.app"
+          : "com.serverforge.app.dev",
     );
   }
 

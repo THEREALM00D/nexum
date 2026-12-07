@@ -21,8 +21,8 @@ Un serveur à processus unique lancé par Nexum meurt avec lui, sans sauvegarde 
 
 ## Instance unique
 
-`app.requestSingleInstanceLock()` (`src/main/index.ts`), app installée seulement : relancer Nexum ramène la fenêtre existante (`second-instance`). Pas en dev : le dossier de données est partagé avec l'app installée, qui bloquerait `yarn dev`.
+`app.requestSingleInstanceLock()` (`src/main/index.ts`), app installée et build QA (verrou sur son propre dossier) : relancer Nexum ramène la fenêtre existante (`second-instance`). Pas en dev : le dossier de données est partagé avec l'app installée, qui bloquerait `yarn dev`. App installée et build QA ne tournent jamais ensemble : voir « Build QA » dans `src/main/CLAUDE.md`.
 
 ## Lancer Nexum avec Windows (`src/main/startup/launchAtLogin.ts`)
 
-`app.setLoginItemSettings` avec `--autostart` (l'état vit dans Windows, pas dans notre config) ; lancé ainsi, la fenêtre démarre réduite (`launchedAtLogin()`). Build portable : chemin réel via `PORTABLE_EXECUTABLE_FILE`. Non supporté en dev (`supported: false` → `LaunchAtLoginSwitch` grisé, pour ne pas enregistrer `electron.exe`).
+`app.setLoginItemSettings` avec `--autostart` (l'état vit dans Windows, pas dans notre config) ; lancé ainsi, la fenêtre démarre réduite (`launchedAtLogin()`). Build portable : chemin réel via `PORTABLE_EXECUTABLE_FILE`. Non supporté en dev ni en build QA (`runsBesideInstalledApp()` → `supported: false` → `LaunchAtLoginSwitch` grisé, pour ne pas enregistrer `electron.exe` ou un exe QA temporaire).

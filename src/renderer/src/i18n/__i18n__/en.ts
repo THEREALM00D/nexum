@@ -45,6 +45,8 @@ export default {
     maximize: "Maximize",
     restore: "Restore",
     close: "Close",
+    qaBuild:
+      "Test build: settings and servers copied from Nexum, backups kept apart. Game folders and Windows firewall rules are the real ones.",
   },
   serverControls: {
     startFailed: "Couldn't start the server",

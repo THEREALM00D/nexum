@@ -9,6 +9,7 @@ Chargé quand on travaille dans `.github/`. Règles de travail (issues, PR, comm
 - **`pr-issue.yml`** : échoue si la description ne contient pas `Closes|Fixes|Resolves #N` (insensible à la casse ; PR de bots dispensées : `user.type == 'Bot'`). Le corps de la PR passe par une variable d'environnement, **jamais interpolé dans le script** (texte libre = injection). Pour bloquer la fusion, le job `linked-issue` doit figurer dans les vérifications obligatoires de la protection de `main`. Modèle de PR : ligne `Closes #` en tête.
 - **`release.yml`** (push sur `main`) : release-please, build Windows, publication, annonce Discord. Tout dans **un seul workflow** : un tag créé avec `GITHUB_TOKEN` ne déclenche aucun autre workflow.
 - **`beta.yml`** (`workflow_dispatch`) : versions bêta, voir plus bas.
+- **`qa-build.yml`** : exe portable « Nexum QA » de chaque PR, voir plus bas.
 - Secret **`CURSEFORGE_API_KEY`** : passé à `yarn build` dans `release.yml` et `beta.yml`, injecté dans le main par `electron.vite.config.ts` (fiches des mods ARK, `src/main/games/ark/CLAUDE.md`). Absent : build sans clé, rien ne casse (pas d'onglet Parcourir, pas de vérification des ID). ⚠️ La clé doit avoir le droit de recherche : sinon 403, l'onglet est masqué. En local : ligne `CURSEFORGE_API_KEY=` dans `.env.local`.
 - **`.yarnrc`** : `network-timeout 600000`. Un `ESOCKETTIMEDOUT` en CI (gros tarballs, `@mui/icons-material`) est un problème réseau : relancer le job.
 - **Dependabot** (`dependabot.yml`) : PR hebdo npm (minor/patch groupées) + GitHub Actions. Un bump majeur qui casse la CI se corrige **sur la branche de la PR**. Cause la plus probable : une dépendance passée en ESM pur (voir « Stack » dans `CLAUDE.md`).
@@ -36,6 +37,12 @@ Actions → **Beta release** → _Run workflow_ sur une branche poussée qui con
 ### Lot de fonctions sur une branche d'intégration
 
 Plusieurs fonctions qui sortent ensemble en bêta (ex. #292, branche `feat/292-server-management`) : branche créée depuis `main`, chaque sous-issue **poussée directement dessus** (choix de l'utilisateur : pas de PR intermédiaire ; typecheck, lint, test isolé et `/revue` en local avant), bêta lancée dessus, puis une seule PR vers `main`. ⚠️ `Closes #N` ne ferme l'issue qu'à la fusion dans la branche par défaut : la PR finale vers `main` liste toutes les issues du lot. `ci.yml` ne tourne que sur les PR vers `main` : typecheck et lint en local pour le lot. Ne jamais fusionner la branche du lot dans une sous-branche en local puis pousser : GitHub marquerait la PR de la sous-branche « merged » sans relecture.
+
+## Build QA d'une PR (`qa-build.yml`)
+
+- À chaque push sur une PR vers `main`, sauf PR de bots (Dependabot, release-please) et de forks (pas de secrets ni de droit de commenter). Pas une vérification obligatoire : on peut fusionner pendant le build (~6-8 min). `workflow_dispatch` sur une branche, mais ⚠️ « Run workflow » n'existe qu'une fois le fichier sur `main`.
+- Build de la **tête** de la PR (pas du commit de fusion) : le SHA de la puce est le sien. `NEXUM_QA_LABEL` (« PR #N · sha7 ») active le mode QA de l'app (`src/main/startup/qaBuild.ts`, voir « Build QA » dans `src/main/CLAUDE.md`). `electron-builder --win portable` avec `-c.appId=com.serverforge.app.qa` (⚠️ = `QA_APP_USER_MODEL_ID`), `productName` « Nexum QA », exe `nexum-qa`, version `<version>-qa.<run>` : jamais confondu avec l'app installée ni mis à jour par elle.
+- Artefact `nexum-qa-pr<N>` (zip, 14 jours, connexion GitHub requise). Un seul commentaire par PR, repéré par `<!-- nexum-qa-build -->` et mis à jour (`gh api` sur les commentaires d'issue, `pull-requests: write` suffit). Nom de branche passé par l'environnement, jamais interpolé.
 
 ## Vérification des téléchargements et signature
 

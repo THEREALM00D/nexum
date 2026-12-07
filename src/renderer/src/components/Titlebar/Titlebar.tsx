@@ -1,4 +1,4 @@
-import { Box, Typography } from "@mui/material";
+import { Box, Chip, Tooltip, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import type { Page } from "../../App";
 import logo from "../../assets/logo.svg";
@@ -6,6 +6,9 @@ import { useServer } from "../../context/ServerContext";
 import { FONT_DISPLAY } from "../../theme";
 import CaptionButton from "./CaptionButton";
 import { useWindowMaximized } from "./useWindowMaximized";
+
+// Build QA d'une PR (electron.vite.config.ts) : vide pour le build normal.
+const QA_LABEL = import.meta.env.RENDERER_VITE_QA_LABEL ?? "";
 
 export default function Titlebar({ page }: { page: Page }) {
   const { t } = useTranslation();
@@ -47,6 +50,17 @@ export default function Titlebar({ page }: { page: Page }) {
         >
           Nexum
         </Typography>
+        {QA_LABEL && (
+          <Tooltip title={t("common.qaBuild")}>
+            <Chip
+              label={`QA · ${QA_LABEL}`}
+              size="small"
+              color="warning"
+              variant="outlined"
+              sx={{ flexShrink: 0, WebkitAppRegion: "no-drag" }}
+            />
+          </Tooltip>
+        )}
         {context && (
           <>
             <Typography

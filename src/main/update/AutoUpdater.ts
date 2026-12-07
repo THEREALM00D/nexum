@@ -3,6 +3,7 @@ import { BrowserWindow, ipcMain, app } from "electron/main";
 import type Store from "electron-store";
 import type { AppUpdateErrorKind, AppUpdateStatus } from "../../shared/types";
 import type { AppStore } from "../ipc/context";
+import { runsBesideInstalledApp } from "../startup/qaBuild";
 
 autoUpdater.autoDownload = false;
 autoUpdater.autoInstallOnAppQuit = false;
@@ -73,10 +74,11 @@ function handleError(err: Error): void {
  * Lance une vérification avec un retour immédiat (« checking » envoyé tout de
  * suite, sans attendre l'événement d'electron-updater) et toujours un état
  * final distinct : à jour, mise à jour dispo, ou erreur (y compris délai
- * dépassé). En dev, état `devMode` au lieu d'un no-op silencieux.
+ * dépassé). En dev et en build QA (jamais mis à jour), état `devMode` au lieu
+ * d'un no-op silencieux.
  */
 function checkNow(): void {
-  if (!app.isPackaged) {
+  if (runsBesideInstalledApp()) {
     setStatus({ state: "devMode" });
     return;
   }
@@ -177,5 +179,5 @@ export function setBetaUpdates(
 export function checkForUpdateOnStartup(): void {
   // Best-effort (pas de connexion, rate-limit GitHub…) : l'erreur s'affiche
   // dans l'indicateur, sans notification.
-  if (app.isPackaged) checkNow();
+  if (!runsBesideInstalledApp()) checkNow();
 }

@@ -39,7 +39,7 @@ export default {
       upToDate: "Up to date · checked at {{time}}",
       checkedAt: "{{version}} · checked at {{time}}",
       retry: "Retry",
-      devMode: "Unavailable in development mode",
+      devMode: "Unavailable in development and QA builds",
       errors: {
         network: "Can't reach GitHub (connection?)",
         rateLimit: "GitHub is rate-limiting checks, try again later",

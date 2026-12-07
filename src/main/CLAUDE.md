@@ -29,6 +29,16 @@ L'app s'appelait ServerForge jusqu'à la 0.2.0 ; plusieurs traces sont gardées 
   - En dev : `NEXUM_USER_DATA_DIR`, sinon le même dossier que l'app installée (`%APPDATA%\Nexum` s'il a un `config.json`, sinon `server-forge`), jamais de migration.
 - Repo renommé `server-forge` → `nexum` : les builds ≤ 0.2.0 comptent sur la redirection GitHub pour leurs mises à jour. **Ne jamais recréer un repo `server-forge`.** `CHANGELOG.md` garde l'ancien nom.
 
+## Build QA (`startup/qaBuild.ts`, `startup/qaData.ts`)
+
+Exe portable construit par `.github/workflows/qa-build.yml` (voir `.github/CLAUDE.md`) pour tester une PR à côté de l'app installée. `isQaBuild` = `MAIN_VITE_QA_LABEL` non vide (`NEXUM_QA_LABEL` au build) ; puce « QA · … » dans `Titlebar`.
+
+- `runsBesideInstalledApp()` (dev **ou** QA) est le critère des protections : pas de démarrage auto, pas de « Lancer avec Windows », pas de mise à jour (état `devMode`). Adoption : coupée en QA même avec `NEXUM_USER_DATA_DIR`. Tout nouveau comportement « app installée seulement » passe par ce critère, pas par `app.isPackaged` (vrai en QA).
+- Données : `%APPDATA%\Nexum-QA`, copie de l'app installée (`installedDataDir`) au 1er lancement de chaque build (marqueur `.qa-build` = libellé, écrit en dernier). Exclus : caches Chromium, `lockfile`, `backups/` et `servers/<id>/backups/` (plusieurs Go). Chemins réécrits par `rewriteDataDirPaths` (celle de la migration). ⚠️ Tous les `backupDir` remis à vide : un dossier choisi ailleurs serait partagé et la rotation de la QA effacerait de vraies sauvegardes. Les dossiers des jeux restent les vrais.
+- ⚠️ Copie faite dans `Nexum-QA.tmp`, assainie, puis déplacée : une copie interrompue laissait un `config.json` qui pointait vers les vrais dossiers de sauvegarde. Échec → boîte d'erreur, la QA ne démarre pas. Source = destination (variable de test oubliée) → aucune copie, jamais de suppression.
+- Jamais ensemble : une instance tient `lockfile` ouvert sans partage d'écriture, l'ouvrir en `r+` échoue (`EBUSY`), rien n'est écrit (`lockHeld`). La QA refuse si celui de l'app installée est tenu, l'app installée refuse si celui de `Nexum-QA` l'est (`installedAppCanStart`, effectif à partir de la version qui contient ce code). `yarn dev` ne tient pas de verrou : il ne bloque rien et n'est pas bloqué. Vérifié avec le vrai Nexum installé. Verrou d'instance pris **avant**, sur le dossier QA : une 2e QA ne recopie pas sous la 1re. ⚠️ Après `dialog.showErrorBox`, `app.exit()` : `app.quit()` avant `ready` laissait le processus en vie.
+- Tester en local : `NEXUM_QA_LABEL=… yarn electron-vite build` puis `electron-builder --win --dir` avec les `-c.*` du workflow ; `NEXUM_QA_SOURCE_DIR` (source isolée) + `NEXUM_USER_DATA_DIR` (destination) pour ne pas copier les vraies données. ⚠️ Même dossier parent pour les deux : la réécriture des chemins ne change que le dernier segment.
+
 ## Fenêtre et CSP (`index.ts`)
 
 - Taille de départ bornée à la zone utile (`screen.getPrimaryDisplay().workAreaSize`) : 800 px de haut dépassaient sous la barre des tâches d'un 1366×768. `backgroundColor` = Ink (le main ne peut pas importer le thème du renderer).
