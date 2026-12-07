@@ -1,10 +1,13 @@
 import { ipcMain } from "electron/main";
+import { existsSync } from "fs";
+import { basename, dirname, join, resolve } from "path";
 import type { IpcContext } from "../context";
 import type { BackupConfig } from "../../../shared/types";
 import { getGameSavePath } from "../../games/registry";
 import { backupBeforeUpdate, backupServer } from "../../backup/serverBackup";
 import { AppError } from "../../utils/appError";
 import { isDefaultBackupDir } from "../../backup/defaultBackupDir";
+import { setBackupLock } from "../../backup/backupLocks";
 
 export function registerBackupHandlers(ctx: IpcContext): void {
   ipcMain.handle("backup:getConfig", (): BackupConfig => {
@@ -57,4 +60,21 @@ export function registerBackupHandlers(ctx: IpcContext): void {
   ipcMain.handle("backup:delete", (_, backupPath: string) => {
     ctx.backup.delete(backupPath);
   });
+
+  // Seulement une sauvegarde du dossier du serveur actif (celles de la liste).
+  ipcMain.handle(
+    "backup:setLock",
+    (_, backupPath: string, locked: boolean, note: string) => {
+      const backupDir = ctx.getBackupDir();
+      const name = basename(backupPath);
+      if (
+        resolve(dirname(backupPath)).toLowerCase() !==
+          resolve(backupDir).toLowerCase() ||
+        !existsSync(join(backupDir, name))
+      ) {
+        throw new AppError("BACKUP_FILE_NOT_FOUND", { path: backupPath });
+      }
+      setBackupLock(backupDir, name, locked, String(note ?? ""));
+    },
+  );
 }

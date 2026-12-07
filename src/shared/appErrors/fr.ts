@@ -26,6 +26,10 @@ export const APP_ERRORS_FR: Record<AppErrorCode, string> = {
   BACKUP_FILE_NOT_FOUND: "Fichier de sauvegarde introuvable : {{path}}",
   BACKUP_CORRUPTED:
     "{{name}} est corrompu ou incomplet : la sauvegarde a probablement été interrompue pendant sa création. Essayez de l'ouvrir avec 7-Zip pour récupérer ce qui peut l'être.",
+  BACKUP_LOCKED:
+    "{{name}} est verrouillée. Déverrouillez-la avant de la supprimer.",
+  BACKUP_LOCKS_UNREADABLE:
+    "Impossible de lire les verrous des sauvegardes ({{path}}) : le fichier est abîmé ou utilisé par un autre programme. Rien n'est supprimé tant qu'il n'est pas lisible ; réparez ou supprimez le fichier.",
   PAL_API_DISABLED:
     "L'API REST de Palworld est désactivée. Activez-la dans la page Configuration (RESTAPIEnabled), puis redémarrez le serveur.",
   PAL_API_HTTP:

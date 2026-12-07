@@ -9,6 +9,8 @@ import {
 } from "@mui/material";
 import RestoreIcon from "@mui/icons-material/Restore";
 import DeleteIcon from "@mui/icons-material/Delete";
+import LockIcon from "@mui/icons-material/Lock";
+import LockOpenIcon from "@mui/icons-material/LockOpen";
 import { useTranslation } from "react-i18next";
 import type { BackupEntry } from "@shared/types";
 import { formatDate } from "../../utils/format";
@@ -23,15 +25,21 @@ interface Props {
   restoreDisabled: boolean;
   onRestore: (entry: BackupEntry) => void;
   onDelete: (entry: BackupEntry) => void;
+  /** Ouvre le dialogue du verrou (verrouiller, note, déverrouiller). */
+  onLock: (entry: BackupEntry) => void;
 }
 
-/** Une sauvegarde de la liste : date (nom en infobulle), taille, restaurer / supprimer. */
+/**
+ * Une sauvegarde de la liste : date (nom en infobulle), taille, note d'une
+ * sauvegarde verrouillée, verrou / restaurer / supprimer.
+ */
 export default function BackupRow({
   entry,
   restoring,
   restoreDisabled,
   onRestore,
   onDelete,
+  onLock,
 }: Props) {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? "fr";
@@ -66,11 +74,46 @@ export default function BackupRow({
             />
           )}
         </Stack>
-        <Typography variant="caption" sx={{ color: "text.secondary" }}>
+        <Typography
+          variant="caption"
+          component="div"
+          sx={{ color: "text.secondary" }}
+          noWrap
+        >
           {formatSize(entry.size)}
+          {entry.note && (
+            <Tooltip title={entry.note} placement="bottom-start">
+              <span> · {entry.note}</span>
+            </Tooltip>
+          )}
         </Typography>
       </Box>
       <Stack direction="row" sx={{ alignItems: "center", gap: 1 }}>
+        <Tooltip
+          title={t(
+            entry.locked
+              ? "backup.list.lockedTooltip"
+              : "backup.list.lockTooltip",
+          )}
+        >
+          <IconButton
+            size="small"
+            color={entry.locked ? "primary" : "default"}
+            onClick={() => onLock(entry)}
+            aria-label={t(
+              entry.locked
+                ? "backup.list.lockedTooltip"
+                : "backup.list.lockTooltip",
+            )}
+            aria-haspopup="dialog"
+          >
+            {entry.locked ? (
+              <LockIcon fontSize="small" />
+            ) : (
+              <LockOpenIcon fontSize="small" />
+            )}
+          </IconButton>
+        </Tooltip>
         <Tooltip title={t("backup.list.restoreTooltip")}>
           <span>
             <IconButton
@@ -88,15 +131,24 @@ export default function BackupRow({
             </IconButton>
           </span>
         </Tooltip>
-        <Tooltip title={t("backup.list.deleteTooltip")}>
-          <IconButton
-            size="small"
-            sx={ROW_DELETE_ICON_SX}
-            onClick={() => onDelete(entry)}
-            aria-label={t("backup.list.deleteTooltip")}
-          >
-            <DeleteIcon fontSize="small" />
-          </IconButton>
+        <Tooltip
+          title={t(
+            entry.locked
+              ? "backup.list.deleteLockedTooltip"
+              : "backup.list.deleteTooltip",
+          )}
+        >
+          <span>
+            <IconButton
+              size="small"
+              sx={ROW_DELETE_ICON_SX}
+              disabled={entry.locked}
+              onClick={() => onDelete(entry)}
+              aria-label={t("backup.list.deleteTooltip")}
+            >
+              <DeleteIcon fontSize="small" />
+            </IconButton>
+          </span>
         </Tooltip>
       </Stack>
     </Box>

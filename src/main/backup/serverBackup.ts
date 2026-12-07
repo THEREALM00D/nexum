@@ -123,10 +123,31 @@ export async function backupServer(
     mgr.getStatus() === "running" && existsSync(savePath)
       ? await backupRunningServer(ctx, server, savePath, zip, write)
       : { entry: await zip(), notes: [] };
-  ctx.backup.rotate(dir, cfg.backup.backupKeep);
   write(managerLine(lt().backupCreated(entry.name)));
+  rotateBackups(ctx, dir, cfg.backup.backupKeep, write);
   notes.forEach(write);
   return entry;
+}
+
+/**
+ * Rotation après une sauvegarde. Un échec (verrous illisibles) ne supprime
+ * rien et ne fait pas échouer la sauvegarde déjà créée : ligne de log.
+ */
+export function rotateBackups(
+  ctx: IpcContext,
+  dir: string,
+  keep: number,
+  write: (line: string) => void,
+): void {
+  try {
+    ctx.backup.rotate(dir, keep);
+  } catch (error) {
+    write(
+      managerLine(
+        lt().backupRotationSkipped(appErrorLogText((error as Error).message)),
+      ),
+    );
+  }
 }
 
 /**

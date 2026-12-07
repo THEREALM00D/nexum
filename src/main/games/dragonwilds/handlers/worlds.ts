@@ -12,6 +12,7 @@ import {
   serverSavesDir,
 } from "../worlds";
 import { AppError } from "../../../utils/appError";
+import { rotateBackups } from "../../../backup/serverBackup";
 
 function requireStopped(ctx: IpcContext): string {
   const serverPath = ctx.getActiveServerPath();
@@ -57,7 +58,16 @@ export function registerDragonwildsWorldHandlers(ctx: IpcContext): void {
     if (existsSync(savesDir) && readdirSync(savesDir).length > 0) {
       const dir = ctx.getBackupDir();
       await ctx.backup.create(serverPath, dir, savesDir);
-      ctx.backup.rotate(dir, ctx.getServerConfig().backup.backupKeep);
+      const server = ctx.getActiveServer();
+      if (server) {
+        const manager = ctx.serverManagers.getOrCreate(server.id);
+        rotateBackups(
+          ctx,
+          dir,
+          ctx.getServerConfig().backup.backupKeep,
+          (line) => manager.log(line),
+        );
+      }
     }
     const worldName = importWorldToServer(sourcePath, serverPath);
     writeDedicatedServerIni(serverPath, { DefaultWorldName: worldName });

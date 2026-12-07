@@ -6,6 +6,7 @@ import BackupConfigPanel from "./BackupConfig";
 import BackupList from "./BackupList";
 import PageHeader from "../common/PageHeader";
 import ConfigBackupTab from "./config/ConfigBackupTab";
+import BackupLockDialog from "./BackupLockDialog";
 
 /** Onglet propre au jeu, à côté de « Monde » (ARK : profils des joueurs). */
 export interface BackupTab {
@@ -108,6 +109,12 @@ export default function BackupPage({
             onCreate={backup.handleCreate}
             onRestore={backup.handleRestore}
             onDelete={backup.handleDelete}
+            onLock={backup.setLockTarget}
+          />
+          <BackupLockDialog
+            entry={backup.lockTarget}
+            onClose={() => backup.setLockTarget(null)}
+            onSave={backup.handleSetLock}
           />
         </>
       )}

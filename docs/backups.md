@@ -49,6 +49,8 @@ The **Backups to keep** field defines how many backups are retained. Once the co
 
 Backups made **before an update** (see below) are counted separately: with `10`, Nexum keeps the last 10 regular backups **and** the last 10 pre-update backups. A series of automatic backups can therefore never remove the copy of the world from before the patch.
 
+[Locked backups](#lock-a-backup) don't count and are never deleted by rotation.
+
 ### Automatic backup
 
 Interval selector:
@@ -126,9 +128,20 @@ In the list, each backup shows its date and size; hover the date to see the file
 
 > ⚠️ Restoring **overwrites** the current save. Make a manual backup before restoring if you want to be able to roll back.
 
+### Lock a backup
+
+The **padlock** button on each backup keeps it for good, for example the world right before the final boss:
+
+1. Click the padlock, add a note if you want ("Before the final boss"), then **Lock**.
+2. The padlock turns green and the note shows under the date.
+
+A locked backup is never deleted by rotation and doesn't count toward **Backups to keep**: with `10`, Nexum still keeps the 10 most recent unlocked backups. It can't be deleted either until it is unlocked. Click the padlock again to edit the note or **Unlock** it.
+
+The locks are saved in `backups.json`, in the backup folder.
+
 ### Delete
 
-**Delete** button on each backup — confirmation required.
+**Delete** button on each backup — confirmation required. A locked backup must be unlocked first.
 
 ## Configuration files
 

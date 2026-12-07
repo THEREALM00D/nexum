@@ -247,6 +247,8 @@ const api = {
       ipcRenderer.invoke("backup:restore", backupPath),
     delete: (backupPath: string) =>
       ipcRenderer.invoke("backup:delete", backupPath),
+    setLock: (backupPath: string, locked: boolean, note: string) =>
+      ipcRenderer.invoke("backup:setLock", backupPath, locked, note),
   },
   // Scheduler
   schedule: {

@@ -1,4 +1,4 @@
-import { join, basename } from "path";
+import { join, basename, dirname } from "path";
 import {
   existsSync,
   mkdirSync,
@@ -16,6 +16,7 @@ import extractZip from "extract-zip";
 import type { BackupEntry } from "../../shared/types";
 import { AppError } from "../utils/appError";
 import { hasSaveFiles } from "./saveFiles";
+import { readBackupLocks, type BackupLocks } from "./backupLocks";
 
 // Suffixe des sauvegardes faites avant une mise à jour du jeu ou des mods :
 // reconnues dans la liste et comptées à part par la rotation, pour qu'une
@@ -45,6 +46,19 @@ function isValidZip(filePath: string): boolean {
   }
 }
 
+/**
+ * Pour la liste seulement : un `backups.json` illisible n'empêche pas
+ * d'afficher les sauvegardes (affichées sans verrou). La rotation et la
+ * suppression relisent les verrous et refusent dans ce cas.
+ */
+function locksForDisplay(backupDir: string): BackupLocks {
+  try {
+    return readBackupLocks(backupDir);
+  } catch {
+    return {};
+  }
+}
+
 export class BackupManager {
   private getSavePath(serverPath: string): string {
     return join(serverPath, "Pal", "Saved", "SaveGames");
@@ -56,20 +70,23 @@ export class BackupManager {
 
   list(backupDir: string): BackupEntry[] {
     if (!existsSync(backupDir)) return [];
+    const locks = locksForDisplay(backupDir);
     return readdirSync(backupDir)
-      .filter((f) => f.endsWith(".zip") && !f.endsWith(".tmp.zip"))
-      .map((f) => {
-        const full = join(backupDir, f);
-        const s = statSync(full);
+      .filter((name) => name.endsWith(".zip") && !name.endsWith(".tmp.zip"))
+      .map((name) => {
+        const fullPath = join(backupDir, name);
+        const stats = statSync(fullPath);
         return {
-          name: f,
-          path: full,
-          size: s.size,
-          createdAt: s.mtimeMs,
-          beforeUpdate: f.endsWith(BEFORE_UPDATE_SUFFIX),
+          name,
+          path: fullPath,
+          size: stats.size,
+          createdAt: stats.mtimeMs,
+          beforeUpdate: name.endsWith(BEFORE_UPDATE_SUFFIX),
+          locked: name in locks,
+          note: locks[name]?.note ?? "",
         };
       })
-      .sort((a, b) => b.createdAt - a.createdAt);
+      .sort((first, second) => second.createdAt - first.createdAt);
   }
 
   async create(
@@ -166,6 +183,8 @@ export class BackupManager {
             size: s.size,
             createdAt: s.mtimeMs,
             beforeUpdate,
+            locked: false,
+            note: "",
           });
         });
       };
@@ -252,22 +271,30 @@ export class BackupManager {
     }
   }
 
+  /** Refuse une sauvegarde verrouillée : il faut d'abord la déverrouiller. */
   delete(backupPath: string): void {
+    const name = basename(backupPath);
+    if (name in readBackupLocks(dirname(backupPath))) {
+      throw new AppError("BACKUP_LOCKED", { name });
+    }
     if (existsSync(backupPath)) unlinkSync(backupPath);
   }
 
   /**
    * Garde les `keep` plus récentes, en comptant séparément les sauvegardes
-   * d'avant mise à jour et les autres (manuelles, automatiques).
+   * d'avant mise à jour et les autres (manuelles, automatiques). Les
+   * verrouillées ne comptent pas et ne sont jamais supprimées. Verrous
+   * illisibles → `BACKUP_LOCKS_UNREADABLE` avant toute suppression.
    */
   rotate(backupDir: string, keep: number): void {
-    if (keep <= 0) return;
-    const list = this.list(backupDir);
+    if (keep <= 0 || !existsSync(backupDir)) return;
+    const locks = readBackupLocks(backupDir);
+    const list = this.list(backupDir).filter((entry) => !(entry.name in locks));
     for (const beforeUpdate of [false, true]) {
       list
-        .filter((b) => b.beforeUpdate === beforeUpdate)
+        .filter((entry) => entry.beforeUpdate === beforeUpdate)
         .slice(keep)
-        .forEach((b) => this.delete(b.path));
+        .forEach((entry) => this.delete(entry.path));
     }
   }
 

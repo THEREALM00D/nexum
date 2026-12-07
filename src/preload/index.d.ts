@@ -258,6 +258,12 @@ interface API {
     beforeUpdate: (serverId?: string) => Promise<BackupEntry | null>;
     restore: (backupPath: string) => Promise<void>;
     delete: (backupPath: string) => Promise<void>;
+    /** Verrouille (avec une note facultative) ou déverrouille une sauvegarde. */
+    setLock: (
+      backupPath: string,
+      locked: boolean,
+      note: string,
+    ) => Promise<void>;
   };
   schedule: {
     getRestart: () => Promise<RestartConfig>;

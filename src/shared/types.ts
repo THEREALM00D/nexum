@@ -139,6 +139,10 @@ export interface BackupEntry {
   createdAt: number;
   /** Faite automatiquement avant une mise à jour du jeu ou des mods. */
   beforeUpdate: boolean;
+  /** Verrouillée : jamais supprimée par la rotation ni par le bouton Supprimer. */
+  locked: boolean;
+  /** Note de l'utilisateur, seulement sur une sauvegarde verrouillée ("" sinon). */
+  note: string;
 }
 
 export interface BackupConfig {
@@ -571,6 +575,8 @@ export type AppErrorCode =
   | "BACKUP_TIMEOUT"
   | "BACKUP_FILE_NOT_FOUND"
   | "BACKUP_CORRUPTED"
+  | "BACKUP_LOCKED"
+  | "BACKUP_LOCKS_UNREADABLE"
   // Palworld (API REST)
   | "PAL_API_DISABLED"
   | "PAL_API_HTTP"

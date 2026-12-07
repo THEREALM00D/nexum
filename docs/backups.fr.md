@@ -49,6 +49,8 @@ Le champ **Sauvegardes à conserver** définit combien de backups sont gardés. 
 
 Les sauvegardes faites **avant une mise à jour** (voir plus bas) sont comptées à part : avec `10`, Nexum garde les 10 dernières sauvegardes normales **et** les 10 dernières d'avant mise à jour. Une série de sauvegardes automatiques ne fait donc jamais disparaître la copie du monde d'avant le patch.
 
+Les [sauvegardes verrouillées](#verrouiller-une-sauvegarde) ne comptent pas et ne sont jamais supprimées par la rotation.
+
 ### Sauvegarde automatique
 
 Sélecteur d'intervalle :
@@ -126,9 +128,20 @@ Bouton **Restaurer** sur chaque sauvegarde :
 
 > ⚠️ La restauration **écrase** la sauvegarde actuelle. Faites une sauvegarde manuelle avant de restaurer si vous voulez pouvoir revenir en arrière.
 
+### Verrouiller une sauvegarde
+
+Le bouton **cadenas** de chaque sauvegarde la garde pour de bon, par exemple le monde juste avant le boss final :
+
+1. Cliquez sur le cadenas, ajoutez une note si vous le souhaitez (« Avant le boss final »), puis **Verrouiller**.
+2. Le cadenas passe au vert et la note s'affiche sous la date.
+
+Une sauvegarde verrouillée n'est jamais supprimée par la rotation et ne compte pas dans **Sauvegardes à conserver** : avec `10`, Nexum garde toujours les 10 sauvegardes non verrouillées les plus récentes. Elle ne peut pas non plus être supprimée tant qu'elle est verrouillée. Cliquez de nouveau sur le cadenas pour modifier la note ou la **Déverrouiller**.
+
+Les verrous sont enregistrés dans `backups.json`, dans le dossier de sauvegarde.
+
 ### Supprimer
 
-Bouton **Supprimer** sur chaque sauvegarde — confirmation requise.
+Bouton **Supprimer** sur chaque sauvegarde — confirmation requise. Une sauvegarde verrouillée doit d'abord être déverrouillée.
 
 ## Fichiers de configuration
 
