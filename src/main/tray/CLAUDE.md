@@ -1,7 +1,7 @@
 # Zone de notification, fermeture et instance unique
 
 - `AppTray.ts` : icône + menu reconstruit à chaque clic droit (statut de chaque serveur, Démarrer/Arrêter/Redémarrer, Ouvrir, Quitter ; un serveur masqué, `Server.hidden`, seulement s'il n'est ni arrêté ni planté, pour pouvoir l'arrêter ; le filtre par jeu, propre au renderer, ne s'applique pas), tooltip « N serveurs en ligne » rafraîchi toutes les 5 s. Les actions appellent les mêmes fonctions que l'UI : `startServer` / `restartServer` (`src/main/server/startServer.ts`) / `ServerManager.stop`.
-- `windowLifecycle.ts` : fermeture → `hide()` au lieu de quitter si `closeToTray` (store, défaut **true**, `CloseToTraySwitch` dans Paramètres), notification Windows la 1re fois (`trayHintShown`).
+- `windowLifecycle.ts` : fermeture → `hide()` au lieu de quitter si `closeToTray` (store, défaut **true**, `CloseToTraySwitch` dans Paramètres), notification Windows la 1re fois (`trayHintShown`). En dev et en build QA (`closeToTraySupported()`), fermer quitte toujours et l'interrupteur est grisé, le réglage enregistré n'est pas touché : une instance cachée gardait son verrou et bloquait l'app installée ou la QA suivante.
 - `trayStrings.ts` : textes FR/EN du tray, de la boîte de fermeture et des notifications Windows (le main n'a pas i18n ; langue dans le store `language`, mise à jour par `app:setLanguage`).
 - Lancé avec Windows (`--autostart`) et `closeToTray` actif : la fenêtre ne s'affiche pas du tout (sinon : réduite).
 - Une vraie fermeture (menu Quitter, `before-quit`) passe `isQuitting` à true. **Ne jamais bloquer `close` sans tester `isQuitting`**, sinon `quitAndInstall` d'electron-updater reste bloqué.

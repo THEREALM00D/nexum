@@ -20,6 +20,8 @@ export default {
         label: "Keep Nexum running in the notification area when closed",
         helper:
           "Closing the window keeps Nexum near the clock, so scheduled backups and restarts keep running. Right-click the icon to control your servers or quit.",
+        unsupported:
+          "Installed app only: in development mode and QA builds, closing the window quits Nexum.",
         on: "Closing the window will keep Nexum in the notification area",
         off: "Closing the window will quit Nexum",
       },

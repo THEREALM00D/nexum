@@ -4,6 +4,7 @@ import type { IpcContext } from "../ipc/context";
 import { confirmAndStopServers } from "../server/quitGuard";
 import { createAppTray } from "./AppTray";
 import { trayStrings } from "./trayStrings";
+import { runsBesideInstalledApp } from "../startup/qaBuild";
 
 // Vrai une fois qu'une vraie fermeture est validée (menu Quitter, mise à jour
 // de l'app, fenêtre fermée sans zone de notification) : la fenêtre se ferme
@@ -41,8 +42,13 @@ function attachQuitGuard(
   });
 }
 
+/** Réglage appliqué par l'app installée seulement (pas en dev ni en QA). */
+export const closeToTraySupported = (): boolean => !runsBesideInstalledApp();
+
+// En dev et en build QA, fermer la fenêtre quitte toujours : une instance
+// cachée garderait son verrou et bloquerait l'app installée ou la QA suivante.
 export const closeToTrayEnabled = (ctx: IpcContext | null): boolean =>
-  ctx?.store.get("closeToTray", true) ?? true;
+  closeToTraySupported() && (ctx?.store.get("closeToTray", true) ?? true);
 
 export function showWindow(win: BrowserWindow | null): void {
   if (!win || win.isDestroyed()) return;

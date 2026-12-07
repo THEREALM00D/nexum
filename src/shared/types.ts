@@ -43,6 +43,9 @@ export interface LaunchAtLoginState {
   enabled: boolean;
 }
 
+/** « Garder Nexum dans la zone de notification » : app installée seulement. */
+export type CloseToTrayState = LaunchAtLoginState;
+
 // Configuration par-serveur (launch args, backup, restart) — stockée séparément
 // de `Server` pour garder le type Server simple et pouvoir hot-reload la config
 // sans toucher au serveur lui-même.

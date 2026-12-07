@@ -14,6 +14,7 @@ import type {
   FirewallRuleStatus,
   FirewallNamedRule,
   LaunchAtLoginState,
+  CloseToTrayState,
   UpdateCheckResult,
   VerifyFilesResult,
   GameUpdateNotice,
@@ -600,8 +601,8 @@ interface API {
     getLaunchAtLogin: () => Promise<LaunchAtLoginState>;
     setLaunchAtLogin: (enabled: boolean) => Promise<LaunchAtLoginState>;
     /** Fermer la fenêtre garde Nexum dans la zone de notification. */
-    getCloseToTray: () => Promise<boolean>;
-    setCloseToTray: (enabled: boolean) => Promise<boolean>;
+    getCloseToTray: () => Promise<CloseToTrayState>;
+    setCloseToTray: (enabled: boolean) => Promise<CloseToTrayState>;
     /** Langue de l'UI, pour les textes du main (menu de l'icône). */
     setLanguage: (lang: string) => Promise<void>;
     /**
