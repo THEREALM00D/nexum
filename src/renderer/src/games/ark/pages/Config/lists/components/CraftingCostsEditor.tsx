@@ -3,7 +3,7 @@ import AddIcon from "@mui/icons-material/Add";
 import { useTranslation } from "react-i18next";
 import type { ArkCraftingCost } from "@shared/types";
 import CraftingCostCard from "./CraftingCostCard";
-import { CARD_LIST_SX } from "./cardList";
+import { CARD_LIST_SX } from "../../../../../../theme";
 
 interface Props {
   costs: ArkCraftingCost[];

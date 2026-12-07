@@ -4,7 +4,7 @@ import type { Server } from "@shared/types";
 import ServerTile from "../../../../components/common/ServerTile";
 import { isStopped } from "../../../../components/config/useConfigLoad";
 import { useServer } from "../../../../context/ServerContext";
-import { LIST_MAX_HEIGHT } from "../../../../theme";
+import { ROW_LIST_SX } from "../../../../theme";
 
 interface Props {
   servers: Server[];
@@ -23,7 +23,7 @@ export default function CopyTargets({
   const { t } = useTranslation();
   const { state } = useServer();
   return (
-    <Stack sx={{ maxHeight: LIST_MAX_HEIGHT, overflowY: "auto" }}>
+    <Stack sx={ROW_LIST_SX}>
       {servers.map((server) => {
         const running = !isStopped(state.statuses[server.id] ?? "stopped");
         const checked = selected.includes(server.id);

@@ -16,6 +16,7 @@ import LoadingSkeleton, {
   skeletonRows,
 } from "../../../../../components/common/LoadingSkeleton";
 import SectionTitle from "../../../../../components/common/SectionTitle";
+import { ROW_LIST_SX } from "../../../../../theme";
 
 // Monde d'exemple des lignes en skeleton (jamais affiché)
 const PLACEHOLDER_WORLD: DragonwildsWorld = {
@@ -73,16 +74,16 @@ export default function WorldsCard({
         </Alert>
       )}
 
-      <Stack divider={<Divider flexItem />}>
+      <Stack divider={<Divider flexItem />} sx={ROW_LIST_SX}>
         {loading && skeletonRows(placeholderRow, 2)}
-        {worlds?.server.map((w) => (
+        {worlds?.server.map((world) => (
           <WorldRow
-            key={w.path}
-            world={w}
-            current={w.worldName === worlds?.current}
+            key={world.path}
+            world={world}
+            current={world.worldName === worlds?.current}
             actionLabel={t("dragonwildsWorlds.load")}
             disabled={disabled}
-            onAction={() => loadWorld(w.worldName)}
+            onAction={() => loadWorld(world.worldName)}
           />
         ))}
       </Stack>
@@ -98,15 +99,15 @@ export default function WorldsCard({
       <Typography variant="caption" sx={{ color: "text.secondary" }}>
         {t("dragonwildsWorlds.importHint")}
       </Typography>
-      <Stack divider={<Divider flexItem />} sx={{ mt: 1 }}>
+      <Stack divider={<Divider flexItem />} sx={{ ...ROW_LIST_SX, mt: 1 }}>
         {loading && skeletonRows(placeholderRow, 1)}
-        {worlds?.solo.map((w) => (
+        {worlds?.solo.map((world) => (
           <WorldRow
-            key={w.path}
-            world={w}
+            key={world.path}
+            world={world}
             actionLabel={t("dragonwildsWorlds.import")}
             disabled={disabled}
-            onAction={() => importWorld(w.path)}
+            onAction={() => importWorld(world.path)}
           />
         ))}
       </Stack>

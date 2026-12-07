@@ -9,7 +9,7 @@ import type {
 import SectionTitle from "../../../../../../components/common/SectionTitle";
 import EditableTable, { type TableColumn } from "./EditableTable";
 import SpawnContainerCard from "./SpawnContainerCard";
-import { CARD_LIST_SX } from "./cardList";
+import { CARD_LIST_SX } from "../../../../../../theme";
 
 const WEIGHT_COLUMNS: TableColumn<ArkSpawnWeight>[] = [
   {
