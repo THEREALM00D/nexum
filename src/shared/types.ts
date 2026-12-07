@@ -333,12 +333,14 @@ export interface FirewallNamedRule {
   name: string;
   port: number;
   protocol: "TCP" | "UDP";
+  /**
+   * Ancien nom sans port (Palworld, Valheim, Astroneer) : une règle à ce nom
+   * ne compte que si elle ouvre ce port, et l'application la remplace.
+   */
+  legacyName?: string;
 }
 
-export interface FirewallRuleStatus {
-  name: string;
-  port: number;
-  protocol: "TCP" | "UDP";
+export interface FirewallRuleStatus extends FirewallNamedRule {
   active: boolean;
 }
 

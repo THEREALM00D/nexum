@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useServer } from "../../../../context/ServerContext";
-import { useFirewall } from "./hooks/useFirewall";
+import { usePalworldFirewall } from "./hooks/usePalworldFirewall";
 import AdminBanner from "../../../../components/firewall/AdminBanner";
 import StandardRules from "../../../../components/firewall/StandardRules";
 import CustomRules from "../../../../components/firewall/CustomRules";
@@ -19,7 +19,7 @@ export default function Network() {
     onToggle,
     onApplyAll,
     onRemoveAll,
-  } = useFirewall(state.serverPath);
+  } = usePalworldFirewall(state.serverPath);
 
   return (
     <FormPage>

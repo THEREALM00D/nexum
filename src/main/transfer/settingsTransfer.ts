@@ -83,11 +83,15 @@ function parseRules(raw: unknown): FirewallNamedRule[] {
   if (!Array.isArray(raw)) return [];
   // Mêmes règles que le pare-feu (noms passés à netsh en admin) : une règle
   // modifiée à la main est écartée dès l'aperçu. addCustomRules revalide.
-  return raw.filter(
-    (rule): rule is FirewallNamedRule =>
-      typeof rule?.name === "string" &&
-      isValidRule(rule.name, rule.port, rule.protocol),
-  );
+  // Seuls nom, port et protocole sont gardés : un `legacyName` ajouté à la
+  // main ferait supprimer une autre règle Windows de ce port à l'application.
+  return raw
+    .filter(
+      (rule): rule is FirewallNamedRule =>
+        typeof rule?.name === "string" &&
+        isValidRule(rule.name, rule.port, rule.protocol),
+    )
+    .map(({ name, port, protocol }) => ({ name, port, protocol }));
 }
 
 /** Lit et valide le fichier, sans rien écrire. */

@@ -21,7 +21,13 @@ Nexum tourne sans droits administrateur. Quand vous ajoutez ou supprimez une rè
 
 ## Règles standard
 
-Des règles pré-configurées correspondent aux ports Palworld (le port de jeu a une règle par protocole) :
+Chaque serveur a ses propres règles : leur nom contient le port, pour que plusieurs serveurs du même jeu sur le même PC aient chacun les leurs.
+
+> Règles créées par une ancienne version de Nexum (`Valheim Server - Game`, `Palworld Server - RCON`… sans le port) : elles restent reconnues pour le serveur dont elles ouvrent le port. **Tout appliquer** les remplace par les nouvelles, **Tout supprimer** les retire.
+
+### Palworld
+
+Le port de jeu a une règle par protocole :
 
 | Règle        | Port (défaut) | Protocole | Usage                    |
 | ------------ | ------------- | --------- | ------------------------ |
@@ -29,28 +35,28 @@ Des règles pré-configurées correspondent aux ports Palworld (le port de jeu a
 | **RCON**     | 25575         | TCP       | Console d'administration |
 | **REST API** | 8212          | TCP       | API HTTP locale          |
 
-Les ports sont lus depuis `PalWorldSettings.ini` (`PublicPort`, `RCONPort`, `RESTAPIPort`). Dans le pare-feu Windows, ces règles s'appellent `Palworld Server - Game UDP`, `Palworld Server - Game TCP`, `Palworld Server - RCON` et `Palworld Server - REST API`.
+Les ports sont lus depuis `PalWorldSettings.ini` (`PublicPort`, `RCONPort`, `RESTAPIPort`). Dans le pare-feu Windows, ces règles s'appellent `Palworld Server - Game UDP (8211)`, `Palworld Server - Game TCP (8211)`, `Palworld Server - RCON (25575)` et `Palworld Server - REST API (8212)`, avec les ports de votre serveur. Après un changement de port, supprimez l'ancienne règle (Pare-feu Windows) et cliquez de nouveau sur **Tout appliquer**.
 
 ### Valheim
 
 Deux règles UDP :
 
-| Règle                      | Port (défaut) | Protocole | Usage                  |
-| -------------------------- | ------------- | --------- | ---------------------- |
-| **Valheim Server - Game**  | 2456          | UDP       | Connexions des joueurs |
-| **Valheim Server - Query** | 2457          | UDP       | Requêtes Steam         |
+| Règle                             | Port (défaut) | Protocole | Usage                  |
+| --------------------------------- | ------------- | --------- | ---------------------- |
+| **Valheim Server - Game (2456)**  | 2456          | UDP       | Connexions des joueurs |
+| **Valheim Server - Query (2457)** | 2457          | UDP       | Requêtes Steam         |
 
-Le port de jeu vient de **Configuration**, le port de requête vaut le port de jeu + 1. Après un changement de port, cliquez de nouveau sur **Tout appliquer**. Redirigez les ports affichés sur la carte **Rejoindre le serveur** sur votre box pour les joueurs hors de votre réseau.
+Le port de jeu vient de **Configuration**, le port de requête vaut le port de jeu + 1. Après un changement de port, supprimez l'ancienne règle (Pare-feu Windows) et cliquez de nouveau sur **Tout appliquer**. Redirigez les ports affichés sur la carte **Rejoindre le serveur** sur votre box pour les joueurs hors de votre réseau.
 
 ### Astroneer
 
 Une seule règle UDP :
 
-| Règle                       | Port (défaut) | Protocole | Usage                  |
-| --------------------------- | ------------- | --------- | ---------------------- |
-| **Astroneer Server - Game** | 8777          | UDP       | Connexions des joueurs |
+| Règle                              | Port (défaut) | Protocole | Usage                  |
+| ---------------------------------- | ------------- | --------- | ---------------------- |
+| **Astroneer Server - Game (8777)** | 8777          | UDP       | Connexions des joueurs |
 
-Le port vient de **Configuration** (`Engine.ini`). Après un changement de port, cliquez de nouveau sur **Tout appliquer**. Redirigez ce port sur votre box pour les joueurs hors de votre réseau. Le port de console (`ConsolePort`) n'a pas de règle : ne l'exposez jamais.
+Le port vient de **Configuration** (`Engine.ini`). Après un changement de port, supprimez l'ancienne règle (Pare-feu Windows) et cliquez de nouveau sur **Tout appliquer**. Redirigez ce port sur votre box pour les joueurs hors de votre réseau. Le port de console (`ConsolePort`) n'a pas de règle : ne l'exposez jamais.
 
 ### RuneScape: Dragonwilds
 

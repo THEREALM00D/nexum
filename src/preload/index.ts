@@ -200,19 +200,11 @@ const api = {
   // Firewall
   firewall: {
     isAdmin: () => ipcRenderer.invoke("firewall:isAdmin"),
-    getStatus: (gamePort: number, rconPort: number, restApiPort: number) =>
-      ipcRenderer.invoke("firewall:getStatus", gamePort, rconPort, restApiPort),
-    applyAll: (gamePort: number, rconPort: number, restApiPort: number) =>
-      ipcRenderer.invoke("firewall:applyAll", gamePort, rconPort, restApiPort),
-    removeAll: () => ipcRenderer.invoke("firewall:removeAll"),
-    checkRule: (name: string) => ipcRenderer.invoke("firewall:checkRule", name),
-    enableNamedRule: (name: string, port: number, protocol: "TCP" | "UDP") =>
-      ipcRenderer.invoke("firewall:enableNamedRule", name, port, protocol),
-    disableNamedRule: (name: string, protocol?: "TCP" | "UDP") =>
-      ipcRenderer.invoke("firewall:disableNamedRule", name, protocol),
+    checkNamedRules: (rules: FirewallNamedRule[]) =>
+      ipcRenderer.invoke("firewall:checkNamedRules", rules),
     applyNamedRules: (rules: FirewallNamedRule[]) =>
       ipcRenderer.invoke("firewall:applyNamedRules", rules),
-    removeNamedRules: (rules: { name: string; protocol?: "TCP" | "UDP" }[]) =>
+    removeNamedRules: (rules: FirewallNamedRule[]) =>
       ipcRenderer.invoke("firewall:removeNamedRules", rules),
     listCustomRules: () => ipcRenderer.invoke("firewall:listCustomRules"),
     createCustomRule: (name: string, port: number, protocol: "TCP" | "UDP") =>
