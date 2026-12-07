@@ -13,7 +13,7 @@ Les serveurs de jeu peuvent souffrir de fuites mémoire ou de ralentissements ap
 - Force la création d'un point de sauvegarde propre
 - Réduit les chances de plantage en pleine session
 
-La page a une carte par sujet (**Redémarrages**, **Avertir les joueurs**, **Mises à jour du jeu**, et **Créatures sauvages** pour ARK) et un seul bouton **Enregistrer** en bas.
+La page a une carte par sujet (**Redémarrages**, **Avertir les joueurs**, **Mises à jour du jeu**, et **Créatures sauvages** pour ARK). Dès qu'un réglage change, une barre en bas de la fenêtre indique combien de modifications ne sont pas encore enregistrées, avec **Annuler** (retour aux réglages enregistrés) et **Enregistrer**.
 
 ## Redémarrages
 

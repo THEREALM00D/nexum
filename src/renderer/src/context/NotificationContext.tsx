@@ -4,6 +4,7 @@ import {
   useState,
   ReactNode,
   useCallback,
+  useEffect,
 } from "react";
 import { Snackbar, Alert, AlertColor, Button, IconButton } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
@@ -28,7 +29,13 @@ interface NotificationContextType {
     severity?: AlertColor,
     action?: NotificationAction,
   ) => void;
+  /** Voir `useReserveBottomSpace` ; renvoie la fonction qui libère la place. */
+  reserveBottomSpace: () => () => void;
 }
+
+// Hauteur d'une barre collée en bas (`UnsavedChangesBar` : ~58 px à 16 px
+// du bas) + marge : les notifications s'affichent au-dessus.
+const RESERVED_BOTTOM = 88;
 
 const NotificationContext = createContext<NotificationContextType | null>(null);
 
@@ -36,6 +43,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const [notification, setNotification] = useState<Notification | null>(null);
   const [open, setOpen] = useState(false);
+  const [reservations, setReservations] = useState(0);
 
   const notify = useCallback(
     (
@@ -49,13 +57,18 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const reserveBottomSpace = useCallback(() => {
+    setReservations((current) => current + 1);
+    return () => setReservations((current) => current - 1);
+  }, []);
+
   const handleClose = (_: unknown, reason?: string) => {
     if (reason === "clickaway") return;
     setOpen(false);
   };
 
   return (
-    <NotificationContext.Provider value={{ notify }}>
+    <NotificationContext.Provider value={{ notify, reserveBottomSpace }}>
       {children}
       <Snackbar
         key={notification?.key}
@@ -64,6 +77,11 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         autoHideDuration={notification?.action ? 15000 : 5000}
         onClose={handleClose}
         anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+        sx={
+          reservations > 0
+            ? { bottom: { xs: RESERVED_BOTTOM, sm: RESERVED_BOTTOM } }
+            : undefined
+        }
       >
         <Alert
           severity={notification?.severity ?? "error"}
@@ -109,4 +127,17 @@ export function useNotification() {
   if (!ctx)
     throw new Error("useNotification must be used within NotificationProvider");
   return ctx;
+}
+
+/**
+ * Tant que `active` : les notifications s'affichent au-dessus d'une barre
+ * collée en bas de la fenêtre (`UnsavedChangesBar`), sinon elles
+ * recouvraient ses boutons.
+ */
+export function useReserveBottomSpace(active: boolean) {
+  const { reserveBottomSpace } = useNotification();
+  useEffect(
+    () => (active ? reserveBottomSpace() : undefined),
+    [active, reserveBottomSpace],
+  );
 }

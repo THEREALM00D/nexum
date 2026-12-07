@@ -41,6 +41,8 @@ export default {
     change: "Modifier",
     or: "OU",
     clearSearch: "Effacer la recherche",
+    unsavedChanges_one: "{{count}} modification non enregistrée",
+    unsavedChanges_other: "{{count}} modifications non enregistrées",
     minimize: "Réduire",
     maximize: "Agrandir",
     restore: "Restaurer",
@@ -208,6 +210,7 @@ export default {
     hours: "{{count}} h",
     updateWarning: "Prévenir (minutes avant)",
     save: "Enregistrer",
+    invalid: "Corrigez les champs en rouge pour enregistrer",
     notify: {
       saved: "Planification enregistrée",
       saveFailed: "Impossible d'enregistrer la planification",

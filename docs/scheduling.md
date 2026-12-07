@@ -13,7 +13,7 @@ Game servers can suffer from memory leaks or slowdowns after several days of upt
 - Forces a clean save point to be created
 - Reduces the odds of a crash mid-session
 
-The page has one card per topic (**Restarts**, **Warn players**, **Game updates**, and **Wild creatures** for ARK) and a single **Save** button at the bottom.
+The page has one card per topic (**Restarts**, **Warn players**, **Game updates**, and **Wild creatures** for ARK). As soon as you change something, a bar at the bottom of the window shows how many changes aren't saved yet, with **Cancel** (back to the saved settings) and **Save**.
 
 ## Restarts
 

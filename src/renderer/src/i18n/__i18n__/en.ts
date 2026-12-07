@@ -41,6 +41,8 @@ export default {
     change: "Change",
     or: "OR",
     clearSearch: "Clear search",
+    unsavedChanges_one: "{{count}} unsaved change",
+    unsavedChanges_other: "{{count}} unsaved changes",
     minimize: "Minimize",
     maximize: "Maximize",
     restore: "Restore",
@@ -207,6 +209,7 @@ export default {
     hours: "{{count}} h",
     updateWarning: "Warn players (minutes before)",
     save: "Save",
+    invalid: "Fix the fields in red to save",
     notify: {
       saved: "Schedule saved",
       saveFailed: "Unable to save the schedule",
