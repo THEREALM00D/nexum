@@ -80,10 +80,10 @@ export default {
         description:
           "Vide : le monde est dans Saved/SavedArks/<carte>. Sinon dans Saved/<dossier>/<carte>, par exemple pour plusieurs serveurs de la même carte dans un cluster. Changer ce dossier ne déplace pas le monde.",
       },
-      customArgs: {
-        label: "Arguments supplémentaires",
+      launchArguments: {
+        label: "Arguments de lancement",
         description:
-          "Ajoutés à la fin de la ligne de commande, séparés par des espaces (ex. -ForceAllowCaveFlyers). Ne pas y mettre de mot de passe : le journal du serveur recopie la ligne de commande.",
+          "Ajoutés à la fin de la ligne de commande (ex. -ForceAllowCaveFlyers). Ne pas y mettre de mot de passe : le journal du serveur recopie la ligne de commande.",
       },
     },
   },

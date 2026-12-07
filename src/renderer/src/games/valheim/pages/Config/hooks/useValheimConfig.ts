@@ -3,6 +3,10 @@ import { useTranslation } from "react-i18next";
 import { useNotification } from "../../../../../context/NotificationContext";
 import { errorMessage } from "../../../../../utils/appErrorMessage";
 import type { ValheimLaunchConfig, ValheimModifiers } from "@shared/types";
+import {
+  EMPTY_LAUNCH_ARGUMENTS,
+  hasLaunchArgumentErrors,
+} from "@shared/launchArguments";
 
 const DEFAULT_MODIFIERS: ValheimModifiers = {
   combat: "",
@@ -21,7 +25,7 @@ const DEFAULT_CONFIG: ValheimLaunchConfig = {
   savedir: "",
   crossplay: false,
   logFile: "",
-  customArgs: "",
+  launchArguments: EMPTY_LAUNCH_ARGUMENTS,
   worldSeed: "",
   worldSize: "",
   modifierPreset: "",
@@ -55,6 +59,10 @@ export function useValheimConfig() {
   };
 
   const handleSave = async () => {
+    if (hasLaunchArgumentErrors("valheim", config.launchArguments)) {
+      notify(t("launchArgs.errors.save"), "error");
+      return;
+    }
     try {
       await window.api.valheim.setConfig(config);
       setSaved(true);

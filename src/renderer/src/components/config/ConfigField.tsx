@@ -11,6 +11,11 @@ import {
 import { useTranslation } from "react-i18next";
 import type { FieldDef } from "./types";
 import ConfigFieldLabel from "./ConfigFieldLabel";
+import LaunchArgumentsField from "../launchArguments/LaunchArgumentsField";
+import {
+  launchArgumentsFromJson,
+  launchArgumentsToJson,
+} from "@shared/launchArgumentsConvert";
 
 interface Props {
   field: FieldDef;
@@ -34,6 +39,18 @@ export default function ConfigField({
   const description = t(`${i18nPrefix}.${key}.description`, {
     defaultValue: "",
   });
+
+  if (type === "launchArguments" && field.gameType) {
+    return (
+      <LaunchArgumentsField
+        gameType={field.gameType}
+        label={baseLabel}
+        description={description}
+        value={launchArgumentsFromJson(String(value ?? ""))}
+        onChange={(next) => onChange(launchArgumentsToJson(next))}
+      />
+    );
+  }
 
   if (type === "boolean") {
     return (

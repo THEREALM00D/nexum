@@ -7,5 +7,5 @@
   - `{serverPath}/Astro/Saved/Config/WindowsServer/AstroServerSettings.ini` → `[/Script/Astro.AstroServerSettings]`, ~17 clés (`ServerName`, `MaxPlayerCount`, `OwnerName`, `ConsolePort`…)
 - ⚠️ Astroneer ne garde pas les changements faits serveur lancé : `ConfigPage` avec `lockWhileRunning`.
 - UI data-driven : `games/astroneer/pages/Config/fields.ts` + `components/config/ConfigPage` (pas de presets). IPC `astroconfig:read` / `astroconfig:write`.
-- Lancement : `astroneerConfig: { customArgs }` (`AstroneerLaunchConfig`) (quasi aucun argument CLI, tout est dans les INI).
+- Lancement : `astroneerConfig: { launchArguments }` (`AstroneerLaunchConfig`) (quasi aucun argument CLI, tout est dans les INI). Champ `launchArguments` (JSON) ajouté par `astroconfig:read` / `write` à la vue de la page Config.
 - Sauvegardes : `{serverPath}/Astro/Saved/SaveGames/`. Pas de page Mods ni Joueurs.

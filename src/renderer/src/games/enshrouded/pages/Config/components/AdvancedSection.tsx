@@ -1,7 +1,7 @@
-import { TextField } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import Section from "../../../../../components/common/Section";
 import FolderField from "../../../../../components/common/FolderField";
+import LaunchArgumentsField from "../../../../../components/launchArguments/LaunchArgumentsField";
 import type { SectionProps } from "./GeneralSection";
 
 export default function AdvancedSection({
@@ -29,15 +29,12 @@ export default function AdvancedSection({
         serverRelative
         keepRelative
       />
-      <TextField
-        label={t("enshroudedConfig.fields.customArgs.label")}
-        helperText={t("enshroudedConfig.fields.customArgs.description")}
-        value={config.customArgs}
-        onChange={(e) => onChange({ customArgs: e.target.value })}
-        size="small"
-        fullWidth
-        multiline
-        rows={2}
+      <LaunchArgumentsField
+        gameType="enshrouded"
+        label={t("enshroudedConfig.fields.launchArguments.label")}
+        description={t("enshroudedConfig.fields.launchArguments.description")}
+        value={config.launchArguments}
+        onChange={(launchArguments) => onChange({ launchArguments })}
       />
     </Section>
   );

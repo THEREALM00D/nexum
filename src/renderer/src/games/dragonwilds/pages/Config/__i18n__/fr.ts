@@ -55,8 +55,8 @@ export default {
         description:
           "Crossplay : joueurs PC et consoles. PC uniquement : seulement les joueurs PC.",
       },
-      customArgs: {
-        label: "Arguments supplémentaires",
+      launchArguments: {
+        label: "Arguments de lancement",
         description:
           "Ajoutés à la ligne de commande du serveur, après -Port et -BeaconPort.",
       },

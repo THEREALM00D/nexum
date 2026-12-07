@@ -28,7 +28,6 @@ export function registerArkHandlers(ctx: IpcContext): void {
       rconPort,
       maxPlayers,
       battlEye,
-      customArgs,
       saveDirectory,
     } = ctx.getArkConfig();
     const launch = {
@@ -38,7 +37,6 @@ export function registerArkHandlers(ctx: IpcContext): void {
       rconPort,
       maxPlayers,
       battlEye,
-      customArgs,
       saveDirectory,
     };
     const ini = readGameUserSettings(ctx.getActiveServerPath());
@@ -78,7 +76,7 @@ export function registerArkHandlers(ctx: IpcContext): void {
       maxPlayers: stored.maxPlayers,
       battlEye: settings.battlEye === true,
       useServerApi: stored.useServerApi,
-      customArgs: String(settings.customArgs ?? ""),
+      launchArguments: stored.launchArguments,
       saveDirectory: String(settings.saveDirectory ?? "").trim(),
     };
     const invalid = validateArkLaunch(launch);

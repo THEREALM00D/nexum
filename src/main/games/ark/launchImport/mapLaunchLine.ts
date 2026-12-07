@@ -11,6 +11,7 @@ import {
   isSaveDirectory,
 } from "../launchConfig";
 import type { ParsedLaunchLine } from "./parseLaunchLine";
+import { launchArgumentsFromText } from "../../../../shared/launchArgumentsConvert";
 import { mergeLineMods, parseModIds } from "../mods/modIds";
 
 export interface IniSetting {
@@ -191,7 +192,7 @@ export function mapLaunchLine(
   if (launch.port === launch.queryPort)
     notices.push({ code: "portsSame", detail: `${launch.port}` });
   launch.launchOptions = launchOptions;
-  launch.customArgs = customArgs.join(" ");
+  launch.launchArguments = launchArgumentsFromText("ark", customArgs.join(" "));
   launch.mods = mergeLineMods([], lineMods, linePassiveMods);
   return { launch, ini, lineSaveDirectory, notices };
 }

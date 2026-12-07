@@ -18,6 +18,8 @@ import transferFr from "../components/transfer/__i18n__/fr";
 import transferEn from "../components/transfer/__i18n__/en";
 import configBackupFr from "../components/backup/config/__i18n__/fr";
 import configBackupEn from "../components/backup/config/__i18n__/en";
+import launchArgumentsFr from "../components/launchArguments/__i18n__/fr";
+import launchArgumentsEn from "../components/launchArguments/__i18n__/en";
 import { GAMES } from "../games/registry";
 
 const fr = {
@@ -29,6 +31,7 @@ const fr = {
   ...setupFr,
   ...transferFr,
   ...configBackupFr,
+  ...launchArgumentsFr,
   ...GAMES.reduce((acc, g) => ({ ...acc, ...g.i18n.fr }), {}),
 };
 
@@ -41,6 +44,7 @@ const en = {
   ...setupEn,
   ...transferEn,
   ...configBackupEn,
+  ...launchArgumentsEn,
   ...GAMES.reduce((acc, g) => ({ ...acc, ...g.i18n.en }), {}),
 };
 

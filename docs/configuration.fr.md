@@ -9,6 +9,7 @@ Chaque jeu a sa propre page **Configuration**. Cette page concerne **Palworld** 
 - **RuneScape: Dragonwilds** : voir [sa page](dragonwilds.fr.md)
 - **Enshrouded** : voir [sa page](enshrouded.fr.md)
 - **ARK: Survival Ascended** : voir [sa page](ark.fr.md)
+- **Arguments de lancement** : tous les jeux, voir [plus bas](#arguments-de-lancement)
 
 ## Fichier source
 
@@ -99,6 +100,27 @@ Le bouton **Enregistrer** :
 3. Affiche une notification de succès ou d'erreur
 
 > Si le serveur est en cours, **redémarrez-le** depuis le Dashboard pour appliquer les changements.
+
+## Arguments de lancement
+
+Chaque jeu a une carte **Arguments de lancement**. Palworld : page **Installation** ; ARK : **Configuration → Essentiels → Avancé** ; autres jeux : section **Avancé** de leur page **Configuration**. Les changements s'appliquent au prochain démarrage du serveur.
+
+**Arguments connus** : à cocher, sans connaître leur syntaxe. L'argument exact est affiché sous chaque description. Ceux qui prennent une valeur ont un champ, rempli avec le défaut du jeu quand il y en a un.
+
+| Jeu      | Arguments connus                                                                                                                                                                                                                                    |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Palworld | Lobby public (`-publiclobby`), drapeaux de performance multi-thread (`-useperfthreads -NoAsyncLoadingThread -UseMultithreadForDS`), nombre de threads du serveur (`-NumberOfWorkerThreadsServer=`), API des données de jeu (`-enable-gamedata-api`) |
+| Valheim  | Intervalle de sauvegarde (`-saveinterval`), sauvegardes du jeu (`-backups`, `-backupshort`, `-backuplong`), identifiant d'instance (`-instanceid`), clés de monde `-setkey nobuildcost`, `playerevents`, `passivemobs`, `nomap`                     |
+
+Les autres jeux n'ont pas d'argument documenté que Nexum ne règle pas déjà ailleurs : seulement des arguments perso.
+
+**Arguments perso** : une ligne par argument, avec sa valeur (`-log`, `-port 2456`). Décochez une ligne pour ne plus l'envoyer sans la supprimer ; la corbeille la supprime.
+
+L'enregistrement est refusé tant qu'un argument coché a une valeur vide ou invalide (nombre entier attendu, ou valeur sans espace) ou qu'une ligne perso est vide : le champ affiche l'erreur.
+
+> Mise à jour depuis une ancienne version : l'ancien champ de texte est devenu des lignes perso activées, et un argument de la liste qui y était écrit tel quel (`-saveinterval 600`) est devenu l'argument connu coché. Les anciennes cases **Lobby public** et **Flags de performance** de Palworld gardent leur état. Les arguments connus partent maintenant avant les arguments perso.
+
+La page **Logs** montre les arguments vraiment envoyés à chaque démarrage (`[Manager] Arguments : …`).
 
 ## Conseils
 

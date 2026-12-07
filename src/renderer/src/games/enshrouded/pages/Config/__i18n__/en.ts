@@ -55,8 +55,8 @@ export default {
         label: "Game log folder",
         description: "./logs by default, relative to the server folder.",
       },
-      customArgs: {
-        label: "Extra arguments",
+      launchArguments: {
+        label: "Launch arguments",
         description:
           "Added to the server command line. Enshrouded documents none: all the configuration is in the file.",
       },

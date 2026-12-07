@@ -1,6 +1,7 @@
 import { ipcMain } from "electron/main";
 import type { IpcContext } from "../../../ipc/context";
 import type {
+  ArkLaunchConfig,
   ArkLaunchImport,
   ArkLaunchLineSource,
 } from "../../../../shared/types";
@@ -22,6 +23,28 @@ import {
 type Result = { success: boolean; error?: string };
 
 const isText = (value: unknown): value is string => typeof value === "string";
+
+/**
+ * Ce que la ligne ne porte pas, repris du serveur : l'interrupteur ServerAPI
+ * et les lignes perso désactivées (jamais sur la ligne), ajoutées après
+ * celles lues.
+ */
+function withServerOnlyFields(
+  ctx: IpcContext,
+  serverId: string,
+  launch: ArkLaunchConfig,
+): ArkLaunchConfig {
+  const stored = ctx.getArkConfig(serverId);
+  const disabled = stored.launchArguments.custom.filter((row) => !row.enabled);
+  return {
+    ...launch,
+    useServerApi: stored.useServerApi,
+    launchArguments: {
+      ...launch.launchArguments,
+      custom: [...launch.launchArguments.custom, ...disabled],
+    },
+  };
+}
 
 // Import de la ligne de lancement d'un serveur ARK existant (autre outil,
 // .bat) : à l'ajout du serveur (dossier seul, le serveur n'existe pas
@@ -69,14 +92,10 @@ export function registerArkLaunchImportHandlers(ctx: IpcContext): void {
     ): ArkLaunchImport | null => {
       if (!isText(serverPath) || !serverPath || !isText(line)) return null;
       const parsed = previewLaunchImport(serverPath, line);
-      // L'interrupteur ServerAPI n'est pas sur la ligne : celui du serveur.
       const preview = serverId
         ? {
             ...parsed,
-            launch: {
-              ...parsed.launch,
-              useServerApi: ctx.getArkConfig(serverId).useServerApi,
-            },
+            launch: withServerOnlyFields(ctx, serverId, parsed.launch),
           }
         : parsed;
       const others = ctx.servers
@@ -109,10 +128,10 @@ export function registerArkLaunchImportHandlers(ctx: IpcContext): void {
       }
       try {
         const launch = applyLaunchImport(serverPath, line, saveDirectory);
-        ctx.updateArkConfig(serverId, {
-          ...launch,
-          useServerApi: ctx.getArkConfig(serverId).useServerApi,
-        });
+        ctx.updateArkConfig(
+          serverId,
+          withServerOnlyFields(ctx, serverId, launch),
+        );
         return { success: true };
       } catch (error) {
         return { success: false, error: String((error as Error).message) };

@@ -49,6 +49,8 @@ export const APP_ERRORS_FR: Record<AppErrorCode, string> = {
     "Aucun mod ARK: Survival Ascended avec l'ID {{id}} sur CurseForge.",
   ARK_MOD_DUPLICATE: "Le mod {{id}} est déjà dans la liste.",
   ARK_SETTING_INVALID: "Valeur invalide pour {{key}} : {{value}}",
+  LAUNCH_ARGUMENTS_INVALID:
+    "Arguments de lancement illisibles : rien n'a été enregistré.",
   ARK_SETTING_UNKNOWN: "Réglage inconnu : {{key}}",
   ARK_PROFILE_SERVER_RUNNING:
     "Arrêtez le serveur pour restaurer le profil d'un joueur.",

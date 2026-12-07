@@ -1,10 +1,9 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useForm } from "@tanstack/react-form";
 import { Alert, Box, Button, Stack, Typography } from "@mui/material";
 import SaveIcon from "@mui/icons-material/Save";
 import { useTranslation } from "react-i18next";
 import { useServer } from "../../context/ServerContext";
-import { useNotification } from "../../context/NotificationContext";
 import { useConfigGroups } from "./useConfigGroups";
 import { useConfigLoad } from "./useConfigLoad";
 import { useOpenFolder } from "../../hooks/useOpenFolder";
@@ -12,12 +11,10 @@ import ConfigGroup from "./ConfigGroup";
 import ConfigField from "./ConfigField";
 import ConfigSearchBar from "./ConfigSearchBar";
 import type { ConfigSettings, FieldGroup } from "./types";
-import { appErrorMessage } from "../../utils/appErrorMessage";
 import LoadingSkeleton from "../common/LoadingSkeleton";
 import PageHeader from "../common/PageHeader";
 import PageFrame from "./PageFrame";
-
-const SAVE_FLASH_MS = 2000;
+import { useConfigSubmit } from "./useConfigSubmit";
 
 interface ConfigPageProps {
   titleKey: string;
@@ -55,10 +52,8 @@ interface ConfigPageProps {
 }
 
 /**
- * Page de config .ini data-driven (groupes de champs, recherche,
- * expand/collapse) — partagée entre Palworld, Astroneer et Dragonwilds, qui
- * ne diffèrent que par le service de lecture/écriture, les clés i18n et
- * quelques options (preset Palworld, verrou serveur lancé).
+ * Page de config .ini data-driven (groupes, recherche) de Palworld, Astroneer
+ * et Dragonwilds : service de lecture/écriture, i18n et options par jeu.
  */
 export default function ConfigPage({
   titleKey,
@@ -76,28 +71,14 @@ export default function ConfigPage({
   const { t } = useTranslation();
   const openFolder = useOpenFolder();
   const { state } = useServer();
-  const { notify } = useNotification();
-  const [saved, setSaved] = useState(false);
+  const { saved, submit } = useConfigSubmit(fieldGroups, writeConfig);
 
   const groups = useConfigGroups(fieldGroups, i18nFieldsPrefix);
 
   const form = useForm({
     defaultValues: {} as ConfigSettings,
     onSubmit: async ({ value }) => {
-      try {
-        const res = await writeConfig(value);
-        if (res.success) {
-          markClean();
-          setSaved(true);
-          setTimeout(() => setSaved(false), SAVE_FLASH_MS);
-        } else
-          notify(
-            appErrorMessage(t, res.error, t("config.unknownError")),
-            "error",
-          );
-      } catch (e) {
-        notify(appErrorMessage(t, (e as Error).message), "error");
-      }
+      if (await submit(value)) markClean();
     },
   });
 
@@ -158,8 +139,10 @@ export default function ConfigPage({
       </LoadingSkeleton>
 
       <form
-        onSubmit={(e) => {
-          e.preventDefault();
+        onSubmit={(event) => {
+          event.preventDefault();
+          // ⚠️ Submit d'un portail ou serveur lancé : rien (CLAUDE.md).
+          if (event.target !== event.currentTarget || locked) return;
           form.handleSubmit();
         }}
       >

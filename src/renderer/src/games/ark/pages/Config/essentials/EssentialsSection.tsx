@@ -2,7 +2,11 @@ import { useMemo } from "react";
 import { Box, Divider, Paper, Stack } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { ARK_SETTINGS_BY_ID } from "@shared/arkSettings";
-import { ESSENTIAL_IDS } from "@shared/arkSettings/essentials";
+import {
+  ESSENTIAL_IDS,
+  essentialFieldId,
+} from "@shared/arkSettings/essentials";
+import LaunchArgumentsEntry from "./LaunchArgumentsEntry";
 import SectionTitle from "../../../../../components/common/SectionTitle";
 import ComboInput from "../../../../../components/config/ComboInput";
 import { useArkSettingsDraft } from "../settings/ArkSettingsContext";
@@ -13,6 +17,8 @@ import {
   type SettingItem,
 } from "../settings/hooks/useSettingsGroups";
 import { MAP_OPTIONS, type EssentialEntry } from "./sections";
+
+const LAUNCH_ARGUMENTS_ID = essentialFieldId("launchArguments");
 
 interface Props {
   group: string;
@@ -43,27 +49,33 @@ export default function EssentialsSection({ group, entries }: Props) {
         {t(`arkEssentials.groups.${group}`)}
       </SectionTitle>
       <Stack divider={<Divider flexItem />}>
-        {items.map((item) => (
-          <Box key={item.id}>
-            <CatalogSettingRow
-              item={item}
-              // Carte : liste des cartes connues ou nom d'une carte moddée.
-              field={
-                item.id === ESSENTIAL_IDS.map ? (
-                  <ComboInput
-                    options={MAP_OPTIONS}
-                    value={settings.valueOf(item.id)}
-                    onChange={(map) => settings.setValue(item.id, map)}
-                    ariaLabel={item.label}
-                    placeholder={t(`arkConfig.maps.${item.def?.default ?? ""}`)}
-                    disabled={disabled}
-                    sx={{ flex: 1, minWidth: 160 }}
-                  />
-                ) : undefined
-              }
-            />
-          </Box>
-        ))}
+        {items.map((item) =>
+          item.id === LAUNCH_ARGUMENTS_ID ? (
+            <LaunchArgumentsEntry key={item.id} item={item} />
+          ) : (
+            <Box key={item.id}>
+              <CatalogSettingRow
+                item={item}
+                // Carte : liste des cartes connues ou nom d'une carte moddée.
+                field={
+                  item.id === ESSENTIAL_IDS.map ? (
+                    <ComboInput
+                      options={MAP_OPTIONS}
+                      value={settings.valueOf(item.id)}
+                      onChange={(map) => settings.setValue(item.id, map)}
+                      ariaLabel={item.label}
+                      placeholder={t(
+                        `arkConfig.maps.${item.def?.default ?? ""}`,
+                      )}
+                      disabled={disabled}
+                      sx={{ flex: 1, minWidth: 160 }}
+                    />
+                  ) : undefined
+                }
+              />
+            </Box>
+          ),
+        )}
       </Stack>
     </Paper>
   );

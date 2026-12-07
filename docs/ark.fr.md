@@ -23,15 +23,15 @@ La page **Configuration** a quatre onglets : **Essentiels**, **Réglages de jeu*
 
 L'onglet ouvert à l'arrivée, avec tout ce qu'on règle le plus souvent :
 
-| Section                 | Contenu                                                                                     | Où c'est écrit                                      |
-| ----------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| Serveur                 | Nom de session, carte, joueurs max, mode PvE, plateformes acceptées                         | Fichier INI et ligne de commande                    |
-| Accès et administration | Mot de passe du serveur, mot de passe admin, RCON                                           | `GameUserSettings.ini`                              |
-| Ports                   | Port de jeu (UDP 7777), port de requête (UDP 27015), port RCON (TCP 27020)                  | Ligne de commande                                   |
-| Créatures               | Recréer les créatures sauvages à chaque démarrage (`-ForceRespawnDinos`)                    | Ligne de commande                                   |
-| Cluster                 | Identifiant, dossier personnalisé, blocage des transferts hors cluster                      | Ligne de commande                                   |
-| ServerAPI               | Seulement si ServerAPI est installé : lancer avec ServerAPI, état des plugins               | Réglages de Nexum ([ServerAPI](#serverapi-plugins)) |
-| Avancé                  | BattlEye, dossier du monde (`AltSaveDirectoryName`), arguments de lancement supplémentaires | Ligne de commande                                   |
+| Section                 | Contenu                                                                                                                                                      | Où c'est écrit                                      |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------- |
+| Serveur                 | Nom de session, carte, joueurs max, mode PvE, plateformes acceptées                                                                                          | Fichier INI et ligne de commande                    |
+| Accès et administration | Mot de passe du serveur, mot de passe admin, RCON                                                                                                            | `GameUserSettings.ini`                              |
+| Ports                   | Port de jeu (UDP 7777), port de requête (UDP 27015), port RCON (TCP 27020)                                                                                   | Ligne de commande                                   |
+| Créatures               | Recréer les créatures sauvages à chaque démarrage (`-ForceRespawnDinos`)                                                                                     | Ligne de commande                                   |
+| Cluster                 | Identifiant, dossier personnalisé, blocage des transferts hors cluster                                                                                       | Ligne de commande                                   |
+| ServerAPI               | Seulement si ServerAPI est installé : lancer avec ServerAPI, état des plugins                                                                                | Réglages de Nexum ([ServerAPI](#serverapi-plugins)) |
+| Avancé                  | BattlEye, dossier du monde (`AltSaveDirectoryName`), [arguments de lancement](configuration.fr.md#arguments-de-lancement) (lignes perso qu'on peut décocher) | Ligne de commande                                   |
 
 `GameUserSettings.ini` se trouve dans `ShooterGame\Saved\Config\WindowsServer`. Les joueurs max ne fonctionnent que sur la ligne de commande : le serveur ignore et réécrit la valeur du fichier INI. Un champ laissé **vide** garde la valeur par défaut, affichée en gris.
 
@@ -43,7 +43,7 @@ L'onglet ouvert à l'arrivée, avec tout ce qu'on règle le plus souvent :
 
 **Cluster** : **Activer le cluster** crée un identifiant (bouton **Générer** pour en changer) ; copiez-le sur les autres serveurs du cluster. Désactiver puis réactiver reprend l'identifiant enregistré. **Dossier du cluster personnalisé** : dossier partagé des transferts, le même pour tous les serveurs, sans espace dans le chemin.
 
-**Ne mettez jamais de mot de passe dans les arguments supplémentaires** : le serveur recopie toute sa ligne de commande dans son journal.
+**Ne mettez jamais de mot de passe dans les arguments de lancement** : le serveur recopie toute sa ligne de commande dans son journal.
 
 Les options de lancement sont aussi dans **Réglages de jeu** : un changement fait dans un onglet apparaît aussitôt dans l'autre, et **Enregistrer** compte toutes les modifications des deux.
 
@@ -53,7 +53,7 @@ Tous les réglages d'ARK: Survival Ascended (environ 380), rangés par thème : 
 
 - Un réglage laissé **vide** garde la valeur par défaut du jeu et n'est **pas écrit** dans les fichiers. Un point vert signale un réglage écrit ; le bouton ↺ le remet à sa valeur par défaut (la ligne est retirée).
 - Seuls les réglages que vous modifiez sont écrits : le reste des fichiers (clés inconnues, sections des mods) ne bouge pas.
-- Les **options de lancement** (`-ServerPlatform`, `-clusterid`…) sont ajoutées à la ligne de commande. Si la même option est déjà dans les arguments de lancement supplémentaires (onglet Essentiels), c'est celle-ci qui l'emporte. Leurs valeurs ne peuvent contenir ni espace ni guillemet.
+- Les **options de lancement** (`-ServerPlatform`, `-clusterid`…) sont ajoutées à la ligne de commande. Si la même option est déjà dans une ligne d'arguments de lancement activée (onglet Essentiels), c'est celle-ci qui l'emporte. Leurs valeurs ne peuvent contenir ni espace ni guillemet.
 - **Autres réglages** : réglages trouvés dans les fichiers que Nexum ne connaît pas encore (ajoutés par une mise à jour du jeu ou à la main). Vous pouvez changer leur valeur.
 - **Mod : [Section]** : un groupe par section de mod de `GameUserSettings.ini` et `Game.ini` (`[ArkadeEssentials]`, `[Shiny]`…), avec ses réglages un par un. Nexum ne vérifie pas ces valeurs : la documentation du mod dit ce que chaque clé attend. Les listes (clés écrites plusieurs fois) restent dans **Fichiers bruts**.
 
@@ -96,9 +96,9 @@ La page **Mods** gère les mods [CurseForge](https://www.curseforge.com/ark-surv
 
 ⚠️ Un ID de mod inconnu **empêche le serveur de démarrer** (`Mods not installed` dans les logs). Retirer un mod retire aussi du monde ce qu'il ajoutait (créatures, structures, objets) : faites d'abord une [sauvegarde](backups.fr.md).
 
-Le serveur garde les fichiers d'un mod retiré de la liste : il apparaît dans **Téléchargés par le serveur, pas dans la liste**, en bas de la liste, d'où vous pouvez le rajouter. C'est aussi là qu'apparaissent les mods d'un serveur existant après son premier démarrage dans Nexum. Des mods déjà écrits dans les arguments de lancement supplémentaires (`-mods=…` ou `-passivemods=…`) sont signalés, avec un bouton pour les déplacer dans la liste. L'ancienne option de lancement **Mods passifs** (onglet Réglages de jeu) est maintenant dans la liste : ses mods y apparaissent en passifs.
+Le serveur garde les fichiers d'un mod retiré de la liste : il apparaît dans **Téléchargés par le serveur, pas dans la liste**, en bas de la liste, d'où vous pouvez le rajouter. C'est aussi là qu'apparaissent les mods d'un serveur existant après son premier démarrage dans Nexum. Des mods déjà écrits dans une ligne d'arguments de lancement activée (`-mods=…` ou `-passivemods=…`) sont signalés, avec un bouton pour les déplacer dans la liste ; les lignes décochées restent telles quelles. L'ancienne option de lancement **Mods passifs** (onglet Réglages de jeu) est maintenant dans la liste : ses mods y apparaissent en passifs.
 
-**Nettoyer le dossier des mods** (bouton de cette section, serveur arrêté) supprime les fichiers de ces mods, plus les restes du dossier de téléchargement du serveur (`.temp`), et affiche la place libérée. Les mods de la liste (même désactivés), des arguments de lancement, de l'option **Mod de conversion totale** ou de la liste d'un autre serveur Nexum installé dans le même dossier ne sont jamais touchés, ni le monde. Tous les serveurs de ce dossier doivent être arrêtés. Si un mod supprimé revient dans la liste, le serveur le retélécharge au démarrage suivant (testé). Il n'y a pas d'anciennes versions à nettoyer : le serveur supprime déjà la version précédente d'un mod quand il le met à jour.
+**Nettoyer le dossier des mods** (bouton de cette section, serveur arrêté) supprime les fichiers de ces mods, plus les restes du dossier de téléchargement du serveur (`.temp`), et affiche la place libérée. Les mods de la liste (même désactivés), des arguments de lancement (même les lignes décochées), de l'option **Mod de conversion totale** ou de la liste d'un autre serveur Nexum installé dans le même dossier ne sont jamais touchés, ni le monde. Tous les serveurs de ce dossier doivent être arrêtés. Si un mod supprimé revient dans la liste, le serveur le retélécharge au démarrage suivant (testé). Il n'y a pas d'anciennes versions à nettoyer : le serveur supprime déjà la version précédente d'un mod quand il le met à jour.
 
 ## Copier vers d'autres serveurs
 
@@ -117,7 +117,7 @@ Pour avoir les mêmes mods et réglages sur plusieurs cartes : réglez un serveu
 
 3. Lisez **Ce qui va changer**, serveur par serveur, puis copiez.
 
-Jamais copiés : nom de session, mots de passe, RCON, ports, carte, dossier du monde, arguments supplémentaires, monde, joueurs, et les fichiers que les mods écrivent dans `Saved\SaveGames`. Seuls les réglages enregistrés sont copiés. Le mod de conversion totale suit la case **Mods**.
+Jamais copiés : nom de session, mots de passe, RCON, ports, carte, dossier du monde, arguments de lancement, monde, joueurs, et les fichiers que les mods écrivent dans `Saved\SaveGames`. Seuls les réglages enregistrés sont copiés. Le mod de conversion totale suit la case **Mods**.
 
 Nexum garde d'abord une copie des fichiers de réglages de la cible (**Sauvegardes → Configuration**), pour pouvoir les restaurer. La liste des mods et les options de lancement n'y sont pas. ⚠️ Retirer un mod d'un serveur retire ce qu'il a ajouté à son monde : faites d'abord une [sauvegarde](backups.fr.md).
 

@@ -31,7 +31,7 @@ Sans API REST activée : arrêt et redémarrage planifié en `taskkill` sans sau
 
 ## Lancement (`serverConfig.ts`)
 
-`launchArgs: { publicLobby, performanceFlags, customArgs }` (`LaunchArgsConfig`). `-publiclobby` active le lobby EOS (crossplay Xbox). Seul jeu avec la section « Arguments de lancement » de la page Installation.
+`launchArgs: { launchArguments }` (`LaunchArgsConfig`), arguments connus dans `KNOWN_LAUNCH_ARGS` (`src/shared/launchArguments.ts`) : `-publiclobby` (lobby EOS, crossplay Xbox), drapeaux de performance (⚠️ la doc officielle dit que depuis la v1.0 ne pas les mettre peut améliorer les performances), `-NumberOfWorkerThreadsServer=` (à utiliser avec eux, pas de défaut documenté), `-enable-gamedata-api` (ajoute `GET /game-data` à l'API REST). Tous lus sur [la page Arguments](https://docs.palworldgame.com/settings-and-operation/arguments/), pas encore vérifiés sur un vrai serveur. Exclus volontairement : `-port`, `-players`, `-publicip`, `-publicport` (dans l'INI) et `-logformat` (`json` casserait la lecture des logs). Seul jeu avec la section « Arguments de lancement » de la page Installation.
 
 Sauvegardes : `{serverPath}/Pal/Saved/SaveGames/`.
 

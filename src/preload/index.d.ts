@@ -178,7 +178,10 @@ interface API {
     dismissWatchdogEvent: (serverId: string) => Promise<void>;
     onWatchdog: (callback: (event: WatchdogEvent) => void) => () => void;
     getLaunchArgs: (serverId?: string) => Promise<LaunchArgsConfig>;
-    setLaunchArgs: (cfg: LaunchArgsConfig, serverId?: string) => Promise<void>;
+    setLaunchArgs: (
+      config: LaunchArgsConfig,
+      serverId?: string,
+    ) => Promise<LaunchArgsConfig>;
     onLog: (cb: (event: ServerLogEvent) => void) => () => void;
     onLogSession: (cb: (event: { serverId: string }) => void) => () => void;
     onGameUpdateAvailable: (

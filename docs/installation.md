@@ -60,6 +60,7 @@ SteamCMD is Valve's official utility for downloading Steam servers.
   - Avoid protected folders (`Program Files`, `Windows`) which can cause permission issues
   - Prefer a dedicated folder on a fast drive (SSD recommended)
 - Click **Install Palworld**
+- Under it, the **Launch arguments** card (public lobby, performance flags…): see [Launch arguments](configuration.md#launch-arguments)
 - The download takes about 5-15 minutes depending on your connection (~3 GB)
 
 ### 3. Initial configuration (optional but recommended)

@@ -78,10 +78,10 @@ export default {
         description:
           "Empty: the world is in Saved/SavedArks/<map>. Otherwise in Saved/<folder>/<map>, for example for several servers of the same map in a cluster. Changing this folder doesn't move the world.",
       },
-      customArgs: {
-        label: "Extra arguments",
+      launchArguments: {
+        label: "Launch arguments",
         description:
-          "Added at the end of the command line, separated by spaces (e.g. -ForceAllowCaveFlyers). Don't put passwords here: the server log copies the command line.",
+          "Added at the end of the command line (e.g. -ForceAllowCaveFlyers). Don't put passwords here: the server log copies the command line.",
       },
     },
   },

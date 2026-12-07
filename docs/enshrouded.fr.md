@@ -25,7 +25,7 @@ La page **Configuration** modifie `enshrouded_server.json` (à côté de `enshro
 | Réseau                   | Port (UDP 15637 par défaut) et adresse d'écoute (laissez `0.0.0.0`)                                                                           |
 | Difficulté               | Les presets du jeu : Normal, Détente, Difficile, Survie ou Personnalisé                                                                       |
 | Réglages de partie       | Une quarantaine de réglages rangés par thème (joueurs, survie, monde, progression, ennemis, boss, jour et nuit)                               |
-| Avancé                   | Dossier des sauvegardes, dossier des logs du jeu, arguments de lancement supplémentaires                                                      |
+| Avancé                   | Dossier des sauvegardes, dossier des logs du jeu, [arguments de lancement](configuration.fr.md#arguments-de-lancement)                        |
 | Groupes et mots de passe | Les groupes d'utilisateurs, enregistrés avec leur propre bouton (voir plus bas)                                                               |
 
 **Dossiers (Avancé)** : tapez le chemin ou choisissez le dossier avec l'icône de dossier. Un dossier choisi dans le dossier du serveur est enregistré relativement à lui (`./savegame`, comme par défaut) ; un dossier ailleurs est enregistré en chemin complet, que le serveur accepte aussi.

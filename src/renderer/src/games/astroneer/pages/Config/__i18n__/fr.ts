@@ -101,6 +101,11 @@ export default {
         description:
           "Mot de passe requis par un client RCON tiers pour se connecter au port console.",
       },
+      launchArguments: {
+        label: "Arguments de lancement",
+        description:
+          "Ajoutés à la ligne de commande d'AstroServer.exe. Enregistrés par Nexum, pas dans les fichiers .ini.",
+      },
     },
   },
 };

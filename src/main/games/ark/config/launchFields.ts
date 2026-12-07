@@ -1,7 +1,13 @@
 import type {
   ArkLaunchConfig,
   ArkSettingChange,
+  LaunchArguments,
 } from "../../../../shared/types";
+import {
+  EMPTY_LAUNCH_ARGUMENTS,
+  sanitizeLaunchArguments,
+} from "../../../../shared/launchArguments";
+import { launchArgumentsToJson } from "../../../../shared/launchArgumentsConvert";
 import {
   ARK_DEFAULT_MAP,
   ARK_LAUNCH_FIELDS,
@@ -36,7 +42,8 @@ export function essentialFieldValues(
   if (!launch.battlEye) values.battlEye = "False";
   if (!launch.useServerApi) values.useServerApi = "False";
   if (launch.saveDirectory) values.saveDirectory = launch.saveDirectory;
-  if (launch.customArgs) values.customArgs = launch.customArgs;
+  const launchArguments = launchArgumentsToJson(launch.launchArguments);
+  if (launchArguments) values.launchArguments = launchArguments;
   for (const key of [
     "SessionName",
     "ServerPassword",
@@ -61,6 +68,15 @@ function toBool(field: string, value: string): boolean {
   const lower = value.trim().toLowerCase();
   if (lower !== "true" && lower !== "false") throw invalid(field, value);
   return lower === "true";
+}
+
+/** Lignes perso de la carte des arguments, envoyées en JSON (brouillon commun). */
+function parseArkArguments(value: string): LaunchArguments {
+  try {
+    return sanitizeLaunchArguments("ark", JSON.parse(value));
+  } catch {
+    throw invalid("launchArguments", value);
+  }
 }
 
 // Une ligne de l'INI ou de la ligne de commande : pas de retour à la ligne.
@@ -107,8 +123,9 @@ export function splitEssentialChanges(
       case "saveDirectory":
         patch.saveDirectory = value === null ? "" : value.trim();
         break;
-      case "customArgs":
-        patch.customArgs = value === null ? "" : oneLine(value);
+      case "launchArguments":
+        patch.launchArguments =
+          value === null ? EMPTY_LAUNCH_ARGUMENTS : parseArkArguments(value);
         break;
       case "battlEye":
       case "useServerApi":

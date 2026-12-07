@@ -125,9 +125,10 @@ export default {
         description:
           "À laisser vide (recommandé). S'il est rempli, Valheim écrit sa sortie dans ce fichier au lieu de l'envoyer à Nexum : la page Logs, la console du Dashboard et les sessions enregistrées restent vides.",
       },
-      customArgs: {
-        label: "Arguments supplémentaires",
-        description: "Arguments additionnels ajoutés à la ligne de commande.",
+      launchArguments: {
+        label: "Arguments de lancement",
+        description:
+          "Ajoutés à la ligne de commande de valheim_server.exe, après les réglages de cette page.",
       },
       odinEyeUrl: {
         label: "URL Odin-Eye (suivi des joueurs)",

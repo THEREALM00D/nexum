@@ -1,6 +1,7 @@
 import { resolve } from "path";
 import type { EnshroudedLaunchConfig } from "../../../shared/types";
 import type { GamePort } from "../ports";
+import { launchArgumentTokens } from "../../../shared/launchArguments";
 import { DEFAULT_SETTINGS, readSettings } from "./serverJson";
 
 /** Réglages du fichier, valeurs par défaut si illisible (pas d'exception ici). */
@@ -26,9 +27,8 @@ export const enshroudedServerConfig = {
 
   // Le serveur ne lit aucun argument documenté (« Cmd-Parameters: » vide
   // dans son log) : toute la config est dans enshrouded_server.json.
-  buildArgs(cfg: EnshroudedLaunchConfig): string[] {
-    const custom = cfg.customArgs.trim();
-    return custom ? custom.split(/\s+/) : [];
+  buildArgs(config: EnshroudedLaunchConfig): string[] {
+    return launchArgumentTokens("enshrouded", config.launchArguments);
   },
 
   getStopConfig() {

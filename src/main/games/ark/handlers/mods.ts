@@ -10,7 +10,8 @@ import type {
 import { appError } from "../../../utils/appError";
 import { sanitizeArkMods } from "../launchConfig";
 import { isModId, mergeLineMods } from "../mods/modIds";
-import { splitArgsMods } from "../mods/argsMods";
+import { splitArgsMods, withoutArgsMods } from "../mods/argsMods";
+import { enabledCustomTokens } from "../../../../shared/launchArguments";
 import { readModLibrary } from "../mods/modLibrary";
 import { modSize, readModFolders } from "../mods/modFolders";
 import { usedModIds } from "../mods/usedMods";
@@ -26,7 +27,7 @@ export function registerArkModsHandlers(ctx: IpcContext): void {
   ipcMain.handle(
     "ark:mods:get",
     async (_, serverId: string): Promise<ArkModsState> => {
-      const { mods, customArgs } = ctx.getArkConfig(serverId);
+      const { mods, launchArguments } = ctx.getArkConfig(serverId);
       const serverPath = ctx.getServerPath(serverId);
       const library = readModLibrary(serverPath);
       const folders = await readModFolders(serverPath);
@@ -55,7 +56,7 @@ export function registerArkModsHandlers(ctx: IpcContext): void {
           size: await modSize(serverPath, names),
         });
       }
-      const args = splitArgsMods(customArgs);
+      const args = splitArgsMods(enabledCustomTokens(launchArguments));
       return {
         mods: mods.map((mod) => ({
           ...mod,
@@ -130,11 +131,13 @@ export function registerArkModsHandlers(ctx: IpcContext): void {
   // Déplace les -mods= et -passivemods= des arguments perso dans la liste,
   // avec l'état qu'ils avaient sur la ligne (`mergeLineMods`).
   ipcMain.handle("ark:mods:takeFromArgs", (_, serverId: string): Result => {
-    const { mods, customArgs } = ctx.getArkConfig(serverId);
-    const { ids, passiveIds, rest } = splitArgsMods(customArgs);
+    const { mods, launchArguments } = ctx.getArkConfig(serverId);
+    const { ids, passiveIds } = splitArgsMods(
+      enabledCustomTokens(launchArguments),
+    );
     ctx.updateArkConfig(serverId, {
       mods: mergeLineMods(mods, ids, passiveIds),
-      customArgs: rest.join(" "),
+      launchArguments: withoutArgsMods(launchArguments),
     });
     return { success: true };
   });

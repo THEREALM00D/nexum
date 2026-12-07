@@ -28,6 +28,7 @@ import {
   DEFAULT_ARK_CONFIG,
   sanitizeArkLaunch,
 } from "../games/ark/launchConfig";
+import { mergeGameConfigs } from "./launchArgumentsMigration";
 
 export const DEFAULT_SERVER_CONFIG: ServerConfig = {
   launchArgs: DEFAULT_LAUNCH_ARGS,
@@ -53,22 +54,12 @@ export class ServerConfigStore {
     const existing = all[serverId];
     if (!existing)
       return { ...DEFAULT_SERVER_CONFIG, valheimConfig: withValheimDefaults() };
+    // Anciens champs d'arguments migrés : voir launchArgumentsMigration.ts.
+    const games = mergeGameConfigs(DEFAULT_SERVER_CONFIG, existing);
     return {
-      launchArgs: { ...DEFAULT_LAUNCH_ARGS, ...existing.launchArgs },
-      valheimConfig: withValheimDefaults(existing.valheimConfig),
-      astroneerConfig: {
-        ...DEFAULT_ASTRONEER_CONFIG,
-        ...existing.astroneerConfig,
-      },
-      dragonwildsConfig: {
-        ...DEFAULT_DRAGONWILDS_CONFIG,
-        ...existing.dragonwildsConfig,
-      },
-      enshroudedConfig: {
-        ...DEFAULT_ENSHROUDED_CONFIG,
-        ...existing.enshroudedConfig,
-      },
-      arkConfig: sanitizeArkLaunch(existing.arkConfig),
+      ...games,
+      valheimConfig: withValheimDefaults(games.valheimConfig),
+      arkConfig: sanitizeArkLaunch(games.arkConfig),
       backup: { ...DEFAULT_BACKUP, ...existing.backup },
       restart: withRestartDefaults(existing.restart),
       arkProfileBackup: sanitizeArkProfileBackup(existing.arkProfileBackup),
@@ -79,21 +70,8 @@ export class ServerConfigStore {
   update(serverId: string, patch: Partial<ServerConfig>): ServerConfig {
     const current = this.get(serverId);
     const next: ServerConfig = {
-      launchArgs: { ...current.launchArgs, ...patch.launchArgs },
-      valheimConfig: { ...current.valheimConfig, ...patch.valheimConfig },
-      astroneerConfig: {
-        ...current.astroneerConfig,
-        ...patch.astroneerConfig,
-      },
-      dragonwildsConfig: {
-        ...current.dragonwildsConfig,
-        ...patch.dragonwildsConfig,
-      },
-      enshroudedConfig: {
-        ...current.enshroudedConfig,
-        ...patch.enshroudedConfig,
-      },
-      arkConfig: { ...current.arkConfig, ...patch.arkConfig },
+      // Anciens champs d'arguments (import d'une archive) migrés.
+      ...mergeGameConfigs(current, patch),
       backup: { ...current.backup, ...patch.backup },
       restart: withRestartDefaults(patch.restart, current.restart),
       arkProfileBackup: sanitizeArkProfileBackup({

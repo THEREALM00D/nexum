@@ -55,6 +55,9 @@ export default function AddValueButton<T>({
           sx={{ p: 2 }}
           onSubmit={(event) => {
             event.preventDefault();
+            // Bulle dans un portail : son submit remonterait par l'arbre React
+            // jusqu'au formulaire de la page (ConfigPage l'enregistrait).
+            event.stopPropagation();
             if (error !== null) return;
             onAdd(value);
             close();

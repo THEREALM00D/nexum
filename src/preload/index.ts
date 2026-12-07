@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from "electron";
 import type {
+  LaunchArgsConfig,
   AppUpdateStatus,
   BackupConfig,
   FirewallNamedRule,
@@ -135,14 +136,8 @@ const api = {
     getStatuses: () => ipcRenderer.invoke("server:statuses"),
     getLaunchArgs: (serverId?: string) =>
       ipcRenderer.invoke("server:getLaunchArgs", serverId),
-    setLaunchArgs: (
-      cfg: {
-        publicLobby: boolean;
-        performanceFlags: boolean;
-        customArgs: string;
-      },
-      serverId?: string,
-    ) => ipcRenderer.invoke("server:setLaunchArgs", cfg, serverId),
+    setLaunchArgs: (config: LaunchArgsConfig, serverId?: string) =>
+      ipcRenderer.invoke("server:setLaunchArgs", config, serverId),
     onLog: (cb: (event: { serverId: string; line: string }) => void) => {
       ipcRenderer.on("server:log", (_e, event) => cb(event));
       return () => ipcRenderer.removeAllListeners("server:log");

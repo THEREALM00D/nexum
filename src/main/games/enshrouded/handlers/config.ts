@@ -66,7 +66,7 @@ export function registerEnshroudedHandlers(ctx: IpcContext): void {
   // Vue de la page Config : clés gérées du JSON + arguments de Nexum.
   ipcMain.handle("enshroudedconfig:read", (): EnshroudedSettings => ({
     ...readSettings(ctx.getActiveServerPath()),
-    customArgs: ctx.getEnshroudedConfig().customArgs,
+    launchArguments: ctx.getEnshroudedConfig().launchArguments,
   }));
 
   ipcMain.handle(
@@ -83,13 +83,13 @@ export function registerEnshroudedHandlers(ctx: IpcContext): void {
           error: appError("ENSHROUDED_SLOTS_INVALID", { max: MAX_SLOTS }),
         };
       }
-      const { customArgs, ...json } = settings;
+      const { launchArguments, ...json } = settings;
       writeSettings(ctx.getActiveServerPath(), {
         ...json,
         queryPort: Number(json.queryPort),
         slotCount: Number(json.slotCount),
       });
-      ctx.updateEnshroudedConfig(undefined, { customArgs });
+      ctx.updateEnshroudedConfig(undefined, { launchArguments });
       return { success: true };
     },
   );

@@ -21,7 +21,7 @@ export const ARK_LAUNCH_TEXT_FIELDS = [
   "battlEye",
   "useServerApi",
   "saveDirectory",
-  "customArgs",
+  "launchArguments",
 ] as const satisfies readonly (keyof ArkLaunchConfig)[];
 export type ArkLaunchTextField = (typeof ARK_LAUNCH_TEXT_FIELDS)[number];
 
@@ -108,7 +108,8 @@ const FIELD_SHAPES: Record<ArkEssentialField, FieldShape> = {
   battlEye: bool("cli", "True"),
   useServerApi: bool("cli", "True"),
   saveDirectory: text("cli"),
-  customArgs: text("cli"),
+  // Lignes perso en JSON (`components/launchArguments`), "" = aucune.
+  launchArguments: text("cli"),
   SessionName: text("gus"),
   ServerPassword: text("gus"),
   ServerAdminPassword: text("gus"),
