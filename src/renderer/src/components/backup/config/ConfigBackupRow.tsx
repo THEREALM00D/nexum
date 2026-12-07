@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import type { ConfigBackupEntry } from "@shared/types";
 import { formatDate } from "../../../utils/format";
 import { useFormatSize } from "../../../hooks/useFormatSize";
+import { ROW_DELETE_ICON_SX } from "../../../theme";
 import { configFileLabel } from "./configFileLabel";
 
 interface Props {
@@ -97,6 +98,7 @@ export default function ConfigBackupRow({
             aria-label={deleteLabel}
             disabled={disabled}
             onClick={onDelete}
+            sx={ROW_DELETE_ICON_SX}
           >
             <DeleteIcon fontSize="small" />
           </IconButton>

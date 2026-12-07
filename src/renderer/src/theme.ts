@@ -73,6 +73,14 @@ export const FOCUS_RING_SX = {
   },
 } as const;
 
+// Supprimer sur chaque ligne d'une liste : neutre, rouge au survol et au
+// focus clavier seulement (une colonne d'icônes rouges criait dans une
+// longue liste). `error.light` : contraste sur une surface.
+export const ROW_DELETE_ICON_SX = {
+  color: "text.secondary",
+  "&:hover, &.Mui-focusVisible": { color: "error.light" },
+} as const;
+
 const rem = (px: number) => `${px / 16}rem`;
 
 const DISPLAY_TEXT = {

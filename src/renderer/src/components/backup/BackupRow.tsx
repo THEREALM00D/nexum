@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import type { BackupEntry } from "@shared/types";
 import { formatDate } from "../../utils/format";
 import { useFormatSize } from "../../hooks/useFormatSize";
+import { ROW_DELETE_ICON_SX } from "../../theme";
 
 interface Props {
   entry: BackupEntry;
@@ -24,7 +25,7 @@ interface Props {
   onDelete: (entry: BackupEntry) => void;
 }
 
-/** Une sauvegarde de la liste : nom, date, taille, restaurer / supprimer. */
+/** Une sauvegarde de la liste : date (nom en infobulle), taille, restaurer / supprimer. */
 export default function BackupRow({
   entry,
   restoring,
@@ -51,9 +52,12 @@ export default function BackupRow({
           spacing={1}
           sx={{ alignItems: "center", minWidth: 0 }}
         >
-          <Typography variant="body2" sx={{ fontWeight: 500 }} noWrap>
-            {entry.name}
-          </Typography>
+          {/* Le nom du fichier ne dit rien de plus que la date : en infobulle */}
+          <Tooltip title={entry.name} placement="bottom-start" describeChild>
+            <Typography variant="body2" sx={{ fontWeight: 500 }} noWrap>
+              {formatDate(entry.createdAt, locale)}
+            </Typography>
+          </Tooltip>
           {entry.beforeUpdate && (
             <Chip
               size="small"
@@ -63,7 +67,7 @@ export default function BackupRow({
           )}
         </Stack>
         <Typography variant="caption" sx={{ color: "text.secondary" }}>
-          {formatDate(entry.createdAt, locale)} — {formatSize(entry.size)}
+          {formatSize(entry.size)}
         </Typography>
       </Box>
       <Stack direction="row" sx={{ alignItems: "center", gap: 1 }}>
@@ -87,7 +91,7 @@ export default function BackupRow({
         <Tooltip title={t("backup.list.deleteTooltip")}>
           <IconButton
             size="small"
-            color="error"
+            sx={ROW_DELETE_ICON_SX}
             onClick={() => onDelete(entry)}
             aria-label={t("backup.list.deleteTooltip")}
           >
