@@ -10,6 +10,9 @@ import { setLanguage } from "../../i18n/language";
 import { markRendererReady } from "../rendererEvents";
 import { shell } from "electron";
 import { cpus } from "os";
+import { existsSync } from "fs";
+import { mkdir } from "fs/promises";
+import { AppError } from "../../utils/appError";
 import type { IpcContext } from "../context";
 import type { SelectFolderOptions } from "../../../shared/types";
 import { relativeToBase, startFolder } from "../../utils/folderDialog";
@@ -82,6 +85,29 @@ export function registerMiscHandlers(ctx: IpcContext): void {
 
   // Shell
   ipcMain.handle("shell:openPath", (_, path: string) => shell.openPath(path));
+  // Dossier que le jeu ne crée qu'au premier démarrage (config, monde) :
+  // créé vide puis ouvert, sinon le bouton ne faisait rien. `serverRoot` :
+  // dossier du serveur, qui doit exister (on ne recrée pas celui d'un
+  // serveur supprimé) ; absent pour un chemin absolu choisi hors du serveur.
+  ipcMain.handle(
+    "shell:openFolder",
+    async (_, path: string, serverRoot?: string) => {
+      if (serverRoot && !existsSync(serverRoot))
+        throw new AppError("SERVER_FOLDER_NOT_FOUND", { path: serverRoot });
+      try {
+        await mkdir(path, { recursive: true });
+      } catch (error) {
+        // Code système (EPERM…) : le message de Node est en anglais et
+        // répète le chemin
+        const reason = (error as NodeJS.ErrnoException).code ?? String(error);
+        throw new AppError("FOLDER_OPEN_FAILED", { path, reason });
+      }
+      // `openPath` ne lève pas : il renvoie le message d'erreur (vide si ouvert)
+      const failure = await shell.openPath(path);
+      if (failure)
+        throw new AppError("FOLDER_OPEN_FAILED", { path, reason: failure });
+    },
+  );
   ipcMain.handle("shell:showItemInFolder", (_, path: string) =>
     shell.showItemInFolder(path),
   );

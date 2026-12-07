@@ -276,6 +276,11 @@ interface API {
   };
   shell: {
     openPath: (path: string) => Promise<void>;
+    /**
+     * Crée le dossier s'il manque, puis l'ouvre. `serverRoot` doit exister
+     * (SERVER_FOLDER_NOT_FOUND) ; autre échec : FOLDER_OPEN_FAILED.
+     */
+    openFolder: (path: string, serverRoot?: string) => Promise<void>;
     openExternal: (url: string) => Promise<void>;
     showItemInFolder: (path: string) => Promise<void>;
   };

@@ -16,7 +16,7 @@ export const APP_ERRORS_EN: Record<AppErrorCode, string> = {
   SERVER_STOP_TIMEOUT: "The server did not respond to the stop request.",
   STOP_BEFORE_RESTORE: "Stop the server before restoring a backup.",
   BACKUP_SOURCE_NOT_FOUND:
-    "Nothing to back up: the world folder doesn't exist ({{path}}). Start the server once so it creates its world.",
+    "Nothing to back up: the world folder doesn't exist or is empty ({{path}}). Start the server once so it creates its world.",
   BACKUP_TIMEOUT:
     "The backup took too long and was cancelled (files locked by another program?).",
   BACKUP_FILE_NOT_FOUND: "Backup file not found: {{path}}",
@@ -96,6 +96,9 @@ export const APP_ERRORS_EN: Record<AppErrorCode, string> = {
   STEAMCMD_EXTRACT_FAILED: "Couldn't extract SteamCMD (code {{code}}).",
   FILE_NOT_FOUND: "File not found: {{path}}",
   INVALID_FILE_NAME: "Invalid file name.",
+  FOLDER_OPEN_FAILED: "Couldn't open the folder {{path}}: {{reason}}",
+  SERVER_FOLDER_NOT_FOUND:
+    "The server folder no longer exists: {{path}}. Check it on the Servers page.",
   MOD_NOT_FOUND: "Mod {{name}} not found on the mod registries.",
   MOD_CODE_INVALID:
     "Invalid format. Expected: Author-ModName-Version (e.g. denikson-BepInExPack_Valheim-5.4.2202).",

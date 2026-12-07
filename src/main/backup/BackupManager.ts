@@ -15,6 +15,7 @@ import {
 import extractZip from "extract-zip";
 import type { BackupEntry } from "../../shared/types";
 import { AppError } from "../utils/appError";
+import { hasSaveFiles } from "./saveFiles";
 
 // Suffixe des sauvegardes faites avant une mise à jour du jeu ou des mods :
 // reconnues dans la liste et comptées à part par la rotation, pour qu'une
@@ -85,7 +86,8 @@ export class BackupManager {
     const { ZipArchive } = await import("archiver");
     return new Promise((resolve, reject) => {
       const sourceDir = sourcePath ?? this.getSavePath(serverPath);
-      if (!existsSync(sourceDir)) {
+      // Dossier absent ou vide (aucun monde encore) : pas de ZIP vide
+      if (!hasSaveFiles(sourceDir)) {
         reject(new AppError("BACKUP_SOURCE_NOT_FOUND", { path: sourceDir }));
         return;
       }

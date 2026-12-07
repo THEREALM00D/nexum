@@ -618,6 +618,8 @@ export type AppErrorCode =
   // Fichiers
   | "FILE_NOT_FOUND"
   | "INVALID_FILE_NAME"
+  | "FOLDER_OPEN_FAILED"
+  | "SERVER_FOLDER_NOT_FOUND"
   // Mods Valheim
   | "MOD_NOT_FOUND"
   | "MOD_CODE_INVALID"
