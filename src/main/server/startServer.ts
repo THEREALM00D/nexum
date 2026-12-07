@@ -17,6 +17,7 @@ import { isVerifyingFiles } from "../steamcmd/verifyFiles";
 import { appError, appErrorLogText } from "../utils/appError";
 import { lt, managerLine } from "../i18n/logStrings";
 import { notifyStartFailed } from "./serverAlerts";
+import { runsBesideInstalledApp } from "../startup/qaBuild";
 
 // Liste les mods BepInEx actifs dans la console au démarrage — Valheim ne
 // donne aucune indication en jeu de ce qui est chargé côté serveur.
@@ -178,8 +179,9 @@ export async function autoStartServers(
   // Pas en dev : `yarn dev` (et les tests automatisés) partagent le dossier
   // de données de l'app installée, donc ses VRAIS serveurs — chaque lancement
   // les démarrait, puis les coupait net à la fermeture. NEXUM_DEV_AUTOSTART=1
-  // pour tester la fonction elle-même.
-  if (!ctx.app.isPackaged && process.env.NEXUM_DEV_AUTOSTART !== "1") return;
+  // pour tester la fonction elle-même. Même chose pour un build QA.
+  if (runsBesideInstalledApp() && process.env.NEXUM_DEV_AUTOSTART !== "1")
+    return;
 
   const toStart = ctx.servers.list().filter((s) => s.autoStart);
   for (const [index, server] of toStart.entries()) {

@@ -1,0 +1,151 @@
+name: QA build
+
+# Exe portable « Nexum QA » de chaque PR : tourne à côté du Nexum installé,
+# sur une copie de ses données (src/main/startup/qaData.ts). Lien posté en
+# commentaire de la PR, mis à jour à chaque push. Pas une vérification
+# obligatoire : la PR peut être fusionnée pendant le build. Lancement manuel
+# (« Run workflow ») possible sur n'importe quelle branche, une fois ce fichier
+# sur main. Voir .github/CLAUDE.md.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+# Le job de build lance le code de la PR (yarn install, build) : lecture
+# seule. Le droit d'écrire le commentaire est réservé au job `comment`, qui
+# n'exécute rien de la PR.
+permissions:
+  contents: read
+
+# Un nouveau push annule le build précédent de la même PR.
+concurrency:
+  group: qa-build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qa-build:
+    # PR de bots (Dependabot, release-please) : rien à tester à la main.
+    # PR d'un fork : pas de droit d'écrire le commentaire ni de secrets.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.pull_request.user.type != 'Bot' &&
+      github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: windows-latest
+    outputs:
+      label: ${{ steps.qa.outputs.label }}
+      file: ${{ steps.qa.outputs.file }}
+      artifact-url: ${{ steps.upload.outputs.artifact-url }}
+    steps:
+      # Le code de la PR tel quel : le SHA affiché dans l'app est le sien.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      # Textes libres (nom de branche) passés par l'environnement, jamais
+      # interpolés dans le script.
+      - name: Compute QA label
+        id: qa
+        shell: bash
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          short=${HEAD_SHA:0:7}
+          if [ -n "$PR_NUMBER" ]; then
+            label="PR #$PR_NUMBER · $short"
+            file="nexum-qa-pr$PR_NUMBER"
+          else
+            label="$REF_NAME · $short"
+            file="nexum-qa-${REF_NAME//[^A-Za-z0-9]/-}"
+          fi
+          version="$(node -p "require('./package.json').version")-qa.$GITHUB_RUN_NUMBER"
+          {
+            echo "label=$label"
+            echo "file=$file"
+            echo "version=$version"
+            echo "sha=$short"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Enable Corepack (Yarn)
+        run: corepack enable
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      # Identité à part (appId, nom, exe) : n'écrase ni ne met à jour l'app
+      # installée. ⚠️ appId = QA_APP_USER_MODEL_ID (src/main/startup/qaBuild.ts).
+      # NEXUM_QA_LABEL active le mode QA (electron.vite.config.ts).
+      - name: Build Nexum QA
+        shell: bash
+        env:
+          NEXUM_QA_LABEL: ${{ steps.qa.outputs.label }}
+          QA_FILE: ${{ steps.qa.outputs.file }}
+          QA_VERSION: ${{ steps.qa.outputs.version }}
+          CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          yarn electron-vite build
+          yarn electron-builder --win portable --publish never \
+            -c.appId=com.serverforge.app.qa \
+            "-c.productName=Nexum QA" \
+            -c.win.executableName=nexum-qa \
+            "-c.extraMetadata.version=$QA_VERSION" \
+            "-c.portable.artifactName=$QA_FILE.exe"
+
+      - name: Upload Nexum QA
+        id: upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.qa.outputs.file }}
+          path: dist/${{ steps.qa.outputs.file }}.exe
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Summary
+        shell: bash
+        env:
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+          QA_LABEL: ${{ steps.qa.outputs.label }}
+          QA_FILE: ${{ steps.qa.outputs.file }}
+        run: echo "[$QA_FILE.zip]($ARTIFACT_URL) · \`$QA_LABEL\`" >> "$GITHUB_STEP_SUMMARY"
+
+  # Un seul commentaire par PR (repéré par son marqueur et son auteur, le bot),
+  # mis à jour à chaque build.
+  comment:
+    needs: qa-build
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Post the download link
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          ARTIFACT_URL: ${{ needs.qa-build.outputs.artifact-url }}
+          QA_LABEL: ${{ needs.qa-build.outputs.label }}
+          QA_FILE: ${{ needs.qa-build.outputs.file }}
+        run: |
+          marker="<!-- nexum-qa-build -->"
+          body="$marker
+          ### Nexum QA build
+
+          **[Download $QA_FILE.zip]($ARTIFACT_URL)** · \`$QA_LABEL\` · kept 14 days, GitHub sign-in required
+
+          A portable exe that runs next to the installed Nexum, on a copy of its data (settings, servers, logs; backups kept apart). **Quit Nexum first** and don't reopen it while the QA build runs: the QA build refuses to start next to Nexum (and Nexum versions that include this build refuse to open next to it). Game server folders and Windows firewall rules are the real ones.
+
+          _Updated $(date -u '+%Y-%m-%d %H:%M UTC')._"
+          comment_id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" --paginate --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id" | head -1)
+          if [ -n "$comment_id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$comment_id" -f body="$body" > /dev/null
+          else
+            gh api "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" -f body="$body" > /dev/null
+          fi

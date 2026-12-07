@@ -40,7 +40,7 @@ export default {
       upToDate: "À jour · vérifié à {{time}}",
       checkedAt: "{{version}} · vérifié à {{time}}",
       retry: "Réessayer",
-      devMode: "Indisponible en mode développement",
+      devMode: "Indisponible en développement et en build QA",
       errors: {
         network: "Impossible de joindre GitHub (connexion ?)",
         rateLimit: "GitHub limite les vérifications, réessayez plus tard",

@@ -12,7 +12,7 @@ export default {
         helper:
           'Nexum starts in the background (icon near the clock, or minimized in the taskbar), then starts the servers marked "Start automatically".',
         unsupported:
-          "Only available in the installed app (not in development mode).",
+          "Only available in the installed app (not in development mode or QA builds).",
         on: "Nexum will launch when Windows starts",
         off: "Nexum will no longer launch when Windows starts",
       },

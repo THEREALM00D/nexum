@@ -9,6 +9,7 @@ import {
   writeFileSync,
 } from "fs";
 import { acquireMigrationLock, releaseMigrationLock } from "./migrationLock";
+import { isQaBuild, QA_USER_DATA_DIR } from "./qaBuild";
 
 // Dossier de données de l'app (userData). Doit être résolu avant `ready`,
 // avant tout accès à userData et avant `requestSingleInstanceLock` (clé sur
@@ -35,18 +36,32 @@ const FILES_WITH_PATHS = [
 const hasConfig = (directory: string): boolean =>
   existsSync(join(directory, "config.json"));
 
+/** Dossier de données de l'app installée, migrée ou non. */
+export function installedDataDir(appData: string): string {
+  const userDataDir = join(appData, USER_DATA_DIR);
+  return hasConfig(userDataDir)
+    ? userDataDir
+    : join(appData, LEGACY_USER_DATA_DIRS[0]);
+}
+
 export function resolveUserDataDir(): void {
   const appData = app.getPath("appData");
   const userDataDir = join(appData, USER_DATA_DIR);
+  if (isQaBuild) {
+    // Build QA : sa propre copie des données (`qaData.ts`), jamais de
+    // migration. NEXUM_USER_DATA_DIR : dossier isolé (tests).
+    app.setPath(
+      "userData",
+      process.env.NEXUM_USER_DATA_DIR || join(appData, QA_USER_DATA_DIR),
+    );
+    return;
+  }
   if (!app.isPackaged) {
     // Dev : le même dossier que l'app installée (migrée ou non), jamais de
     // migration. NEXUM_USER_DATA_DIR : dossier isolé (tests).
     app.setPath(
       "userData",
-      process.env.NEXUM_USER_DATA_DIR ||
-        (hasConfig(userDataDir)
-          ? userDataDir
-          : join(appData, LEGACY_USER_DATA_DIRS[0])),
+      process.env.NEXUM_USER_DATA_DIR || installedDataDir(appData),
     );
     return;
   }
@@ -121,13 +136,22 @@ function moveLegacyDir(legacyDir: string, userDataDir: string): boolean {
 function finishMigration(userDataDir: string): void {
   const marker = join(userDataDir, MIGRATION_MARKER);
   try {
-    const legacyDir = readFileSync(marker, "utf8").trim();
-    for (const relativePath of FILES_WITH_PATHS) {
-      rewriteFile(join(userDataDir, relativePath), legacyDir, userDataDir);
-    }
+    rewriteDataDirPaths(userDataDir, readFileSync(marker, "utf8").trim());
     unlinkSync(marker);
   } catch (error) {
     console.warn("[userData] path rewrite failed:", error);
+  }
+}
+
+// `previousDir` → `newDir` dans les fichiers de `directory` (migration, copie
+// d'un build QA). Même parent requis : seul le dernier segment change.
+export function rewriteDataDirPaths(
+  directory: string,
+  previousDir: string,
+  newDir: string = directory,
+): void {
+  for (const relativePath of FILES_WITH_PATHS) {
+    rewriteFile(join(directory, relativePath), previousDir, newDir);
   }
 }
 

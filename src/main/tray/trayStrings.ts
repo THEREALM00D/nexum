@@ -4,7 +4,9 @@ import type { AppLanguage } from "../i18n/language";
 // Le main n'a pas react-i18next : textes du menu de l'icône, de la
 // notification « Nexum continue en arrière-plan », de la confirmation avant
 // de quitter (`server/quitGuard.ts`) et des alertes d'un serveur
-// (`server/serverAlerts.ts` : relance abandonnée, démarrage auto raté), en FR et EN. La langue vient du
+// (`server/serverAlerts.ts` : relance abandonnée, démarrage auto raté) et du
+// refus de démarrer d'un build QA ou de l'app à côté d'un build QA
+// (`startup/qaData.ts`), en FR et EN. La langue vient du
 // renderer (IPC `app:setLanguage`), mémorisée dans le store.
 export type TrayLanguage = AppLanguage;
 
@@ -59,6 +61,14 @@ Ils s'arrêtent avec Nexum : Nexum va d'abord les arrêter proprement (sauvegard
     autoRestartFailedTitle: "Relance automatique impossible",
     startFailedBody: (name: string) =>
       `« ${name} » n'a pas démarré. Consultez ses logs pour savoir pourquoi.`,
+    qaBlockedTitle: "Nexum QA",
+    qaBlockedBody:
+      "Nexum est ouvert. Quittez-le (clic droit sur son icône dans la zone de notification, puis Quitter) avant de lancer Nexum QA : les deux piloteraient les mêmes serveurs.",
+    qaCopyFailed: (reason: string) =>
+      `La copie des données de Nexum a échoué (${reason}). Nexum QA ne démarre pas : relancez-le pour réessayer.`,
+    qaRunningTitle: "Nexum",
+    qaRunningBody:
+      "Nexum QA est ouvert. Quittez-le avant d'ouvrir Nexum : les deux piloteraient les mêmes serveurs.",
     status: {
       running: "En ligne",
       starting: "Démarrage…",
@@ -118,6 +128,14 @@ They stop with Nexum: Nexum will first stop them cleanly (the world is saved), t
     autoRestartFailedTitle: "Automatic restart failed",
     startFailedBody: (name: string) =>
       `"${name}" did not start. Check its logs to see why.`,
+    qaBlockedTitle: "Nexum QA",
+    qaBlockedBody:
+      "Nexum is open. Quit it (right-click its icon in the notification area, then Quit) before starting Nexum QA: both would control the same servers.",
+    qaCopyFailed: (reason: string) =>
+      `Copying the Nexum data failed (${reason}). Nexum QA won't start: launch it again to retry.`,
+    qaRunningTitle: "Nexum",
+    qaRunningBody:
+      "Nexum QA is open. Quit it before opening Nexum: both would control the same servers.",
     status: {
       running: "Online",
       starting: "Starting…",

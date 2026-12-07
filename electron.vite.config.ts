@@ -25,12 +25,17 @@ function curseforgeApiKey(): string {
   }
 }
 
+// Build QA d'une PR (.github/workflows/qa-build.yml) : libellé affiché dans
+// la barre de titre (ex. « PR #318 · 1a2b3c4 »). Vide : build normal.
+const qaLabel = JSON.stringify(process.env.NEXUM_QA_LABEL ?? "");
+
 export default defineConfig({
   main: {
     plugins: [externalizeDepsPlugin()],
     define: {
       "import.meta.env.MAIN_VITE_CURSEFORGE_API_KEY":
         JSON.stringify(curseforgeApiKey()),
+      "import.meta.env.MAIN_VITE_QA_LABEL": qaLabel,
     },
   },
   preload: {
@@ -44,5 +49,8 @@ export default defineConfig({
       },
     },
     plugins: [react()],
+    define: {
+      "import.meta.env.RENDERER_VITE_QA_LABEL": qaLabel,
+    },
   },
 });

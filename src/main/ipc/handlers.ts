@@ -77,6 +77,7 @@ import { autoStartServers } from "../server/startServer";
 import { registerCrashRestart } from "../server/crashRestart";
 import { AppError } from "../utils/appError";
 import { sendToRenderer } from "./rendererEvents";
+import { isQaBuild } from "../startup/qaBuild";
 
 export async function registerIpcHandlers(): Promise<IpcContext> {
   // electron-store est en ESM pur depuis la v9 (plus de build CommonJS) —
@@ -337,14 +338,14 @@ export async function registerIpcHandlers(): Promise<IpcContext> {
   // avec l'app installée (sans NEXUM_USER_DATA_DIR) : sans verrou d'instance,
   // le dev adoptait les VRAIS serveurs de l'app installée, deux Nexum
   // pilotaient alors le même processus (issue #144). NEXUM_DEV_ADOPT=1 pour
-  // tester l'adoption elle-même.
+  // tester l'adoption elle-même. Build QA : ses serveurs sont ceux de l'app
+  // installée (données copiées), jamais d'adoption non plus.
   const skipAdoption =
-    !app.isPackaged &&
-    !process.env.NEXUM_USER_DATA_DIR &&
+    (isQaBuild || (!app.isPackaged && !process.env.NEXUM_USER_DATA_DIR)) &&
     process.env.NEXUM_DEV_ADOPT !== "1";
   if (skipAdoption)
     console.log(
-      "[Nexum] Dev sur le dossier de données de l'app installée : adoption des serveurs en cours désactivée (NEXUM_DEV_ADOPT=1 pour la forcer).",
+      "[Nexum] Serveurs de l'app installée (dev ou build QA) : adoption des serveurs en cours désactivée (NEXUM_DEV_ADOPT=1 pour la forcer).",
     );
   const adoption = skipAdoption
     ? Promise.resolve()

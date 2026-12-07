@@ -12,7 +12,7 @@ Validations (conflits de ports tous jeux confondus, règles du jeu), `getLaunchS
 
 ## Démarrage automatique (issue #57)
 
-- ⚠️ **Jamais en dev** : `autoStartServers` ne fait rien quand `!app.isPackaged` (sauf `NEXUM_DEV_AUTOSTART=1`) : `yarn dev` partage le dossier de données de l'app installée, donc ses vrais serveurs, qu'il couperait net à la fermeture.
+- ⚠️ **Jamais en dev** : `autoStartServers` ne fait rien quand `runsBesideInstalledApp()` (dev ou build QA, sauf `NEXUM_DEV_AUTOSTART=1`) : `yarn dev` partage le dossier de données de l'app installée, donc ses vrais serveurs, qu'il couperait net à la fermeture.
 - Par serveur (`Server.autoStart`, case dans `ServerDialog`). Tourne **après** `tryAdoptAll` (promesse `adoption`, `ipc/handlers.ts`) : un serveur adopté n'est pas relancé. Démarrages espacés de 5 s.
 - **Échec d'un démarrage tenté par Nexum seul** (démarrage auto, relance après plantage) : `ServerManager.logStartFailure` + `notifyStartFailed` (`serverAlerts.ts`). ⚠️ Pas `log()` / `mgr.log()` : le refus arrive avant toute session (validations de `startServer`, exe absent, `prepare`) ou après la fermeture de la session plantée, et `SessionLogStore.line` ignore une ligne hors session. `logStartFailure` ouvre une courte session à lui (listée sur la page Logs, exportée), **sans vider la vue en direct** (`SessionLogSink.begin(false)`, pas de `server:logSession`) : après un plantage, les lignes qui en donnent la cause restent affichées au-dessus de l'échec de la relance. Puis `server:autoStartFailed` (`AutoStartFailedNotice`, erreur codée brute traduite par le renderer) → toast « Voir les logs », et notification Windows si la fenêtre n'est pas regardée.
 
