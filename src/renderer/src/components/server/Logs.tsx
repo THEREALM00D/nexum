@@ -22,6 +22,7 @@ export default function Logs() {
       <PageHeader
         title={t("logs.title")}
         subtitle={t("logs.lines", { count: logs.displayed.length })}
+        keepSubtitle
         actions={
           <Stack
             direction="row"

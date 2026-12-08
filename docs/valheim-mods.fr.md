@@ -68,6 +68,8 @@ Les mods installés manuellement ne sont pas concernés : sans registre connu, N
 - **Installer via un code** : collez un code `Auteur-NomDuMod-Version` et choisissez son registre (le même code peut exister sur les deux).
 - **Importer un profil** : collez un code de profil exporté depuis r2modman, Gale, Thunderstore ou Hexium, ou importez un fichier `.r2z`. Les profils qui mélangent des mods Thunderstore et Hexium sont supportés.
 
+Dans une fenêtre étroite, **Importer un profil**, **Partager le modpack** et les boutons des dossiers des mods et de leur config sont dans le menu **⋯**, au bout de la rangée de boutons.
+
 ### Partager le modpack avec vos joueurs
 
 **Partager le modpack** crée un code de profil avec tous les mods **actifs** du serveur (plus BepInEx). Donnez-le à vos joueurs : dans **[Gale](https://github.com/Kesomannen/gale)** ou **r2modman**, importez un profil depuis un code et collez-le. Ils ont exactement les mêmes mods et les mêmes versions que le serveur.

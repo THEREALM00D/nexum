@@ -36,7 +36,6 @@ export default {
     dismiss: "Masquer",
   },
   serverMenu: {
-    more: "Plus d'actions",
     saveNow: "Sauvegarder le monde maintenant",
     sendMessage: "Envoyer un message aux joueurs",
     kill: "Tuer le processus",

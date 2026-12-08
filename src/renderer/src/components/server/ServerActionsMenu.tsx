@@ -1,14 +1,5 @@
-import { useId, useState } from "react";
-import {
-  Button,
-  Divider,
-  ListItemIcon,
-  ListItemText,
-  Menu,
-  MenuItem,
-  Tooltip,
-} from "@mui/material";
-import MoreHorizIcon from "@mui/icons-material/MoreHoriz";
+import { useState } from "react";
+import { Divider, ListItemIcon, ListItemText, MenuItem } from "@mui/material";
 import SaveIcon from "@mui/icons-material/Save";
 import ChatIcon from "@mui/icons-material/Chat";
 import PowerSettingsNewIcon from "@mui/icons-material/PowerSettingsNew";
@@ -21,6 +12,7 @@ import type {
 import { useServerAdminActions } from "../../hooks/useServerAdminActions";
 import SendMessageDialog from "./SendMessageDialog";
 import KillConfirmDialog from "./KillConfirmDialog";
+import MoreActionsMenu from "../common/MoreActionsMenu";
 
 interface Props {
   server: Server;
@@ -34,86 +26,63 @@ interface Props {
  */
 export default function ServerActionsMenu({ server, status }: Props) {
   const { t } = useTranslation();
-  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [messageOpen, setMessageOpen] = useState(false);
   const [killOpen, setKillOpen] = useState(false);
-  const menuId = useId();
   const actions = useServerAdminActions(server.id, server.name);
   const { capabilities } = actions;
   const running = status === "running";
 
   const reasonText = (reason: RemoteAdminUnavailable | null | undefined) =>
     reason ? t(`serverMenu.unavailable.${reason}`) : undefined;
-  const choose = (action: () => void) => () => {
-    setAnchor(null);
-    action();
-  };
 
   return (
     <>
-      <Tooltip title={t("serverMenu.more")}>
-        <Button
-          variant="outlined"
-          color="inherit"
-          aria-label={t("serverMenu.more")}
-          aria-haspopup="menu"
-          aria-expanded={anchor !== null}
-          aria-controls={anchor ? menuId : undefined}
-          onClick={(event) => {
-            setAnchor(event.currentTarget);
-            void actions.loadCapabilities();
-          }}
-          sx={{ minWidth: 0, px: 1 }}
-        >
-          <MoreHorizIcon />
-        </Button>
-      </Tooltip>
-      <Menu
-        id={menuId}
-        anchorEl={anchor}
-        open={anchor !== null}
-        onClose={() => setAnchor(null)}
-        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-        transformOrigin={{ vertical: "top", horizontal: "right" }}
-      >
-        <MenuItem
-          disabled={!running || !capabilities || capabilities.save !== null}
-          onClick={choose(() => void actions.saveNow())}
-        >
-          <ListItemIcon>
-            <SaveIcon fontSize="small" />
-          </ListItemIcon>
-          <ListItemText
-            primary={t("serverMenu.saveNow")}
-            secondary={reasonText(capabilities?.save)}
-          />
-        </MenuItem>
-        <MenuItem
-          disabled={!running || !capabilities || capabilities.announce !== null}
-          onClick={choose(() => setMessageOpen(true))}
-        >
-          <ListItemIcon>
-            <ChatIcon fontSize="small" />
-          </ListItemIcon>
-          <ListItemText
-            primary={t("serverMenu.sendMessage")}
-            secondary={reasonText(capabilities?.announce)}
-          />
-        </MenuItem>
-        <Divider />
-        <MenuItem
-          onClick={choose(() => setKillOpen(true))}
-          sx={{ color: "error.light" }}
-        >
-          <ListItemIcon sx={{ color: "inherit" }}>
-            <PowerSettingsNewIcon fontSize="small" />
-          </ListItemIcon>
-          <ListItemText
-            primary={t("serverMenu.kill")}
-            secondary={t("serverMenu.killHelper")}
-          />
-        </MenuItem>
-      </Menu>
+      <MoreActionsMenu onOpen={() => void actions.loadCapabilities()}>
+        {(choose) => [
+          <MenuItem
+            key="save"
+            disabled={!running || !capabilities || capabilities.save !== null}
+            onClick={choose(() => void actions.saveNow())}
+          >
+            <ListItemIcon>
+              <SaveIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText
+              primary={t("serverMenu.saveNow")}
+              secondary={reasonText(capabilities?.save)}
+            />
+          </MenuItem>,
+          <MenuItem
+            key="message"
+            disabled={
+              !running || !capabilities || capabilities.announce !== null
+            }
+            onClick={choose(() => setMessageOpen(true))}
+          >
+            <ListItemIcon>
+              <ChatIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText
+              primary={t("serverMenu.sendMessage")}
+              secondary={reasonText(capabilities?.announce)}
+            />
+          </MenuItem>,
+          <Divider key="divider" />,
+          <MenuItem
+            key="kill"
+            onClick={choose(() => setKillOpen(true))}
+            sx={{ color: "error.light" }}
+          >
+            <ListItemIcon sx={{ color: "inherit" }}>
+              <PowerSettingsNewIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText
+              primary={t("serverMenu.kill")}
+              secondary={t("serverMenu.killHelper")}
+            />
+          </MenuItem>,
+        ]}
+      </MoreActionsMenu>
 
       <SendMessageDialog
         open={messageOpen}

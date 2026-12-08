@@ -1,29 +1,6 @@
 import { useState } from "react";
-import {
-  Box,
-  Button,
-  CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Divider,
-  Stack,
-  Tab,
-  Tabs,
-  TextField,
-  ToggleButton,
-  ToggleButtonGroup,
-} from "@mui/material";
-import type { ModRegistry } from "@shared/types";
-import DownloadIcon from "@mui/icons-material/Download";
-import FolderOpenIcon from "@mui/icons-material/FolderOpen";
-import RefreshIcon from "@mui/icons-material/Refresh";
-import SettingsIcon from "@mui/icons-material/Settings";
-import SystemUpdateAltIcon from "@mui/icons-material/SystemUpdateAlt";
-import UploadFileIcon from "@mui/icons-material/UploadFile";
+import { Box, Stack, Tab, Tabs } from "@mui/material";
 import { useTranslation } from "react-i18next";
-import { dialogService } from "../../../../services/dialogService";
 import { useValheimMods } from "./hooks/useValheimMods";
 import { useValheimModConfigs } from "./hooks/useValheimModConfigs";
 import BepInExBanner from "./components/BepInExBanner";
@@ -34,14 +11,14 @@ import ClientModsHint from "./components/ClientModsHint";
 import ModCountTab from "../../../../components/mods/ModCountTab";
 import ModInstallProgress from "./components/ModInstallProgress";
 import { useModInstallProgress } from "./hooks/useModInstallProgress";
-import ShareModpackButton from "./components/ShareModpackButton";
+import ModsToolbar from "./components/ModsToolbar";
 import InstalledModsList from "./components/InstalledModsList";
 import ModBrowser from "./components/ModBrowser";
 import DepsDialog from "./components/DepsDialog";
 import ConfigFilesList from "./components/ConfigFilesList";
 import ConfigFileEditorDialog from "./components/ConfigFileEditorDialog";
-import { REGISTRY_LABEL } from "./utils/modPageUrl";
-import { FONT_MONO } from "../../../../theme";
+import InstallCodeDialog from "./components/InstallCodeDialog";
+import ImportProfileDialog from "./components/ImportProfileDialog";
 import PageHeader from "../../../../components/common/PageHeader";
 
 type MainTab = "installed" | "browse" | "configs";
@@ -50,11 +27,7 @@ export default function ValheimMods() {
   const { t } = useTranslation();
   const [mainTab, setMainTab] = useState<MainTab>("installed");
   const [thunderstoreDialog, setThunderstoreDialog] = useState(false);
-  const [thunderstoreCode, setThunderstoreCode] = useState("");
-  const [installRegistry, setInstallRegistry] =
-    useState<ModRegistry>("thunderstore");
   const [profileDialog, setProfileDialog] = useState(false);
-  const [profileCode, setProfileCode] = useState("");
 
   const {
     bepInEx,
@@ -93,42 +66,7 @@ export default function ValheimMods() {
     pendingMods.installing;
   const installProgress = useModInstallProgress(busy);
 
-  const {
-    files: configFiles,
-    loading: configsLoading,
-    editing: editingConfig,
-    initialSearch: configInitialSearch,
-    entries: configEntries,
-    saving: savingConfig,
-    dirty: configDirty,
-    updateEntry: updateConfigEntry,
-    openFile: openConfigFile,
-    closeEditor: closeConfigEditor,
-    save: saveConfigFile,
-  } = useValheimModConfigs();
-
-  const submitThunderstore = async () => {
-    if (!thunderstoreCode.trim()) return;
-    setThunderstoreDialog(false);
-    await handleInstallMod(installRegistry, thunderstoreCode.trim());
-    setThunderstoreCode("");
-  };
-
-  const submitProfile = async () => {
-    if (!profileCode.trim()) return;
-    setProfileDialog(false);
-    await handleImportProfile(profileCode.trim());
-    setProfileCode("");
-  };
-
-  const importProfileFromFile = async () => {
-    const filePath = await dialogService.selectFile([
-      { name: "Profil r2modman/Gale", extensions: ["r2z", "zip"] },
-    ]);
-    if (!filePath) return;
-    setProfileDialog(false);
-    await handleImportProfileFile(filePath);
-  };
+  const configs = useValheimModConfigs();
 
   return (
     <Stack spacing={3} sx={{ height: "100%" }}>
@@ -148,74 +86,15 @@ export default function ValheimMods() {
       <PendingModsBanner {...pendingMods} disabled={busy} />
       <ClientModsHint />
 
-      {/* Boutons Thunderstore */}
-      {/* useFlexGap : sinon la 2e ligne (fenêtre étroite) est décalée par
-          la marge gauche que `spacing` met sur chaque bouton. */}
-      <Stack
-        direction="row"
-        spacing={1}
-        useFlexGap
-        sx={{ alignItems: "flex-start", flexWrap: "wrap" }}
-      >
-        <Button
-          variant="outlined"
-          size="small"
-          startIcon={<DownloadIcon />}
-          onClick={() => setThunderstoreDialog(true)}
-          disabled={busy}
-        >
-          {t("valheimMods.thunderstore.title")}
-        </Button>
-        <Button
-          variant="outlined"
-          size="small"
-          startIcon={<DownloadIcon />}
-          onClick={() => setProfileDialog(true)}
-          disabled={busy}
-        >
-          {t("valheimMods.thunderstore.importProfile")}
-        </Button>
-        <ShareModpackButton disabled={busy} />
-        <Button
-          variant="outlined"
-          size="small"
-          startIcon={<FolderOpenIcon />}
-          onClick={() => window.api.valheim.mods.openPluginsFolder()}
-        >
-          {t("valheimMods.folders.plugins")}
-        </Button>
-        <Button
-          variant="outlined"
-          size="small"
-          startIcon={<SettingsIcon />}
-          onClick={() => window.api.valheim.mods.openConfigFolder()}
-        >
-          {t("valheimMods.folders.config")}
-        </Button>
-        <Button
-          variant="outlined"
-          size="small"
-          startIcon={
-            checkingUpdates ? <CircularProgress size={14} /> : <RefreshIcon />
-          }
-          onClick={handleRefreshUpdates}
-          disabled={busy || checkingUpdates}
-        >
-          {t("valheimMods.updates.refresh")}
-        </Button>
-        {updates.length > 0 && (
-          <Button
-            variant="contained"
-            size="small"
-            color="warning"
-            startIcon={<SystemUpdateAltIcon />}
-            onClick={handleUpdateAll}
-            disabled={busy}
-          >
-            {t("valheimMods.updates.updateAll", { count: updates.length })}
-          </Button>
-        )}
-      </Stack>
+      <ModsToolbar
+        busy={busy}
+        checkingUpdates={checkingUpdates}
+        updateCount={updates.length}
+        onOpenThunderstore={() => setThunderstoreDialog(true)}
+        onOpenProfile={() => setProfileDialog(true)}
+        onRefreshUpdates={handleRefreshUpdates}
+        onUpdateAll={handleUpdateAll}
+      />
 
       {busy && <ModInstallProgress progress={installProgress} />}
 
@@ -230,7 +109,7 @@ export default function ValheimMods() {
       >
         <Tabs
           value={mainTab}
-          onChange={(_, v) => setMainTab(v as MainTab)}
+          onChange={(_, value) => setMainTab(value as MainTab)}
           textColor="primary"
           indicatorColor="primary"
           sx={{ borderBottom: 1, borderColor: "divider", mb: 2 }}
@@ -267,116 +146,36 @@ export default function ValheimMods() {
 
         {mainTab === "configs" && (
           <ConfigFilesList
-            files={configFiles}
-            loading={configsLoading}
+            files={configs.files}
+            loading={configs.loading}
             locale={locale}
-            onOpen={openConfigFile}
+            onOpen={configs.openFile}
           />
         )}
       </Box>
 
       <ConfigFileEditorDialog
-        fileName={editingConfig}
-        initialSearch={configInitialSearch}
-        entries={configEntries}
-        saving={savingConfig}
-        dirty={configDirty}
-        onChange={updateConfigEntry}
-        onClose={closeConfigEditor}
-        onSave={saveConfigFile}
+        fileName={configs.editing}
+        initialSearch={configs.initialSearch}
+        entries={configs.entries}
+        saving={configs.saving}
+        dirty={configs.dirty}
+        onChange={configs.updateEntry}
+        onClose={configs.closeEditor}
+        onSave={configs.save}
       />
 
-      {/* Dialog import package Thunderstore individuel */}
-      <Dialog
+      <InstallCodeDialog
         open={thunderstoreDialog}
         onClose={() => setThunderstoreDialog(false)}
-        maxWidth="xs"
-        fullWidth
-      >
-        <DialogTitle>{t("valheimMods.thunderstore.title")}</DialogTitle>
-        <DialogContent>
-          <ToggleButtonGroup
-            value={installRegistry}
-            exclusive
-            size="small"
-            onChange={(_, v) => v && setInstallRegistry(v as ModRegistry)}
-            sx={{ mt: 1, mb: 1 }}
-          >
-            <ToggleButton value="thunderstore">
-              {REGISTRY_LABEL.thunderstore}
-            </ToggleButton>
-            <ToggleButton value="hexium">{REGISTRY_LABEL.hexium}</ToggleButton>
-          </ToggleButtonGroup>
-          <TextField
-            autoFocus
-            fullWidth
-            size="small"
-            label={t("valheimMods.thunderstore.label")}
-            helperText={t("valheimMods.thunderstore.helper")}
-            placeholder="denikson-BepInExPack_Valheim-5.4.2202"
-            value={thunderstoreCode}
-            onChange={(e) => setThunderstoreCode(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && submitThunderstore()}
-          />
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setThunderstoreDialog(false)}>
-            {t("valheimMods.browse.filesDialog.close")}
-          </Button>
-          <Button
-            variant="contained"
-            disabled={!thunderstoreCode.trim()}
-            onClick={submitThunderstore}
-          >
-            {t("valheimMods.thunderstore.install")}
-          </Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* Dialog import profil Thunderstore */}
-      <Dialog
+        onInstall={handleInstallMod}
+      />
+      <ImportProfileDialog
         open={profileDialog}
         onClose={() => setProfileDialog(false)}
-        maxWidth="sm"
-        fullWidth
-      >
-        <DialogTitle>{t("valheimMods.thunderstore.importProfile")}</DialogTitle>
-        <DialogContent>
-          <TextField
-            autoFocus
-            fullWidth
-            multiline
-            rows={4}
-            size="small"
-            label={t("valheimMods.thunderstore.profileLabel")}
-            helperText={t("valheimMods.thunderstore.profileHelper")}
-            value={profileCode}
-            onChange={(e) => setProfileCode(e.target.value)}
-            sx={{ mt: 1, fontFamily: FONT_MONO }}
-          />
-          <Divider sx={{ my: 2 }}>{t("common.or")}</Divider>
-          <Button
-            fullWidth
-            variant="outlined"
-            startIcon={<UploadFileIcon />}
-            onClick={importProfileFromFile}
-          >
-            {t("valheimMods.thunderstore.importProfileFile")}
-          </Button>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setProfileDialog(false)}>
-            {t("valheimMods.browse.filesDialog.close")}
-          </Button>
-          <Button
-            variant="contained"
-            disabled={!profileCode.trim()}
-            onClick={submitProfile}
-          >
-            {t("valheimMods.thunderstore.install")}
-          </Button>
-        </DialogActions>
-      </Dialog>
+        onImportCode={handleImportProfile}
+        onImportFile={handleImportProfileFile}
+      />
 
       {/* Dialog dépendances manquantes */}
       {pendingDeps && (

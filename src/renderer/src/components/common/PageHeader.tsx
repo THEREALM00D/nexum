@@ -1,6 +1,10 @@
 import { Box, IconButton, Tooltip, Typography } from "@mui/material";
 import FolderOpenIcon from "@mui/icons-material/FolderOpen";
 import type { ReactNode } from "react";
+import { SHORT_WINDOW_MEDIA } from "../../theme";
+
+// Fenêtre basse : sous-titre masqué, le bouton « ouvrir le dossier » reste.
+const HIDDEN_WHEN_SHORT = { [SHORT_WINDOW_MEDIA]: { display: "none" } };
 
 /** En-tête de page : titre, sous-titre, « ouvrir le dossier », actions à droite. */
 export default function PageHeader({
@@ -9,13 +13,17 @@ export default function PageHeader({
   actions,
   onOpenFolder,
   folderTooltip = "",
+  keepSubtitle = false,
 }: {
   title: ReactNode;
   subtitle?: ReactNode;
   actions?: ReactNode;
   onOpenFolder?: () => void;
   folderTooltip?: string;
+  /** Sous-titre qui est une donnée (nombre de lignes des Logs) : jamais masqué. */
+  keepSubtitle?: boolean;
 }) {
+  const hiddenWhenShort = keepSubtitle ? {} : HIDDEN_WHEN_SHORT;
   return (
     <Box
       sx={{
@@ -30,10 +38,19 @@ export default function PageHeader({
         <Typography variant="h1">{title}</Typography>
         {(subtitle || onOpenFolder) && (
           <Box
-            sx={{ display: "flex", alignItems: "center", gap: 0.5, mt: 0.5 }}
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 0.5,
+              mt: 0.5,
+              ...(!onOpenFolder && hiddenWhenShort),
+            }}
           >
             {subtitle && (
-              <Typography variant="body2" sx={{ color: "text.secondary" }}>
+              <Typography
+                variant="body2"
+                sx={{ color: "text.secondary", ...hiddenWhenShort }}
+              >
                 {subtitle}
               </Typography>
             )}

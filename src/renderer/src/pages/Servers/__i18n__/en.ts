@@ -65,7 +65,6 @@ export default {
     },
     actions: {
       activate: "Activate",
-      more: "More actions",
       openFolder: "Open folder",
       edit: "Edit",
       delete: "Delete",

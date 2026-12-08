@@ -28,6 +28,7 @@ export default {
     controlCharacter: "Caractère de contrôle",
   },
   common: {
+    moreActions: "Plus d'actions",
     save: "Sauvegarder",
     cancel: "Annuler",
     delete: "Supprimer",
