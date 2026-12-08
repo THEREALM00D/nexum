@@ -20,6 +20,8 @@ const PLACEHOLDER: BackupEntry = {
   size: 20_000_000,
   createdAt: 0,
   beforeUpdate: false,
+  locked: false,
+  note: "",
 };
 
 interface Props {
@@ -33,6 +35,7 @@ interface Props {
   onCreate: () => void;
   onRestore: (entry: BackupEntry) => void;
   onDelete: (entry: BackupEntry) => void;
+  onLock: (entry: BackupEntry) => void;
 }
 
 export default function BackupList({
@@ -45,6 +48,7 @@ export default function BackupList({
   onCreate,
   onRestore,
   onDelete,
+  onLock,
 }: Props) {
   const { t } = useTranslation();
   const noop = () => {};
@@ -97,6 +101,7 @@ export default function BackupList({
               restoreDisabled
               onRestore={noop}
               onDelete={noop}
+              onLock={noop}
             />,
           )}
         </Stack>
@@ -106,14 +111,15 @@ export default function BackupList({
         </Typography>
       ) : (
         <Stack spacing={1}>
-          {backups.map((b) => (
+          {backups.map((entry) => (
             <BackupRow
-              key={b.path}
-              entry={b}
-              restoring={restoring === b.path}
+              key={entry.path}
+              entry={entry}
+              restoring={restoring === entry.path}
               restoreDisabled={status === "running" || restoring !== null}
               onRestore={onRestore}
               onDelete={onDelete}
+              onLock={onLock}
             />
           ))}
         </Stack>

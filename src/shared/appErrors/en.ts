@@ -22,6 +22,9 @@ export const APP_ERRORS_EN: Record<AppErrorCode, string> = {
   BACKUP_FILE_NOT_FOUND: "Backup file not found: {{path}}",
   BACKUP_CORRUPTED:
     "{{name}} is corrupted or incomplete: the backup was probably interrupted while it was being created. Try opening it with 7-Zip to recover what can be.",
+  BACKUP_LOCKED: "{{name}} is locked. Unlock it before deleting it.",
+  BACKUP_LOCKS_UNREADABLE:
+    "Can't read the backup locks ({{path}}): the file is damaged or used by another program. Nothing is deleted until it can be read again; fix or delete the file.",
   PAL_API_DISABLED:
     "The Palworld REST API is off. Enable it on the Configuration page (RESTAPIEnabled), then restart the server.",
   PAL_API_HTTP:

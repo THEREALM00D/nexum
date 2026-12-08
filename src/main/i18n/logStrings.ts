@@ -158,6 +158,8 @@ const FR = {
     `La sauvegarde contient la dernière sauvegarde écrite par le jeu (${time}).`,
   autoBackupFailed: (err: string) =>
     `Échec de la sauvegarde automatique : ${err}`,
+  backupRotationSkipped: (err: string) =>
+    `Rotation des sauvegardes annulée, aucune sauvegarde supprimée : ${err}`,
   backupRestApiHint:
     "Activez l'API REST (page Config) pour que Nexum fasse sauvegarder le serveur juste avant.",
   backupRconHint:
@@ -387,6 +389,8 @@ const EN: typeof FR = {
   backupFromAutosave: (time) =>
     `The backup contains the last save written by the game (${time}).`,
   autoBackupFailed: (err) => `Automatic backup failed: ${err}`,
+  backupRotationSkipped: (err) =>
+    `Backup rotation skipped, no backup deleted: ${err}`,
   backupRestApiHint:
     "Enable the REST API (Config page) so Nexum makes the server save right before.",
   backupRconHint:

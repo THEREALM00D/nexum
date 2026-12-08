@@ -21,6 +21,8 @@ export function useBackup() {
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
   const [restoring, setRestoring] = useState<string | null>(null);
+  // Sauvegarde du dialogue du verrou (null = fermé)
+  const [lockTarget, setLockTarget] = useState<BackupEntry | null>(null);
 
   const refresh = async () => {
     try {
@@ -81,9 +83,27 @@ export function useBackup() {
       await window.api.backup.delete(entry.path);
       notify(t("backup.notify.deleted"), "success");
       await refresh();
-    } catch {
-      notify(t("backup.notify.deleteFailed"));
+    } catch (error) {
+      notify(errorMessage(t, error, t("backup.notify.deleteFailed")));
     }
+  };
+
+  const handleSetLock = async (
+    entry: BackupEntry,
+    locked: boolean,
+    note: string,
+  ) => {
+    setLockTarget(null);
+    try {
+      await window.api.backup.setLock(entry.path, locked, note);
+      notify(
+        t(locked ? "backup.notify.locked" : "backup.notify.unlocked"),
+        "success",
+      );
+    } catch (error) {
+      notify(errorMessage(t, error, t("backup.notify.lockFailed")));
+    }
+    await refresh();
   };
 
   const handleSelectDir = async (folder: string) => {
@@ -119,6 +139,9 @@ export function useBackup() {
     handleCreate,
     handleRestore,
     handleDelete,
+    lockTarget,
+    setLockTarget,
+    handleSetLock,
     handleSelectDir,
     handleConfigChange,
   };
