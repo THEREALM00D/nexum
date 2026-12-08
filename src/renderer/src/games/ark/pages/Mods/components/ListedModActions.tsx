@@ -10,6 +10,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import { useTranslation } from "react-i18next";
 import type { ArkModState } from "@shared/types";
+import { ROW_DELETE_ICON_SX } from "../../../../../theme";
 
 const STATES: ArkModState[] = ["active", "passive", "disabled"];
 
@@ -118,7 +119,7 @@ export default function ListedModActions({
           <IconButton
             size="small"
             aria-label={remove}
-            color="error"
+            sx={ROW_DELETE_ICON_SX}
             disabled={disabled}
             onClick={onRemove}
           >

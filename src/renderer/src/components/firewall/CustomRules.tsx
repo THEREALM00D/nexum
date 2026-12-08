@@ -27,7 +27,7 @@ import { useTranslation } from "react-i18next";
 import type { FirewallRuleStatus } from "@shared/types";
 import { useNotification } from "../../context/NotificationContext";
 import RuleStatus from "./RuleStatus";
-import { FONT_MONO, LIST_MAX_HEIGHT } from "../../theme";
+import { FONT_MONO, LIST_MAX_HEIGHT, ROW_DELETE_ICON_SX } from "../../theme";
 import { firewallErrorMessage } from "./useNamedRulesFirewall";
 import LoadingSkeleton from "../common/LoadingSkeleton";
 import SectionTitle from "../common/SectionTitle";
@@ -210,7 +210,7 @@ export default function CustomRules({
                         <span>
                           <IconButton
                             size="small"
-                            color="error"
+                            sx={ROW_DELETE_ICON_SX}
                             disabled={deleting !== null}
                             onClick={() => handleDelete(rule)}
                             aria-label={t("network.custom.delete")}
