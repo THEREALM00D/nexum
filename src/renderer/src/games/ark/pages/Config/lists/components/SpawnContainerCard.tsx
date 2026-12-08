@@ -8,6 +8,7 @@ import {
 } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { useTranslation } from "react-i18next";
+import { ROW_DELETE_ICON_SX } from "../../../../../../theme";
 import type {
   ArkSpawnContainer,
   ArkSpawnEntry,
@@ -101,6 +102,7 @@ export default function SpawnContainerCard({
             <span>
               <IconButton
                 aria-label={remove}
+                sx={ROW_DELETE_ICON_SX}
                 disabled={disabled}
                 onClick={onRemove}
               >

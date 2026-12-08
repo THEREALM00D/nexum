@@ -2,7 +2,7 @@ import { IconButton, Paper, Stack, TextField, Tooltip } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { useTranslation } from "react-i18next";
 import type { ArkCraftingCost, ArkCraftingResource } from "@shared/types";
-import { FONT_MONO } from "../../../../../../theme";
+import { FONT_MONO, ROW_DELETE_ICON_SX } from "../../../../../../theme";
 import EditableTable, { type TableColumn } from "./EditableTable";
 
 const RESOURCE_COLUMNS: TableColumn<ArkCraftingResource>[] = [
@@ -62,6 +62,7 @@ export default function CraftingCostCard({
             <span>
               <IconButton
                 aria-label={remove}
+                sx={ROW_DELETE_ICON_SX}
                 disabled={disabled}
                 onClick={onRemove}
               >
