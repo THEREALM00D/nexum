@@ -2,6 +2,7 @@ import { join } from "path";
 import type { AstroneerLaunchConfig } from "../../../shared/types";
 import type { GamePort } from "../ports";
 import type { AstroConfigParser } from "./AstroConfigParser";
+import { launchArgumentTokens } from "../../../shared/launchArguments";
 
 export const astroneerServerConfig = {
   // Lanceur racine documenté ; il spawn AstroServer-Win64-Shipping.exe.
@@ -12,9 +13,8 @@ export const astroneerServerConfig = {
     return join(serverPath, "Astro", "Saved", "SaveGames");
   },
 
-  buildArgs(cfg: AstroneerLaunchConfig): string[] {
-    const custom = cfg.customArgs.trim();
-    return custom ? custom.split(/\s+/) : [];
+  buildArgs(config: AstroneerLaunchConfig): string[] {
+    return launchArgumentTokens("astroneer", config.launchArguments);
   },
 
   getStopConfig() {

@@ -1,6 +1,7 @@
 import { join } from "path";
 import type { DragonwildsLaunchConfig } from "../../../shared/types";
 import type { GamePort } from "../ports";
+import { launchArgumentTokens } from "../../../shared/launchArguments";
 
 export const DRAGONWILDS_DEFAULT_PORT = 7777;
 // compose.yaml officiel : « Beacon is RSDW_PORT + 1111 ».
@@ -37,11 +38,12 @@ export const dragonwildsServerConfig = {
   // -Port / -BeaconPort : arguments du script officiel (entry.sh du dépôt
   // runescape/rsdw-dedicated), vérifiés sous Windows. Pas de -log : il ouvre
   // une fenêtre console sans rien apporter (le fichier de log est complet).
-  buildArgs(cfg: DragonwildsLaunchConfig): string[] {
-    const args = [`-Port=${cfg.port}`, `-BeaconPort=${cfg.beaconPort}`];
-    const custom = cfg.customArgs.trim();
-    if (custom) args.push(...custom.split(/\s+/));
-    return args;
+  buildArgs(config: DragonwildsLaunchConfig): string[] {
+    return [
+      `-Port=${config.port}`,
+      `-BeaconPort=${config.beaconPort}`,
+      ...launchArgumentTokens("dragonwilds", config.launchArguments),
+    ];
   },
 
   getStopConfig() {

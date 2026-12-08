@@ -4,6 +4,10 @@ import type {
   EnshroudedGameSettingValue,
   EnshroudedSettings,
 } from "@shared/types";
+import {
+  EMPTY_LAUNCH_ARGUMENTS,
+  hasLaunchArgumentErrors,
+} from "@shared/launchArguments";
 import { useNotification } from "../../../../../context/NotificationContext";
 import { useConfigLoad } from "../../../../../components/config/useConfigLoad";
 import { appErrorMessage } from "../../../../../utils/appErrorMessage";
@@ -23,7 +27,7 @@ const PLACEHOLDER: EnshroudedSettings = {
   gameSettings: {},
   saveDirectory: "./savegame",
   logDirectory: "./logs",
-  customArgs: "",
+  launchArguments: EMPTY_LAUNCH_ARGUMENTS,
 };
 
 const SAVE_FLASH_MS = 2000;
@@ -63,6 +67,10 @@ export function useEnshroudedConfig() {
   };
 
   const handleSave = async () => {
+    if (hasLaunchArgumentErrors("enshrouded", config.launchArguments)) {
+      notify(t("launchArgs.errors.save"), "error");
+      return;
+    }
     try {
       const res = await enshroudedConfigService.writeConfig(config);
       if (!res.success) {

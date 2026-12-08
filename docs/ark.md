@@ -23,15 +23,15 @@ The **Configuration** page has four tabs: **Essentials**, **Game settings**, **L
 
 The tab that opens first, with everything you change most often:
 
-| Section                   | What it contains                                                        | Where it goes                                    |
-| ------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------ |
-| Server                    | Session name, map, max players, PvE mode, accepted platforms            | INI file and command line                        |
-| Access and administration | Server password, admin password, RCON                                   | `GameUserSettings.ini`                           |
-| Ports                     | Game port (UDP 7777), query port (UDP 27015), RCON port (TCP 27020)     | Command line                                     |
-| Creatures                 | Respawn wild creatures at each start (`-ForceRespawnDinos`)             | Command line                                     |
-| Cluster                   | ID, custom folder, block non-cluster transfers                          | Command line                                     |
-| ServerAPI                 | Only when ServerAPI is installed: start with ServerAPI, plugins' state  | Nexum settings ([ServerAPI](#serverapi-plugins)) |
-| Advanced                  | BattlEye, world folder (`AltSaveDirectoryName`), extra launch arguments | Command line                                     |
+| Section                   | What it contains                                                                                                                     | Where it goes                                    |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
+| Server                    | Session name, map, max players, PvE mode, accepted platforms                                                                         | INI file and command line                        |
+| Access and administration | Server password, admin password, RCON                                                                                                | `GameUserSettings.ini`                           |
+| Ports                     | Game port (UDP 7777), query port (UDP 27015), RCON port (TCP 27020)                                                                  | Command line                                     |
+| Creatures                 | Respawn wild creatures at each start (`-ForceRespawnDinos`)                                                                          | Command line                                     |
+| Cluster                   | ID, custom folder, block non-cluster transfers                                                                                       | Command line                                     |
+| ServerAPI                 | Only when ServerAPI is installed: start with ServerAPI, plugins' state                                                               | Nexum settings ([ServerAPI](#serverapi-plugins)) |
+| Advanced                  | BattlEye, world folder (`AltSaveDirectoryName`), [launch arguments](configuration.md#launch-arguments) (custom lines you can untick) | Command line                                     |
 
 `GameUserSettings.ini` is in `ShooterGame\Saved\Config\WindowsServer`. Max players only works on the command line: the server ignores and overwrites the value in the INI file. A field left **empty** keeps the default value, shown in grey.
 
@@ -43,7 +43,7 @@ The tab that opens first, with everything you change most often:
 
 **Cluster**: **Enable the cluster** creates an ID (**Generate** button to change it); copy it to the other servers of the cluster. Turning it off and on again brings back the saved ID. **Custom cluster folder**: shared transfer folder, the same for every server, with no space in the path.
 
-**Never put a password in the extra arguments**: the server copies its whole command line into its log.
+**Never put a password in the launch arguments**: the server copies its whole command line into its log.
 
 Launch options are also in **Game settings**: a change made in one tab shows right away in the other, and **Save** counts the changes of both.
 
@@ -53,7 +53,7 @@ All the ARK: Survival Ascended settings (about 380), grouped by theme: rates and
 
 - A setting left **empty** keeps the game's default value and is **not written** to the files. A green dot marks a written setting; the ↺ button puts it back to the default (the line is removed).
 - Only the settings you change are written: the rest of the files (unknown keys, mod sections) stays as it is.
-- **Launch options** (`-ServerPlatform`, `-clusterid`…) are added to the command line. If the same option is already in the extra launch arguments (Essentials tab), that one wins. Their values can't contain spaces or quotes.
+- **Launch options** (`-ServerPlatform`, `-clusterid`…) are added to the command line. If the same option is already in an enabled launch argument line (Essentials tab), that one wins. Their values can't contain spaces or quotes.
 - **Other settings**: settings found in the files that Nexum doesn't know yet (added by a game update or by hand). You can change their value.
 - **Mod: [Section]**: one group per mod section of `GameUserSettings.ini` and `Game.ini` (`[ArkadeEssentials]`, `[Shiny]`…), with its settings one by one. Nexum doesn't check these values: the mod's documentation says what each key expects. Lists (keys written several times) stay in **Raw files**.
 
@@ -96,9 +96,9 @@ The **Mods** page manages the server's [CurseForge](https://www.curseforge.com/a
 
 ⚠️ An unknown mod ID **prevents the server from starting** (`Mods not installed` in the logs). Removing a mod also removes what it added to the world (creatures, structures, items): make a [backup](backups.md) first.
 
-The server keeps the files of a mod removed from the list: it's listed under **Downloaded by the server, not in the list**, at the bottom of the list, where you can add it back. This is also where the mods of an existing server show up after its first start in Nexum. Mods already written in the extra launch arguments (`-mods=…` or `-passivemods=…`) are flagged with a button to move them to the list. The former **Passive mods** launch option (Game settings tab) is now in the list: the mods it held show up there as passive.
+The server keeps the files of a mod removed from the list: it's listed under **Downloaded by the server, not in the list**, at the bottom of the list, where you can add it back. This is also where the mods of an existing server show up after its first start in Nexum. Mods already written in an enabled launch argument line (`-mods=…` or `-passivemods=…`) are flagged with a button to move them to the list; unticked lines stay as they are. The former **Passive mods** launch option (Game settings tab) is now in the list: the mods it held show up there as passive.
 
-**Clean the mods folder** (button of that section, server stopped) deletes the files of these mods, plus the leftovers of the server's download folder (`.temp`), and shows the space freed. Mods in the list (even disabled), in the launch arguments, in the **Total conversion mod** option or in the list of another Nexum server installed in the same folder are never touched, nor the world. All the servers of that folder must be stopped. If a deleted mod comes back to the list, the server downloads it again at the next start (tested). There are no old versions to clean: the server already deletes the previous version of a mod when it updates it.
+**Clean the mods folder** (button of that section, server stopped) deletes the files of these mods, plus the leftovers of the server's download folder (`.temp`), and shows the space freed. Mods in the list (even disabled), in the launch arguments (even unticked lines), in the **Total conversion mod** option or in the list of another Nexum server installed in the same folder are never touched, nor the world. All the servers of that folder must be stopped. If a deleted mod comes back to the list, the server downloads it again at the next start (tested). There are no old versions to clean: the server already deletes the previous version of a mod when it updates it.
 
 ## Copy to other servers
 
@@ -117,7 +117,7 @@ To use the same mods and settings on several maps: set up one server, then **Cop
 
 3. Read **What will change**, per server, then copy.
 
-Never copied: session name, passwords, RCON, ports, map, world folder, extra arguments, the world, players, and the files mods write in `Saved\SaveGames`. Only saved settings are copied. The total conversion mod goes with the **Mods** box.
+Never copied: session name, passwords, RCON, ports, map, world folder, launch arguments, the world, players, and the files mods write in `Saved\SaveGames`. Only saved settings are copied. The total conversion mod goes with the **Mods** box.
 
 Nexum first keeps a copy of the target's settings files (**Backups → Configuration**), so you can restore them. The mod list and the launch options are not in that copy. ⚠️ Removing a mod from a server removes what it added to its world: make a [backup](backups.md) first.
 

@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { ArkSettingsState } from "@shared/types";
+import { essentialFieldId } from "@shared/arkSettings/essentials";
+import { hasLaunchArgumentErrors } from "@shared/launchArguments";
+import { launchArgumentsFromJson } from "@shared/launchArgumentsConvert";
 import { useServer } from "../../../../../../context/ServerContext";
 import { useNotification } from "../../../../../../context/NotificationContext";
 import { useConfigLoad } from "../../../../../../components/config/useConfigLoad";
@@ -11,6 +14,7 @@ import {
 } from "../../../../../../utils/appErrorMessage";
 
 const EMPTY: ArkSettingsState = { values: {}, unknown: [] };
+const LAUNCH_ARGUMENTS_ID = essentialFieldId("launchArguments");
 
 /**
  * Onglet Réglages de jeu : valeurs écrites dans les fichiers, modifications
@@ -83,6 +87,14 @@ export function useArkSettings() {
   const save = useCallback(async () => {
     const changes = Object.entries(edits).map(([id, value]) => ({ id, value }));
     if (changes.length === 0 || !serverId || failed) return;
+    const launchArguments = edits[LAUNCH_ARGUMENTS_ID];
+    if (
+      launchArguments &&
+      hasLaunchArgumentErrors("ark", launchArgumentsFromJson(launchArguments))
+    ) {
+      notify(t("launchArgs.errors.save"), "error");
+      return;
+    }
     setSaving(true);
     try {
       const result = await window.api.arkSettings.write(serverId, changes);

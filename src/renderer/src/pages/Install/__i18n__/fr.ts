@@ -39,15 +39,6 @@ export default {
     },
     launchArgs: {
       title: "Arguments de lancement",
-      publicLobby: "Lobby public (crossplay Xbox / PS)",
-      publicLobbyTooltip:
-        "Ajoute -publiclobby. Le serveur apparaît dans l'onglet Communauté de Palworld sur toutes les plateformes et est joignable par les joueurs Xbox. Un Lobby ID s'affiche dans les logs au démarrage.",
-      performanceFlags: "Flags de performance multi-thread",
-      performanceFlagsTooltip:
-        "Ajoute -useperfthreads -NoAsyncLoadingThread -UseMultithreadForDS. Recommandé sur un CPU multi-cœurs pour une meilleure stabilité.",
-      customArgs: "Arguments personnalisés",
-      customArgsTooltip:
-        "Arguments supplémentaires ajoutés à la ligne de commande de PalServer.exe (séparés par des espaces). Avancé.",
       saved:
         "Arguments de lancement enregistrés. Redémarrez le serveur pour appliquer.",
     },

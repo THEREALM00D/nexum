@@ -60,6 +60,7 @@ SteamCMD est l'utilitaire officiel de Valve pour télécharger les serveurs Stea
   - Évitez les dossiers protégés (`Program Files`, `Windows`) qui peuvent poser des problèmes de permissions
   - Préférez un dossier dédié sur un disque rapide (SSD recommandé)
 - Cliquez sur **Installer Palworld**
+- En dessous, la carte **Arguments de lancement** (lobby public, drapeaux de performance…) : voir [Arguments de lancement](configuration.fr.md#arguments-de-lancement)
 - Le téléchargement prend environ 5-15 minutes selon votre connexion (~3 GB)
 
 ### 3. Configuration initiale (optionnel mais recommandé)

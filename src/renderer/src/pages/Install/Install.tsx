@@ -25,8 +25,7 @@ export default function Install() {
     updateStatus,
     launchArgs,
     launchArgsLoading,
-    setLaunchArgs,
-    updateLaunchArgs,
+    saveLaunchArgs,
     handleInstallSteam,
     handleInstallGame,
     handleUpdate,
@@ -78,10 +77,7 @@ export default function Install() {
         <LaunchArgsCard
           launchArgs={launchArgs}
           loading={launchArgsLoading}
-          onCustomArgsChange={(v) =>
-            setLaunchArgs({ ...launchArgs, customArgs: v })
-          }
-          onUpdate={updateLaunchArgs}
+          onSave={saveLaunchArgs}
         />
       )}
 

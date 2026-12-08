@@ -466,11 +466,22 @@ export type AppUpdateStatus =
   /** `yarn dev` : pas d'app-update.yml packagé, la vérification est impossible. */
   | { state: "devMode" };
 
+// --- Arguments de lancement (tous les jeux, catalogue dans launchArguments.ts) ---
+/** Ligne perso : décochée, elle reste dans la liste mais n'est pas envoyée. */
+export interface CustomLaunchArg {
+  value: string;
+  enabled: boolean;
+}
+
+export interface LaunchArguments {
+  /** Arguments connus cochés : id → valeur ("" pour un drapeau). */
+  known: Record<string, string>;
+  custom: CustomLaunchArg[];
+}
+
 // --- Launch arguments (PalServer.exe) ---
 export interface LaunchArgsConfig {
-  publicLobby: boolean;
-  performanceFlags: boolean;
-  customArgs: string;
+  launchArguments: LaunchArguments;
 }
 
 // --- Launch arguments (valheim_server.exe) ---
@@ -503,7 +514,7 @@ export interface ValheimLaunchConfig {
   savedir: string;
   crossplay: boolean;
   logFile: string;
-  customArgs: string;
+  launchArguments: LaunchArguments;
   worldSeed: string;
   worldSize: "small" | "medium" | "large" | "yolo" | "";
   // -preset : force le reset de TOUS les modificateurs d'un monde existant
@@ -545,9 +556,9 @@ export interface OdinEyePlayer {
 
 // --- Launch arguments (AstroServer.exe) ---
 // Astroneer se configure quasi entièrement via Engine.ini / AstroServerSettings.ini
-// (voir AstroneerSettings ci-dessous) — customArgs reste pour parité avec les autres jeux.
+// (voir AstroneerSettings ci-dessous) : seulement les arguments, comme les autres jeux.
 export interface AstroneerLaunchConfig {
-  customArgs: string;
+  launchArguments: LaunchArguments;
 }
 
 // --- Config INI Astroneer (Engine.ini + AstroServerSettings.ini fusionnés) ---
@@ -594,6 +605,7 @@ export type AppErrorCode =
   | "ARK_MOD_NOT_FOUND"
   | "ARK_MOD_DUPLICATE"
   | "ARK_SETTING_INVALID"
+  | "LAUNCH_ARGUMENTS_INVALID"
   | "ARK_SETTING_UNKNOWN"
   | "ARK_PROFILE_SERVER_RUNNING"
   | "ARK_PROFILE_NOT_FOUND"
@@ -682,11 +694,11 @@ export interface DragonwildsLaunchConfig {
    * Nexum le garde ici et le réécrit dans le fichier avant chaque démarrage.
    */
   adminPassword: string;
-  customArgs: string;
+  launchArguments: LaunchArguments;
 }
 
 // Vue fusionnée de la page Config : clés de DedicatedServer.ini (chaînes
-// brutes) + Port / BeaconPort / AdminPassword / customArgs de la config de
+// brutes) + Port / BeaconPort / AdminPassword / launchArguments (JSON) de la config de
 // lancement.
 export type DragonwildsSettings = Record<string, string | number>;
 
@@ -720,7 +732,8 @@ export interface ArkLaunchConfig {
    * plugins de `ArkApi/Plugins` sont chargés. Sans effet sinon.
    */
   useServerApi: boolean;
-  customArgs: string;
+  /** Lignes perso seulement (ARK n'a pas d'arguments connus, voir launchOptions). */
+  launchArguments: LaunchArguments;
   /**
    * `?AltSaveDirectoryName=` : le monde est dans `Saved/<dossier>/<Carte>`
    * au lieu de `Saved/SavedArks/<Carte>` ("" = SavedArks, vérifié).
@@ -1128,9 +1141,9 @@ export interface ArkModsState {
 
 // --- Enshrouded ---
 // Toute la config vit dans enshrouded_server.json (à côté de l'exe) : la
-// config de lancement ne garde que les arguments libres.
+// config de lancement ne garde que les arguments.
 export interface EnshroudedLaunchConfig {
-  customArgs: string;
+  launchArguments: LaunchArguments;
 }
 
 export type EnshroudedGameSettingValue = string | number | boolean;
@@ -1154,7 +1167,7 @@ export interface EnshroudedSettings {
   saveDirectory: string;
   logDirectory: string;
   /** Config de lancement de Nexum, pas du fichier. */
-  customArgs: string;
+  launchArguments: LaunchArguments;
 }
 
 /** Groupe d'utilisateurs : le mot de passe saisi en jeu donne ces droits. */

@@ -37,7 +37,7 @@ Le résumé montre ce que Nexum utilisera :
 | `-passivemods=`                                             | Page **Mods**, en mods passifs (actifs s'ils sont aussi dans `-mods=`) |
 | `-clusterid=`, `-ClusterDirOverride=`, `-ServerPlatform=`…  | **Configuration → Réglages de jeu**, options de lancement              |
 | `?SessionName=`, `?ServerAdminPassword=` et autres clés `?` | Écrits dans `GameUserSettings.ini`, comme le fait le serveur           |
-| Tout le reste (`-servergamelogincludetribelogs`…)           | **Configuration → Essentiels**, arguments supplémentaires              |
+| Tout le reste (`-servergamelogincludetribelogs`…)           | **Configuration → Essentiels**, arguments de lancement                 |
 
 Le port RCON et le nombre de joueurs viennent de `GameUserSettings.ini` quand la ligne ne les donne pas.
 
@@ -55,4 +55,4 @@ Le résumé liste aussi les réglages des mods gardés en place : sections des m
 
 ## Serveur déjà ajouté
 
-Pour un serveur ARK ajouté avant cette fonction, ou pour reprendre une nouvelle ligne : **Configuration → Essentiels → Reprendre une ligne de lancement**. La carte, les ports, les mods, les options de lancement et les arguments supplémentaires du serveur sont remplacés. Pour reprendre les mods et réglages d'un autre serveur de Nexum, voir [Copier vers d'autres serveurs](ark.fr.md#copier-vers-dautres-serveurs).
+Pour un serveur ARK ajouté avant cette fonction, ou pour reprendre une nouvelle ligne : **Configuration → Essentiels → Reprendre une ligne de lancement**. La carte, les ports, les mods, les options de lancement et les arguments de lancement du serveur sont remplacés ; les lignes d'arguments décochées sont gardées (elles ne sont jamais sur la ligne). Pour reprendre les mods et réglages d'un autre serveur de Nexum, voir [Copier vers d'autres serveurs](ark.fr.md#copier-vers-dautres-serveurs).

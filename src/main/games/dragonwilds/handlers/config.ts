@@ -10,6 +10,8 @@ import {
   writeDedicatedServerIni,
 } from "../dedicatedServerIni";
 import { appError } from "../../../utils/appError";
+import { launchArgumentsToJson } from "../../../../shared/launchArgumentsConvert";
+import { launchArgumentsField } from "../../launchArgumentsField";
 
 const validPort = (p: number) => Number.isInteger(p) && p >= 1 && p <= 65535;
 
@@ -30,7 +32,8 @@ export function registerDragonwildsHandlers(ctx: IpcContext): void {
       Port: launch.port,
       BeaconPort: launch.beaconPort,
       AdminPassword: launch.adminPassword,
-      customArgs: launch.customArgs,
+      // Carte des arguments : un seul champ de la page, en JSON.
+      launchArguments: launchArgumentsToJson(launch.launchArguments),
     };
   });
 
@@ -60,6 +63,11 @@ export function registerDragonwildsHandlers(ctx: IpcContext): void {
         return { success: false, error: appError("DW_OWNER_ID_INVALID") };
       }
       try {
+        // Lu avant d'écrire l'INI : un JSON illisible n'écrit rien.
+        const launchArguments = launchArgumentsField(
+          "dragonwilds",
+          settings.launchArguments,
+        );
         writeDedicatedServerIni(
           serverPath,
           Object.fromEntries(
@@ -70,7 +78,7 @@ export function registerDragonwildsHandlers(ctx: IpcContext): void {
           port,
           beaconPort,
           adminPassword: String(settings.AdminPassword ?? ""),
-          customArgs: String(settings.customArgs ?? ""),
+          ...(launchArguments && { launchArguments }),
         });
         return { success: true };
       } catch (err) {

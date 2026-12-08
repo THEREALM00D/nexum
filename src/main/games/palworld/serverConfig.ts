@@ -1,23 +1,15 @@
 import type { LaunchArgsConfig } from "../../../shared/types";
 import type { PalConfigParser } from "./PalConfigParser";
 import type { GamePort } from "../ports";
-
-const PERFORMANCE_FLAGS = [
-  "-useperfthreads",
-  "-NoAsyncLoadingThread",
-  "-UseMultithreadForDS",
-];
+import { launchArgumentTokens } from "../../../shared/launchArguments";
 
 export const palworldServerConfig = {
   exeName: "PalServer.exe",
 
-  buildArgs(cfg: LaunchArgsConfig): string[] {
-    const args: string[] = [];
-    if (cfg.publicLobby) args.push("-publiclobby");
-    if (cfg.performanceFlags) args.push(...PERFORMANCE_FLAGS);
-    const custom = cfg.customArgs.trim();
-    if (custom) args.push(...custom.split(/\s+/));
-    return args;
+  // `-publiclobby` et les drapeaux de performance sont des arguments connus
+  // (`KNOWN_LAUNCH_ARGS`, src/shared/launchArguments.ts).
+  buildArgs(config: LaunchArgsConfig): string[] {
+    return launchArgumentTokens("palworld", config.launchArguments);
   },
 
   getStopConfig(serverPath: string, configParser: PalConfigParser) {

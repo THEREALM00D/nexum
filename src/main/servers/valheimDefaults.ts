@@ -1,5 +1,6 @@
 import type { ValheimLaunchConfig, ValheimModifiers } from "../../shared/types";
 import { inAllLanguages, lt } from "../i18n/logStrings";
+import { EMPTY_LAUNCH_ARGUMENTS } from "../../shared/launchArguments";
 
 const DEFAULT_MODIFIERS: ValheimModifiers = {
   combat: "",
@@ -20,7 +21,7 @@ export const DEFAULT_VALHEIM_CONFIG: ValheimLaunchConfig = {
   savedir: "",
   crossplay: false,
   logFile: "",
-  customArgs: "",
+  launchArguments: EMPTY_LAUNCH_ARGUMENTS,
   worldSeed: "",
   worldSize: "",
   modifierPreset: "",

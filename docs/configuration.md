@@ -9,6 +9,7 @@ Each game has its own **Configuration** page. This page covers **Palworld**: a g
 - **RuneScape: Dragonwilds**: see [its page](dragonwilds.md)
 - **Enshrouded**: see [its page](enshrouded.md)
 - **ARK: Survival Ascended**: see [its page](ark.md)
+- **Launch arguments**: every game, see [below](#launch-arguments)
 
 ## Source file
 
@@ -99,6 +100,27 @@ The **Save** button:
 3. Shows a success or error notification
 
 > If the server is running, **restart it** from the Dashboard to apply the changes.
+
+## Launch arguments
+
+Every game has a **Launch arguments** card. Palworld: **Installation** page; ARK: **Configuration → Essentials → Advanced**; other games: **Advanced** section of their **Configuration** page. Changes apply at the next server start.
+
+**Known arguments**: tick them, no need to know their syntax. The exact argument is shown under each description. Those that take a value get a field, filled with the game's default when there is one.
+
+| Game     | Known arguments                                                                                                                                                                                                               |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Palworld | Public lobby (`-publiclobby`), multi-thread performance flags (`-useperfthreads -NoAsyncLoadingThread -UseMultithreadForDS`), server worker threads (`-NumberOfWorkerThreadsServer=`), game data API (`-enable-gamedata-api`) |
+| Valheim  | Save interval (`-saveinterval`), game backups (`-backups`, `-backupshort`, `-backuplong`), instance ID (`-instanceid`), world keys `-setkey nobuildcost`, `playerevents`, `passivemobs`, `nomap`                              |
+
+Other games have no documented argument that Nexum doesn't already set elsewhere: only custom arguments.
+
+**Custom arguments**: one line per argument, with its value (`-log`, `-port 2456`). Untick a line to stop sending it without deleting it; the trash icon deletes it.
+
+Saving is refused while a ticked argument has an empty or invalid value (whole number expected, or a value without spaces) or while a custom line is empty: the field shows the error.
+
+> Upgrading from an older version: the old text field became enabled custom lines, and an argument of the list written there as is (`-saveinterval 600`) became the ticked known argument. Palworld's former **Public lobby** and **Performance flags** boxes keep their state. Known arguments are now sent before custom ones.
+
+The **Logs** page shows the arguments actually sent at each start (`[Manager] Arguments: …`).
 
 ## Tips
 

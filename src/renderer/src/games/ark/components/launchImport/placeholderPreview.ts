@@ -10,7 +10,7 @@ export const PLACEHOLDER_PREVIEW: ArkLaunchImport = {
     maxPlayers: 70,
     battlEye: true,
     useServerApi: true,
-    customArgs: "",
+    launchArguments: { known: {}, custom: [] },
     saveDirectory: "",
     mods: [],
     launchOptions: { ServerPlatform: "ALL" },

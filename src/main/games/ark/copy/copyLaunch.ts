@@ -4,6 +4,7 @@ import type {
   ArkMod,
 } from "../../../../shared/types";
 import { splitArgsMods } from "../mods/argsMods";
+import { enabledCustomTokens } from "../../../../shared/launchArguments";
 import { isModId, mergeLineMods } from "../mods/modIds";
 
 // Options du cluster (ClusterSection) : une case à part.
@@ -18,8 +19,13 @@ const CLUSTER_KEYS = [
 const CONVERSION_KEY = "TotalConversionMod";
 
 /** Mods de la source, ceux restés dans ses arguments perso compris. */
-export function sourceMods({ mods, customArgs }: ArkLaunchConfig): ArkMod[] {
-  const { ids, passiveIds } = splitArgsMods(customArgs);
+export function sourceMods({
+  mods,
+  launchArguments,
+}: ArkLaunchConfig): ArkMod[] {
+  const { ids, passiveIds } = splitArgsMods(
+    enabledCustomTokens(launchArguments),
+  );
   return mergeLineMods(mods, ids, passiveIds);
 }
 

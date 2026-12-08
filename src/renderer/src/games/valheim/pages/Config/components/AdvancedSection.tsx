@@ -2,6 +2,7 @@ import { TextField } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import type { ValheimLaunchConfig } from "@shared/types";
 import Section from "../../../../../components/common/Section";
+import LaunchArgumentsField from "../../../../../components/launchArguments/LaunchArgumentsField";
 
 export default function AdvancedSection({
   config,
@@ -29,15 +30,12 @@ export default function AdvancedSection({
         size="small"
         fullWidth
       />
-      <TextField
-        label={t("valheimConfig.fields.customArgs.label")}
-        helperText={t("valheimConfig.fields.customArgs.description")}
-        value={config.customArgs}
-        onChange={(e) => onChange({ customArgs: e.target.value })}
-        size="small"
-        fullWidth
-        multiline
-        rows={2}
+      <LaunchArgumentsField
+        gameType="valheim"
+        label={t("valheimConfig.fields.launchArguments.label")}
+        description={t("valheimConfig.fields.launchArguments.description")}
+        value={config.launchArguments}
+        onChange={(launchArguments) => onChange({ launchArguments })}
       />
     </Section>
   );

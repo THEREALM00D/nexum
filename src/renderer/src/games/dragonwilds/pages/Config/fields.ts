@@ -41,6 +41,12 @@ export const FIELD_GROUPS: FieldGroup[] = [
   },
   {
     labelKey: "dragonwildsConfig.groups.advanced",
-    fields: [{ key: "customArgs", type: "text" }],
+    fields: [
+      {
+        key: "launchArguments",
+        type: "launchArguments",
+        gameType: "dragonwilds",
+      },
+    ],
   },
 ];

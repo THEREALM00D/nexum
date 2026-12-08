@@ -122,9 +122,10 @@ export default {
         description:
           "Leave empty (recommended). If set, Valheim writes its output to this file instead of sending it to Nexum: the Logs page, the Dashboard console and the saved sessions stay empty.",
       },
-      customArgs: {
-        label: "Extra arguments",
-        description: "Additional arguments appended to the command line.",
+      launchArguments: {
+        label: "Launch arguments",
+        description:
+          "Added to valheim_server.exe's command line, after the settings of this page.",
       },
       odinEyeUrl: {
         label: "Odin-Eye URL (player tracking)",

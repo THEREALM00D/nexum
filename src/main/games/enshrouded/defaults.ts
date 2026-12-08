@@ -59,7 +59,7 @@ export const DEFAULT_GAME_SETTINGS: Record<string, EnshroudedGameSettingValue> =
   };
 
 // Valeurs du fichier créé par le serveur (vérifié sur la version 1.0.0.0).
-export const DEFAULT_SETTINGS: Omit<EnshroudedSettings, "customArgs"> = {
+export const DEFAULT_SETTINGS: Omit<EnshroudedSettings, "launchArguments"> = {
   name: "Enshrouded Server",
   ip: "0.0.0.0",
   queryPort: 15637,

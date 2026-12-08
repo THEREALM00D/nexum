@@ -25,7 +25,7 @@ The **Configuration** page edits `enshrouded_server.json` (next to `enshrouded_s
 | Network              | Port (UDP 15637 by default) and listen address (leave `0.0.0.0`)                                                                 |
 | Difficulty           | The game's presets: Default, Relaxed, Hard, Survival or Custom                                                                   |
 | Gameplay settings    | About 40 settings grouped by theme (players, survival, world, progression, enemies, bosses, day and night)                       |
-| Advanced             | Save folder, game log folder, extra launch arguments                                                                             |
+| Advanced             | Save folder, game log folder, [launch arguments](configuration.md#launch-arguments)                                              |
 | Groups and passwords | The user groups, saved with their own button (see below)                                                                         |
 
 **Folders (Advanced)**: type the path or pick the folder with the folder icon. A folder picked inside the server folder is saved relative to it (`./savegame`, like the default); a folder elsewhere is saved as a full path, which the server accepts too.

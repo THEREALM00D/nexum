@@ -7,6 +7,10 @@ import {
   ARK_LAUNCH_FIELD_DEFAULTS,
   ARK_LAUNCH_FIELD_LIMITS,
 } from "../../../shared/arkSettings/essentials";
+import {
+  EMPTY_LAUNCH_ARGUMENTS,
+  sanitizeLaunchArguments,
+} from "../../../shared/launchArguments";
 
 // Nom d'une carte sur la ligne de commande (« TheIsland_WP ») : lettres,
 // chiffres et « _ » seulement. Sinon il casserait la chaîne d'options `?`
@@ -23,7 +27,7 @@ export const DEFAULT_ARK_CONFIG: ArkLaunchConfig = {
   ...ARK_LAUNCH_FIELD_DEFAULTS,
   battlEye: true,
   useServerApi: true,
-  customArgs: "",
+  launchArguments: EMPTY_LAUNCH_ARGUMENTS,
   saveDirectory: "",
   mods: [],
   launchOptions: {},
@@ -131,7 +135,7 @@ export function sanitizeArkLaunch(
     ),
     battlEye: merged.battlEye !== false,
     useServerApi: merged.useServerApi !== false,
-    customArgs: typeof merged.customArgs === "string" ? merged.customArgs : "",
+    launchArguments: sanitizeLaunchArguments("ark", merged.launchArguments),
     saveDirectory: pick(
       isSaveDirectory(merged.saveDirectory),
       merged.saveDirectory,

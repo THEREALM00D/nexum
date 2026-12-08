@@ -37,7 +37,7 @@ The summary shows what Nexum will use:
 | `-passivemods=`                                             | **Mods** page, as passive mods (active if also in `-mods=`)       |
 | `-clusterid=`, `-ClusterDirOverride=`, `-ServerPlatform=`…  | **Configuration → Game settings**, launch options                 |
 | `?SessionName=`, `?ServerAdminPassword=` and other `?` keys | Written to `GameUserSettings.ini`, as the server itself does      |
-| Anything else (`-servergamelogincludetribelogs`…)           | **Configuration → Essentials**, extra arguments                   |
+| Anything else (`-servergamelogincludetribelogs`…)           | **Configuration → Essentials**, launch arguments                  |
 
 The RCON port and max players come from `GameUserSettings.ini` when the line doesn't set them.
 
@@ -55,4 +55,4 @@ The summary also lists the mod settings kept in place: mod sections of the INI f
 
 ## Server already added
 
-For an ARK server added before this feature, or to take over a new line: **Configuration → Essentials → Take over a launch line**. It replaces the map, ports, mods, launch options and extra arguments of the server. To reuse the mods and settings of another Nexum server, see [Copy to other servers](ark.md#copy-to-other-servers).
+For an ARK server added before this feature, or to take over a new line: **Configuration → Essentials → Take over a launch line**. It replaces the map, ports, mods, launch options and launch arguments of the server; unticked argument lines are kept (they are never on the line). To reuse the mods and settings of another Nexum server, see [Copy to other servers](ark.md#copy-to-other-servers).

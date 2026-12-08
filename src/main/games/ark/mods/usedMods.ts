@@ -1,6 +1,6 @@
 import { resolve } from "path";
 import type { IpcContext } from "../../../ipc/context";
-import { splitArgsMods } from "./argsMods";
+import { allCustomTokens, splitArgsMods } from "./argsMods";
 import { isModId } from "./modIds";
 
 const samePath = (first: string, second: string) =>
@@ -36,9 +36,10 @@ export function serversSharingFolder(
 export function usedModIds(ctx: IpcContext, serverId: string): Set<number> {
   const used = new Set<number>();
   for (const id of serversSharingFolder(ctx, serverId)) {
-    const { mods, customArgs, launchOptions } = ctx.getArkConfig(id);
+    const { mods, launchArguments, launchOptions } = ctx.getArkConfig(id);
     for (const mod of mods) used.add(mod.id);
-    const args = splitArgsMods(customArgs);
+    // Lignes désactivées comprises, comme les mods désactivés de la liste.
+    const args = splitArgsMods(allCustomTokens(launchArguments));
     for (const modId of [...args.ids, ...args.passiveIds]) used.add(modId);
     const totalConversion = Number(launchOptions.TotalConversionMod);
     if (isModId(totalConversion)) used.add(totalConversion);

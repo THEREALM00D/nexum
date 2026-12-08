@@ -50,6 +50,12 @@ export const FIELD_GROUPS: FieldGroup[] = [
       { key: "VerbosePlayerProperties", type: "boolean" },
       { key: "ConsolePort", type: "number" },
       { key: "ConsolePassword", type: "text" },
+      // Config de lancement de Nexum, pas des INI (astroconfig:read / write).
+      {
+        key: "launchArguments",
+        type: "launchArguments",
+        gameType: "astroneer",
+      },
     ],
   },
 ];

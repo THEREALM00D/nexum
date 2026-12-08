@@ -95,6 +95,11 @@ export default {
         description:
           "Password required by a third-party RCON client to connect to the console port.",
       },
+      launchArguments: {
+        label: "Launch arguments",
+        description:
+          "Added to AstroServer.exe's command line. Saved by Nexum, not in the .ini files.",
+      },
     },
   },
 };

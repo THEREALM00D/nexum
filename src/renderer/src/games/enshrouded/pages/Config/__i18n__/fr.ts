@@ -56,8 +56,8 @@ export default {
         label: "Dossier des logs du jeu",
         description: "./logs par défaut, relatif au dossier du serveur.",
       },
-      customArgs: {
-        label: "Arguments supplémentaires",
+      launchArguments: {
+        label: "Arguments de lancement",
         description:
           "Ajoutés à la ligne de commande du serveur. Enshrouded n'en documente aucun : toute la configuration est dans le fichier.",
       },

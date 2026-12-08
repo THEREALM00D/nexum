@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { ArkLaunchImport, ArkWorldLocation } from "@shared/types";
 import { formatDay } from "../../../../utils/format";
 import SectionTitle from "../../../../components/common/SectionTitle";
+import { enabledCustomTokens } from "@shared/launchArguments";
 import LaunchImportWarnings from "./LaunchImportWarnings";
 
 interface Props {
@@ -136,7 +137,8 @@ export default function LaunchImportSummary({
         {preview.iniKeys.join(", ") || t("arkLaunchImport.none")}
       </Row>
       <Row label={t("arkLaunchImport.customArgs")}>
-        {launch.customArgs || t("arkLaunchImport.none")}
+        {enabledCustomTokens(launch.launchArguments).join(" ") ||
+          t("arkLaunchImport.none")}
       </Row>
       <Row label={t("arkLaunchImport.modSettings")}>
         {mods.iniSections.length === 0 && mods.files.length === 0

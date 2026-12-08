@@ -6,6 +6,7 @@ import { steamService } from "../../../services/steamService";
 import { appErrorMessage, errorMessage } from "../../../utils/appErrorMessage";
 import { DEFAULT_GAME } from "../../../games/registry";
 import type { GameType, LaunchArgsConfig } from "@shared/types";
+import { EMPTY_LAUNCH_ARGUMENTS } from "@shared/launchArguments";
 
 export interface UpdateStatus {
   checked: boolean;
@@ -15,9 +16,7 @@ export interface UpdateStatus {
 }
 
 const DEFAULT_LAUNCH_ARGS: LaunchArgsConfig = {
-  publicLobby: false,
-  performanceFlags: false,
-  customArgs: "",
+  launchArguments: EMPTY_LAUNCH_ARGUMENTS,
 };
 
 // Exporté : aussi proposé par l'assistant de démarrage (pages/Setup).
@@ -33,6 +32,8 @@ export const DEFAULT_INSTALL_PATHS: Record<GameType, string> = {
 export function useInstall() {
   const { t } = useTranslation();
   const { state, refreshServers } = useServer();
+  // Toujours le serveur affiché, jamais le repli « serveur actif » du main.
+  const serverId = state.activeServerId ?? undefined;
   const { notify } = useNotification();
   const [steamInstalled, setSteamInstalled] = useState<boolean | null>(null);
   const gameType = state.activeServer?.gameType ?? DEFAULT_GAME;
@@ -55,11 +56,11 @@ export function useInstall() {
 
   useEffect(() => {
     window.api.server
-      .getLaunchArgs()
+      .getLaunchArgs(serverId)
       .then(setLaunchArgs)
       .catch(() => {})
       .finally(() => setLaunchArgsLoading(false));
-  }, []);
+  }, [serverId]);
 
   useEffect(() => {
     const unsubscribe = steamService.onProgress((line) =>
@@ -68,14 +69,15 @@ export function useInstall() {
     return unsubscribe;
   }, []);
 
-  const updateLaunchArgs = async (patch: Partial<LaunchArgsConfig>) => {
-    const next = { ...launchArgs, ...patch };
-    setLaunchArgs(next);
+  /** Vrai si enregistré : la carte garde sinon son brouillon. */
+  const saveLaunchArgs = async (next: LaunchArgsConfig): Promise<boolean> => {
     try {
-      await window.api.server.setLaunchArgs(next);
+      setLaunchArgs(await window.api.server.setLaunchArgs(next, serverId));
       notify(t("install.launchArgs.saved"), "info");
+      return true;
     } catch (error) {
       notify(errorMessage(t, error), "error");
+      return false;
     }
   };
 
@@ -159,8 +161,7 @@ export function useInstall() {
     checkingUpdate,
     updateStatus,
     launchArgs,
-    setLaunchArgs,
-    updateLaunchArgs,
+    saveLaunchArgs,
     handleInstallSteam,
     handleInstallGame,
     handleUpdate,

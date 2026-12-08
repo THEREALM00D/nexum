@@ -58,5 +58,5 @@ export const ESSENTIAL_SECTIONS: {
 /** Après le cluster : options avancées de la ligne de commande. */
 export const ADVANCED_SECTION: { group: string; entries: EssentialEntry[] } = {
   group: "advanced",
-  entries: ["battlEye", "saveDirectory", "customArgs"],
+  entries: ["battlEye", "saveDirectory", "launchArguments"],
 };

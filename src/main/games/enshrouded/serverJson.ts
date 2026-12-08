@@ -85,7 +85,7 @@ const asObject = (v: unknown): Json =>
 /** Clés éditées par la page Config (durées en minutes). */
 export function readSettings(
   serverPath: string,
-): Omit<EnshroudedSettings, "customArgs"> {
+): Omit<EnshroudedSettings, "launchArguments"> {
   const data = readServerJson(serverPath)?.data ?? {};
   const settings = { ...DEFAULT_SETTINGS } as Record<string, unknown>;
   for (const key of TOP_LEVEL_KEYS) {
@@ -101,12 +101,12 @@ export function readSettings(
         : (value as EnshroudedGameSettingValue);
   }
   settings.gameSettings = gameSettings;
-  return settings as Omit<EnshroudedSettings, "customArgs">;
+  return settings as Omit<EnshroudedSettings, "launchArguments">;
 }
 
 export function writeSettings(
   serverPath: string,
-  settings: Omit<EnshroudedSettings, "customArgs">,
+  settings: Omit<EnshroudedSettings, "launchArguments">,
 ): void {
   const file = readServerJson(serverPath);
   const data: Json = { ...(file?.data ?? {}) };

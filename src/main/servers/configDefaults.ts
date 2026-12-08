@@ -5,28 +5,27 @@ import type {
   EnshroudedLaunchConfig,
   LaunchArgsConfig,
 } from "../../shared/types";
+import { EMPTY_LAUNCH_ARGUMENTS } from "../../shared/launchArguments";
 
 // Valeurs par défaut de la config d'un serveur (hors Valheim, ARK et
 // redémarrage, qui ont leurs propres fichiers).
 export const DEFAULT_LAUNCH_ARGS: LaunchArgsConfig = {
-  publicLobby: false,
-  performanceFlags: false,
-  customArgs: "",
+  launchArguments: EMPTY_LAUNCH_ARGUMENTS,
 };
 
 export const DEFAULT_ASTRONEER_CONFIG: AstroneerLaunchConfig = {
-  customArgs: "",
+  launchArguments: EMPTY_LAUNCH_ARGUMENTS,
 };
 
 export const DEFAULT_DRAGONWILDS_CONFIG: DragonwildsLaunchConfig = {
   port: 7777,
   beaconPort: 8888,
   adminPassword: "",
-  customArgs: "",
+  launchArguments: EMPTY_LAUNCH_ARGUMENTS,
 };
 
 export const DEFAULT_ENSHROUDED_CONFIG: EnshroudedLaunchConfig = {
-  customArgs: "",
+  launchArguments: EMPTY_LAUNCH_ARGUMENTS,
 };
 
 export const DEFAULT_BACKUP: BackupConfig = {

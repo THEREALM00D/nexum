@@ -6,6 +6,7 @@ import type { GamePort } from "../ports";
 import { readRconSettings } from "./gameUserSettingsIni";
 import { splitArgsMods } from "./mods/argsMods";
 import { launchOptionArgs } from "./config/launchOptions";
+import { enabledCustomTokens } from "../../../shared/launchArguments";
 
 export const arkServerConfig = {
   // Lancé directement, sans lanceur (vérifié). Chemin relatif au dossier
@@ -43,7 +44,9 @@ export const arkServerConfig = {
   // passe restent dans GameUserSettings.ini. -WinLiveMaxPlayers est le seul
   // réglage des joueurs max pris en compte (?MaxPlayers et l'INI non).
   buildArgs(launchConfig: ArkLaunchConfig): string[] {
-    const custom = splitArgsMods(launchConfig.customArgs);
+    const custom = splitArgsMods(
+      enabledCustomTokens(launchConfig.launchArguments),
+    );
     const launchOptions = launchOptionArgs(
       launchConfig.launchOptions,
       custom.rest,

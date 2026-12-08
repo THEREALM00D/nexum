@@ -88,9 +88,9 @@ export function registerServerHandlers(ctx: IpcContext): void {
   );
   ipcMain.handle(
     "server:setLaunchArgs",
-    (_, cfg: LaunchArgsConfig, serverId?: string) => {
-      ctx.updateServerConfig(serverId, { launchArgs: cfg });
-    },
+    // Renvoie les arguments enregistrés (assainis par ServerConfigStore).
+    (_, config: LaunchArgsConfig, serverId?: string): LaunchArgsConfig =>
+      ctx.updateServerConfig(serverId, { launchArgs: config }).launchArgs,
   );
 
   // Palworld .ini config
