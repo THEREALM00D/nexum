@@ -115,7 +115,10 @@ export default function ServerRowActions({
                   ? "servers.hidden.showHelper"
                   : "servers.hidden.hideHelper",
               )}
-              slotProps={{ secondary: { sx: { maxWidth: 260 } } }}
+              // MenuItem est en nowrap : sans `whiteSpace`, l'aide était coupée
+              slotProps={{
+                secondary: { sx: { maxWidth: 260, whiteSpace: "normal" } },
+              }}
             />
           </MenuItem>,
           // Monde copié serveur arrêté seulement (refusé par le main sinon)
