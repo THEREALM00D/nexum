@@ -55,7 +55,17 @@ export default function ServerSwitcherMenu({
       anchorEl={anchor}
       open={anchor !== null}
       onClose={onClose}
-      slotProps={{ paper: { sx: { minWidth: 220, maxWidth: 340 } } }}
+      slotProps={{
+        paper: {
+          sx: {
+            minWidth: 220,
+            maxWidth: 340,
+            // MenuItem est en nowrap : « Filtré : … » avec beaucoup de jeux
+            // était coupé au bord du menu au lieu de passer à la ligne.
+            "& .MuiListItemText-secondary": { whiteSpace: "normal" },
+          },
+        },
+      }}
     >
       {listed.length === 0 && (
         <MenuItem disabled>
