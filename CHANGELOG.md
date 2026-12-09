@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.29.0](https://github.com/THEREALM00D/nexum/compare/v0.28.0...v0.29.0) (2026-12-09)
+
+
+### Features
+
+* hide page subtitles on short windows and group Valheim mod actions ([#327](https://github.com/THEREALM00D/nexum/issues/327)) ([22b2fe4](https://github.com/THEREALM00D/nexum/commit/22b2fe44ac4629b0274bf2981573cc2eac1f762d))
+* lock a backup to keep it out of rotation ([#326](https://github.com/THEREALM00D/nexum/issues/326)) ([ac87915](https://github.com/THEREALM00D/nexum/commit/ac879154548e56d03af415bf2ecfc251f1a4fb80))
+* neutral delete icons in firewall, player and mod lists ([#332](https://github.com/THEREALM00D/nexum/issues/332)) ([11128c1](https://github.com/THEREALM00D/nexum/commit/11128c1897630fe40698f88108bbd70d3bbf205a))
+* pick launch arguments from a list and turn custom ones off ([#329](https://github.com/THEREALM00D/nexum/issues/329)) ([5db3f96](https://github.com/THEREALM00D/nexum/commit/5db3f967bbafa45ca25745eb9e0fc190f50b7135))
+
+
+### Bug Fixes
+
+* wrap the Hide help text in the Servers row menu ([#331](https://github.com/THEREALM00D/nexum/issues/331)) ([0d6bb46](https://github.com/THEREALM00D/nexum/commit/0d6bb46149d1b35500f086ee02868a830d4aabf2))
+
 ## [0.28.0](https://github.com/THEREALM00D/nexum/compare/v0.27.0...v0.28.0) (2026-12-07)
 
 
