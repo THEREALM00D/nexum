@@ -12,7 +12,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import { useTranslation } from "react-i18next";
 import type { PlayerHistoryEntry } from "@shared/types";
 import { formatDuration, formatRelative } from "./utils";
-import { FONT_MONO } from "../../theme";
+import { FONT_MONO, ROW_DELETE_ICON_SX } from "../../theme";
 
 interface Props {
   entry: PlayerHistoryEntry;
@@ -79,7 +79,7 @@ export default function PlayerRow({ entry, onRemove }: Props) {
           <Tooltip title={t("players.actions.remove")}>
             <IconButton
               size="small"
-              color="error"
+              sx={ROW_DELETE_ICON_SX}
               onClick={() => onRemove(entry)}
             >
               <DeleteIcon fontSize="small" />

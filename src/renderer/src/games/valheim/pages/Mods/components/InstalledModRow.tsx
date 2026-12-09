@@ -9,6 +9,7 @@ import { REGISTRY_LABEL, modPageUrl } from "../utils/modPageUrl";
 import RegistryChip from "./RegistryChip";
 import DeprecatedChip from "./DeprecatedChip";
 import ModRow from "../../../../../components/mods/ModRow";
+import { ROW_DELETE_ICON_SX } from "../../../../../theme";
 
 // Le nom complet est stocké comme "auteur-nom" (voir
 // ValheimModsManager.installMod) — on retire le préfixe auteur pour
@@ -160,7 +161,7 @@ export default function InstalledModRow({
           <Tooltip title={t("valheimMods.installed.remove")}>
             <IconButton
               size="small"
-              color="error"
+              sx={ROW_DELETE_ICON_SX}
               onClick={() => onRemove(mod.modId, mod.name)}
             >
               <DeleteIcon fontSize="small" />

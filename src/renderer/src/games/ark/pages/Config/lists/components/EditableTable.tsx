@@ -16,7 +16,7 @@ import {
 import AddIcon from "@mui/icons-material/Add";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { useTranslation } from "react-i18next";
-import { LIST_MAX_HEIGHT } from "../../../../../../theme";
+import { LIST_MAX_HEIGHT, ROW_DELETE_ICON_SX } from "../../../../../../theme";
 
 /**
  * Colonne d'un tableau éditable. `text` / `number` : champ libre ;
@@ -163,6 +163,7 @@ export default function EditableTable<Row extends object>({
                       <IconButton
                         size="small"
                         aria-label={remove}
+                        sx={ROW_DELETE_ICON_SX}
                         disabled={disabled}
                         onClick={() =>
                           onChange(
