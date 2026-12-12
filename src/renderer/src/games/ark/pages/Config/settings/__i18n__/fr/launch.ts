@@ -182,6 +182,11 @@ export default {
     label: "Sans suivi des personnages",
     description: "Désactive le suivi des personnages.",
   },
+  DisableHexagonStore: {
+    label: "Bloquer la dépense d'hexagones",
+    description:
+      "Les joueurs ne peuvent plus dépenser leurs hexagones et la boutique d'hexagones ne s'ouvre plus. Réglage voisin dans Game.ini : Sans boutique d'hexagones.",
+  },
   UseItemDupeCheck: {
     label: "Anti-duplication des objets",
     description: "Protection supplémentaire contre la duplication d'objets.",

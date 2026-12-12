@@ -65,6 +65,10 @@ export default {
     label: "Arrêts de l'île élémentaire",
     description: "Fréquence des arrêts de l'île élémentaire.",
   },
+  ElementalIslandShutdownDurationMultiplier: {
+    label: "Durée des arrêts de l'île élémentaire",
+    description: "Multiplie la durée des arrêts de l'île élémentaire.",
+  },
   DisableBurrowDecayTimers: {
     label: "Terriers sans dégradation",
     description: "Les terriers des Burrowbucks ne se dégradent plus.",

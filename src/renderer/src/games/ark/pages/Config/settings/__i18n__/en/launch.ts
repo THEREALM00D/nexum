@@ -170,6 +170,11 @@ export default {
     label: "No character tracking",
     description: "Turns off character tracking.",
   },
+  DisableHexagonStore: {
+    label: "Block hexagon spending",
+    description:
+      "Players can't spend their hexagons and the hexagon store no longer opens. Related setting in Game.ini: No hexagon store.",
+  },
   UseItemDupeCheck: {
     label: "Item anti-dupe",
     description: "Extra protection against item duplication.",

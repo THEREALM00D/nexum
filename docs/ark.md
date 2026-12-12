@@ -13,7 +13,7 @@ Use the setup wizard (or **Servers → Add server**) and pick **ARK: Survival As
 
 Requirements: 64-bit Windows and a powerful PC. The server uses about **10 GB of RAM** on its own once started, with no player connected; keep **20 GB** of free disk space.
 
-After **Start**, the server takes one to two minutes to be ready: wait for the line `Server has completed startup and is now advertising for join` on the **Logs** page.
+After **Start**, the server takes one to two minutes to be ready: wait for the line `Server has completed startup and is now advertising for join` on the **Logs** page. Dragontopia needs more: about 4 minutes for its first start and 15 GB of RAM.
 
 ## Configuration
 
@@ -37,7 +37,7 @@ The tab that opens first, with everything you change most often:
 
 **Accepted platforms**: `ALL` (default) = PC and consoles, crossplay; `PC` = PC only.
 
-**Maps**: The Island, The Center, Scorched Earth, Aberration, Extinction, Ragnarok, Valguero, Lost Colony, Astraeos and Genesis: Part 1. Each map has its own world: switching maps doesn't delete the previous one. Some maps are paid: players need to own them.
+**Maps**: The Island, The Center, Scorched Earth, Aberration, Extinction, Ragnarok, Valguero, Lost Colony, Astraeos, Genesis: Part 1 and Dragontopia. Each map has its own world: switching maps doesn't delete the previous one. Some maps are paid: players need to own them.
 
 **Modded map** (for example Svartalfheim): type its exact name in the **Map** field (`Svartalfheim_WP`; the map's CurseForge description usually gives it) and add the map's mod on the [**Mods**](#mods) page. Letters, digits and `_` only.
 
@@ -49,7 +49,7 @@ Launch options are also in **Game settings**: a change made in one tab shows rig
 
 ### Game settings
 
-All the ARK: Survival Ascended settings (about 380), grouped by theme: rates and difficulty, players, creatures, breeding, structures, PvP and PvE, tribes, world and day/night, crafting, transfers, cryopods and bunkers, administration, interface, and launch options. Search by name, description or key, and filter by file (**All**, **GameUserSettings.ini**, **Game.ini**, **Command line**): in the **All** view, each row shows its file, handy to follow a guide that says "put this in Game.ini". Hover the ⓘ icon for the description and the game's default value.
+All the ARK: Survival Ascended settings (about 390), grouped by theme: rates and difficulty, players, creatures, breeding, structures, PvP and PvE, tribes, world and day/night, crafting, transfers, cryopods and bunkers, administration, interface, and launch options. Search by name, description or key, and filter by file (**All**, **GameUserSettings.ini**, **Game.ini**, **Command line**): in the **All** view, each row shows its file, handy to follow a guide that says "put this in Game.ini". Hover the ⓘ icon for the description and the game's default value.
 
 - A setting left **empty** keeps the game's default value and is **not written** to the files. A green dot marks a written setting; the ↺ button puts it back to the default (the line is removed).
 - Only the settings you change are written: the rest of the files (unknown keys, mod sections) stays as it is.

@@ -123,4 +123,43 @@ export default {
     label: "Récompense en sceaux",
     description: "Sceaux gagnés dans les missions d'avant-poste.",
   },
+  MaxActiveDTAttackOutposts: {
+    label: "Dragontopia : avant-postes d'attaque maximum",
+    description:
+      "Nombre d'avant-postes d'attaque actifs en même temps sur Dragontopia.",
+  },
+  MaxActiveDTDefendOutposts: {
+    label: "Dragontopia : avant-postes de défense maximum",
+    description:
+      "Nombre d'avant-postes de défense actifs en même temps sur Dragontopia.",
+  },
+  MaxActiveDTDragonNestOutposts: {
+    label: "Dragontopia : nids de dragon maximum",
+    description:
+      "Nombre d'avant-postes « nid de dragon » actifs en même temps sur Dragontopia.",
+  },
+  MaxActiveDTTrenchDragonNestOutposts: {
+    label: "Dragontopia : nids de dragon des tranchées maximum",
+    description:
+      "Nombre d'avant-postes « nid de dragon » des tranchées actifs en même temps sur Dragontopia.",
+  },
+  MaxActiveDTGoldIslands: {
+    label: "Dragontopia : îles d'or maximum",
+    description: "Nombre d'îles d'or actives en même temps sur Dragontopia.",
+  },
+  RecallBeaconIgnoresRestrictions: {
+    label: "Balise de rappel sans restrictions",
+    description:
+      "La balise de rappel de créatures ignore ses restrictions d'utilisation.",
+  },
+  RecallBeaconCountdownMultiplier: {
+    label: "Balise de rappel : compte à rebours",
+    description:
+      "Multiplie la durée du compte à rebours de la balise de rappel de créatures.",
+  },
+  RecallBeaconCreaturesPerPlayer: {
+    label: "Balise de rappel : créatures par joueur",
+    description:
+      "Nombre de créatures par joueur pour la balise de rappel (50 au plus).",
+  },
 };
