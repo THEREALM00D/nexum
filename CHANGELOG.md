@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.30.0](https://github.com/THEREALM00D/nexum/compare/v0.29.0...v0.30.0) (2026-12-12)
+
+
+### Features
+
+* add the Dragontopia map and its ARK server settings ([#337](https://github.com/THEREALM00D/nexum/issues/337)) ([c14a5e5](https://github.com/THEREALM00D/nexum/commit/c14a5e5c6ae2116198aa2e95e1b0c3c54fc7af7c))
+
 ## [0.29.0](https://github.com/THEREALM00D/nexum/compare/v0.28.0...v0.29.0) (2026-12-09)
 
 
