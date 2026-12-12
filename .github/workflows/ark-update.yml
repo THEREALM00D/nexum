@@ -1,0 +1,199 @@
+name: ARK update check
+
+# Signale ce qu'une mise à jour du serveur ARK: Survival Ascended ajoute ou
+# retire (cartes, réglages, options de lancement) et que Nexum ne connaît pas,
+# dans une issue. Ne modifie jamais le code. Voir .github/CLAUDE.md.
+on:
+  schedule:
+    - cron: "17 12 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Report in the run summary only (no issue, nothing remembered)"
+        type: boolean
+        default: false
+      force:
+        description: "Check again and report everything Nexum still misses"
+        type: boolean
+        default: false
+  # Test du workflow avant sa fusion (« Run workflow » n'existe qu'une fois le
+  # fichier sur main) : rapport dans le résumé, jamais d'issue.
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/ark-update.yml"
+      - ".claude/scripts/ark-update-report.mjs"
+      - ".claude/scripts/ark/**"
+
+permissions:
+  contents: read
+
+# Deux passages en même temps ouvriraient deux issues.
+concurrency:
+  group: ark-update-${{ github.event.pull_request.number || 'main' }}
+  cancel-in-progress: false
+
+env:
+  # Outil « ARK: Survival Ascended Dedicated Server » et son seul dépôt.
+  APP_ID: "2430930"
+  DEPOT_ID: "2430931"
+
+jobs:
+  # Lance un programme tiers (DepotDownloader) : lecture seule. Le droit
+  # d'écrire une issue est réservé au job `report`.
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      manifest: ${{ steps.manifest.outputs.id }}
+      analyzed: ${{ steps.analyze.outputs.analyzed }}
+      has-report: ${{ steps.analyze.outputs.has-report }}
+    env:
+      # Refaire la vérification et tout signaler, même ce qui l'a déjà été.
+      CHECK_AGAIN: ${{ github.event_name == 'pull_request' || inputs.force == true }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      # SHA256 figé : une archive remplacée en amont ne s'exécute pas.
+      - name: Install DepotDownloader
+        env:
+          VERSION: "3.4.0"
+          SHA256: a999dec66b4850fc961bd50366696d23c2d0fad7b18790e6a5647b2f19097a53
+        run: |
+          archive="$RUNNER_TEMP/depotdownloader.zip"
+          curl -fsSL --retry 3 -o "$archive" \
+            "https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_$VERSION/DepotDownloader-linux-x64.zip"
+          echo "$SHA256  $archive" | sha256sum --check
+          unzip -q "$archive" -d "$RUNNER_TEMP/depotdownloader"
+          chmod +x "$RUNNER_TEMP/depotdownloader/DepotDownloader"
+
+      # ID lu dans le nom du fichier : manifest_<dépôt>_<manifeste>.txt.
+      - name: Read the current server version
+        id: manifest
+        run: |
+          for attempt in 1 2 3; do
+            "$RUNNER_TEMP/depotdownloader/DepotDownloader" -app "$APP_ID" -depot "$DEPOT_ID" \
+              -os windows -manifest-only -dir "$RUNNER_TEMP/manifest" || true
+            file=$(find "$RUNNER_TEMP/manifest" -name "manifest_${DEPOT_ID}_*.txt" 2>/dev/null | head -1)
+            [ -n "$file" ] && break
+            sleep 30
+          done
+          id=$(basename "${file:-}" .txt | sed -n "s/^manifest_${DEPOT_ID}_\([0-9]\{1,\}\)$/\1/p")
+          if [ -z "$id" ]; then
+            echo "::error::Server manifest not found (Steam down, or DepotDownloader output changed)"
+            exit 1
+          fi
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
+      # Clé exacte = version déjà vérifiée ; sinon l'état de la précédente.
+      # ⚠️ `path` identique dans le job `report`, sinon le cache n'est pas
+      # retrouvé.
+      - name: Restore the last checked version
+        id: state
+        uses: actions/cache/restore@v6
+        with:
+          path: ark-update/state.json
+          key: ark-server-${{ steps.manifest.outputs.id }}
+          restore-keys: ark-server-
+
+      # Seulement l'exe et les index des .pak : ~100 Mo au lieu de 11 Go.
+      - name: Download the exe and the indexes
+        if: env.CHECK_AGAIN == 'true' || steps.state.outputs.cache-hit != 'true'
+        env:
+          MANIFEST_ID: ${{ steps.manifest.outputs.id }}
+        run: |
+          cat > "$RUNNER_TEMP/files.txt" <<'EOF'
+          regex:^ShooterGame[\\/]Binaries[\\/]Win64[\\/]ArkAscendedServer\.exe$
+          regex:^ShooterGame[\\/]Content[\\/]Paks[\\/][^\\/]+\.utoc$
+          EOF
+          for attempt in 1 2 3; do
+            "$RUNNER_TEMP/depotdownloader/DepotDownloader" -app "$APP_ID" -depot "$DEPOT_ID" \
+              -manifest "$MANIFEST_ID" -os windows -filelist "$RUNNER_TEMP/files.txt" \
+              -validate -dir "$RUNNER_TEMP/server" > "$RUNNER_TEMP/download.log" && exit 0
+            tail -20 "$RUNNER_TEMP/download.log"
+            sleep 30
+          done
+          exit 1
+
+      - name: Compare with Nexum
+        id: analyze
+        if: env.CHECK_AGAIN == 'true' || steps.state.outputs.cache-hit != 'true'
+        env:
+          MANIFEST_ID: ${{ steps.manifest.outputs.id }}
+        run: |
+          options=()
+          [ "$CHECK_AGAIN" = "true" ] && options+=(--repeat)
+          node .claude/scripts/ark-update-report.mjs --server "$RUNNER_TEMP/server" \
+            --manifest "$MANIFEST_ID" --previous ark-update/state.json --output ark-update \
+            "${options[@]}"
+          echo "analyzed=true" >> "$GITHUB_OUTPUT"
+          if [ -f ark-update/report.md ]; then
+            echo "has-report=true" >> "$GITHUB_OUTPUT"
+            cat ark-update/report.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Server manifest \`$MANIFEST_ID\`: nothing new for Nexum." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload the report
+        if: steps.analyze.outputs.analyzed == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ark-update
+          path: ark-update
+          retention-days: 90
+          if-no-files-found: error
+
+  report:
+    needs: check
+    if: >-
+      needs.check.outputs.analyzed == 'true' &&
+      github.event_name != 'pull_request' && inputs.dry_run != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      issues: write
+    steps:
+      - name: Download the report
+        uses: actions/download-artifact@v8
+        with:
+          name: ark-update
+          path: ark-update
+
+      # Une seule issue ouverte à la fois : les versions suivantes arrivent en
+      # commentaire (une modification du texte ne notifierait personne).
+      - name: Open or comment the issue
+        if: needs.check.outputs.has-report == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          marker="<!-- nexum-ark-update -->"
+          {
+            echo "$marker"
+            cat ark-update/report.md
+            echo
+            echo "Every new name is in \`new-names.txt\`, in the [run's artifact]($RUN_URL) (kept 90 days)."
+          } > body.md
+          issue=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" --paginate \
+            --jq ".[] | select(.pull_request == null and ((.body // \"\") | startswith(\"$marker\"))) | .number" | head -1)
+          if [ -n "$issue" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/issues/$issue/comments" -F body=@body.md --jq .html_url
+          else
+            gh api "repos/$GITHUB_REPOSITORY/issues" \
+              -f title="Review what the latest ARK: Survival Ascended server update adds" \
+              -F body=@body.md -f "labels[]=chore" -f "labels[]=game:ark" --jq .html_url
+          fi
+
+      # Après la publication : si elle échoue, le passage suivant recommence.
+      - name: Remember this version
+        uses: actions/cache/save@v6
+        with:
+          path: ark-update/state.json
+          key: ark-server-${{ needs.check.outputs.manifest }}
