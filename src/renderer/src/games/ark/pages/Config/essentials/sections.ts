@@ -7,7 +7,8 @@ import type { SelectOption } from "../../../../../components/config/types";
 /** Champ hors catalogue (`nexum:<champ>`) ou réglage du catalogue. */
 export type EssentialEntry = ArkEssentialField | { catalog: string };
 
-// Cartes présentes dans les fichiers du serveur (index des .pak). Les valeurs restent les noms bruts de la ligne de commande.
+// Cartes présentes dans les fichiers du serveur (index des .pak). Les
+// valeurs restent les noms bruts de la ligne de commande.
 // Une carte moddée se tape (ComboInput) ; ARK_MAP_NAME la valide côté main.
 const MAPS = [
   "TheIsland_WP",

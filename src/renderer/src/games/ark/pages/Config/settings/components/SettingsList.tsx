@@ -16,7 +16,7 @@ interface Props {
 }
 
 /**
- * Réglages de jeu en liste virtualisée (~380 lignes, plus les sections de
+ * Réglages de jeu en liste virtualisée (~390 lignes, plus les sections de
  * mods) : seules les lignes visibles sont rendues, en-têtes de groupe
  * collants. Remplit la hauteur de son parent (ScrollPanel).
  */
