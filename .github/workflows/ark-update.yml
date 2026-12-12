@@ -13,7 +13,7 @@ on:
         type: boolean
         default: false
       force:
-        description: "Check again and report everything Nexum still misses"
+        description: "Check again and repeat unknown maps and missing settings (not new names)"
         type: boolean
         default: false
   # Test du workflow avant sa fusion (« Run workflow » n'existe qu'une fois le
@@ -150,11 +150,13 @@ jobs:
           retention-days: 90
           if-no-files-found: error
 
+  # Depuis main seulement : une autre branche peut être un essai, et main ne
+  # voit pas son cache (il republierait le même rapport).
   report:
     needs: check
     if: >-
       needs.check.outputs.analyzed == 'true' &&
-      github.event_name != 'pull_request' && inputs.dry_run != true
+      github.ref == 'refs/heads/main' && inputs.dry_run != true
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -181,8 +183,11 @@ jobs:
             echo
             echo "Every new name is in \`new-names.txt\`, in the [run's artifact]($RUN_URL) (kept 90 days)."
           } > body.md
-          issue=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" --paginate \
-            --jq ".[] | select(.pull_request == null and ((.body // \"\") | startswith(\"$marker\"))) | .number" | head -1)
+          # Deux commandes : un échec de gh masqué par un « | head » ouvrirait
+          # une deuxième issue.
+          issues=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" --paginate \
+            --jq ".[] | select(.pull_request == null and ((.body // \"\") | startswith(\"$marker\"))) | .number")
+          issue=$(head -1 <<< "$issues")
           if [ -n "$issue" ]; then
             gh api "repos/$GITHUB_REPOSITORY/issues/$issue/comments" -F body=@body.md --jq .html_url
           else

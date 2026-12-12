@@ -37,13 +37,6 @@ if (existsSync(exePath)) {
   console.log(
     `\nAbsentes de l'exe (retirées ou renommées ?) : ${missing.join(", ") || "aucune"}`,
   );
-  const knownMaps = readKnownMaps();
-  const unknownMaps = readServerMaps(serverPath).filter(
-    (map) => !knownMaps.includes(map),
-  );
-  console.log(
-    `\nCartes inconnues de Nexum : ${unknownMaps.join(", ") || "aucune"}`,
-  );
 } else {
   console.log(`\nExe introuvable : ${exePath}`);
 }
@@ -86,4 +79,17 @@ for (const [file, section] of [
   console.log(
     `\n${file} : clés inconnues du catalogue : ${[...unknown].join(", ") || "aucune"}`,
   );
+}
+
+// Une erreur ici (format des .utoc changé) ne doit pas cacher le reste.
+try {
+  const knownMaps = readKnownMaps();
+  const unknownMaps = readServerMaps(serverPath).filter(
+    (map) => !knownMaps.includes(map),
+  );
+  console.log(
+    `\nCartes inconnues de Nexum : ${unknownMaps.join(", ") || "aucune"}`,
+  );
+} catch (error) {
+  console.log(`\nCartes non vérifiées : ${error.message}`);
 }

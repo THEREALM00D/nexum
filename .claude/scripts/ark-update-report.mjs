@@ -50,9 +50,20 @@ const knownMaps = readKnownMaps();
 const unknownMaps = readServerMaps(options.server).filter(
   (map) => !knownMaps.includes(map),
 );
-const missingKeys = findMissingKeys(
-  options.server,
-  catalogKeys.filter((key) => !PAK_ONLY_KEYS.includes(key)),
+const identifiers = readExeIdentifiers(options.server);
+const names = allBareNames(identifiers);
+const currentNames = new Set(names);
+const previousNames = previous && new Set(previous.names);
+// findMissingKeys ne voit pas disparaître un nom contenu dans un autre
+// (MaxTamedDinos dans MaxTamedDinos_SoftTameLimit) : comparé aussi en entier
+// avec la version d'avant.
+const notFoundKeys = findMissingKeys(options.server, catalogKeys);
+const missingKeys = catalogKeys.filter(
+  (key) =>
+    !PAK_ONLY_KEYS.includes(key) &&
+    (notFoundKeys.includes(key) ||
+      (previousNames?.has(key.toLowerCase()) &&
+        !currentNames.has(key.toLowerCase()))),
 );
 // Signalé une seule fois : déjà dans l'état = déjà dans une issue.
 const reported = options.repeat ? null : previous;
@@ -63,11 +74,9 @@ const newMissingKeys = missingKeys.filter(
   (key) => !reported?.missingKeys.includes(key),
 );
 
-const identifiers = readExeIdentifiers(options.server);
 const knownNames = new Set(
   [...catalogKeys, ...readOtherKnownKeys()].map((key) => key.toLowerCase()),
 );
-const previousNames = previous && new Set(previous.names);
 const compareNames = (sequences, minKnown) =>
   previousNames
     ? findNewNames(sequences, previousNames, knownNames, minKnown)
@@ -107,7 +116,7 @@ writeOutput(
     manifest: options.manifest,
     unknownMaps,
     missingKeys,
-    names: allBareNames(identifiers),
+    names,
   }),
 );
 writeOutput(
@@ -117,8 +126,10 @@ writeOutput(
     .join("\n"),
 );
 
-// Du code interne seul (chaque mise à jour en ajoute) n'est rien à traiter.
-if (newMaps.length + newMissingKeys.length + newText.near.length > 0) {
+// `others` seul (chaque mise à jour en ajoute) : du code interne, rien à
+// traiter.
+const toReview = [newMaps, newMissingKeys, newText.near, newCode.near];
+if (toReview.some((found) => found.length > 0)) {
   const version = previous
     ? `Server manifest \`${options.manifest}\`, compared with \`${previous.manifest}\`.`
     : `Server manifest \`${options.manifest}\`. There is no previous version to compare with: new settings are reported from the next update on.`;
