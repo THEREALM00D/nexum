@@ -140,6 +140,7 @@ export const GUS_SETTINGS: ArkSettingDef[] = [
     ["OverrideSecondsUntilBuriedTreasureAutoReveals", "int", "1209600"],
     ["NeedsPowerToActivateAquaticCompartments", "bool", "True"],
     ["ElementalIslandShutdownFrequencyMultiplier", "float", "1", { min: 0 }],
+    ["ElementalIslandShutdownDurationMultiplier", "float", "1", { min: 0 }],
     ["DisableBurrowDecayTimers", "bool", "False"],
   ]),
   ...gus("transfers", [
@@ -188,6 +189,14 @@ export const GUS_SETTINGS: ArkSettingDef[] = [
     ["MaxActiveResourceCaches", "int", "", { min: 0 }],
     ["MaxActiveCityOutposts", "int", "", { min: 0 }],
     ["OutpostSigilRewardMultiplier", "float", "1", { min: 0 }],
+    ["MaxActiveDTAttackOutposts", "int", "", { min: 0 }],
+    ["MaxActiveDTDefendOutposts", "int", "", { min: 0 }],
+    ["MaxActiveDTDragonNestOutposts", "int", "", { min: 0 }],
+    ["MaxActiveDTTrenchDragonNestOutposts", "int", "", { min: 0 }],
+    ["MaxActiveDTGoldIslands", "int", "", { min: 0 }],
+    ["RecallBeaconIgnoresRestrictions", "bool", "False"],
+    ["RecallBeaconCountdownMultiplier", "float", "1", { min: 0 }],
+    ["RecallBeaconCreaturesPerPlayer", "int", "5", { min: 0, max: 50 }],
   ]),
   ...gus("admin", [
     ["AutoSavePeriodMinutes", "float", "15", { min: 0 }],

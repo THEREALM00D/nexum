@@ -61,6 +61,10 @@ export default {
     label: "Elemental island shutdowns",
     description: "How often the elemental island shuts down.",
   },
+  ElementalIslandShutdownDurationMultiplier: {
+    label: "Elemental island shutdown length",
+    description: "Multiplies how long the elemental island stays shut down.",
+  },
   DisableBurrowDecayTimers: {
     label: "No burrow decay",
     description: "Burrowbuck burrows no longer decay.",

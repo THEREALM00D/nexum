@@ -13,7 +13,7 @@ Passez par l'assistant de démarrage (ou **Serveurs → Ajouter un serveur**) et
 
 Configuration requise : Windows 64 bits et un PC puissant. Le serveur prend environ **10 Go de RAM** à lui seul une fois démarré, sans joueur connecté ; prévoyez **20 Go** d'espace disque libre.
 
-Après **Démarrer**, le serveur met une à deux minutes à être prêt : attendez la ligne `Server has completed startup and is now advertising for join` dans la page **Logs**.
+Après **Démarrer**, le serveur met une à deux minutes à être prêt : attendez la ligne `Server has completed startup and is now advertising for join` dans la page **Logs**. Dragontopia demande plus : environ 4 minutes au premier démarrage et 15 Go de RAM.
 
 ## Configuration
 
@@ -37,7 +37,7 @@ L'onglet ouvert à l'arrivée, avec tout ce qu'on règle le plus souvent :
 
 **Plateformes acceptées** : `ALL` (défaut) = PC et consoles, cross-plateforme ; `PC` = PC seulement.
 
-**Cartes** : The Island, The Center, Scorched Earth, Aberration, Extinction, Ragnarok, Valguero, Lost Colony, Astraeos et Genesis: Part 1. Chaque carte a son propre monde : changer de carte ne supprime pas le précédent. Certaines cartes sont payantes : les joueurs doivent les posséder.
+**Cartes** : The Island, The Center, Scorched Earth, Aberration, Extinction, Ragnarok, Valguero, Lost Colony, Astraeos, Genesis: Part 1 et Dragontopia. Chaque carte a son propre monde : changer de carte ne supprime pas le précédent. Certaines cartes sont payantes : les joueurs doivent les posséder.
 
 **Carte moddée** (par exemple Svartalfheim) : tapez son nom exact dans le champ **Carte** (`Svartalfheim_WP` ; la description CurseForge de la carte le donne en général) et ajoutez le mod de la carte dans la page [**Mods**](#mods). Lettres, chiffres et `_` seulement.
 
@@ -49,7 +49,7 @@ Les options de lancement sont aussi dans **Réglages de jeu** : un changement fa
 
 ### Réglages de jeu
 
-Tous les réglages d'ARK: Survival Ascended (environ 380), rangés par thème : taux et difficulté, joueurs, créatures, élevage, structures, PvP et PvE, tribus, monde et jour/nuit, fabrication, transferts, cryopods et bunkers, administration, interface, et options de lancement. Recherche par nom, description ou clé, et filtre par fichier (**Tous**, **GameUserSettings.ini**, **Game.ini**, **Ligne de commande**) : en vue **Tous**, chaque ligne indique son fichier, pratique pour suivre un guide qui dit « à mettre dans Game.ini ». Survolez l'icône ⓘ pour la description et la valeur par défaut du jeu.
+Tous les réglages d'ARK: Survival Ascended (environ 390), rangés par thème : taux et difficulté, joueurs, créatures, élevage, structures, PvP et PvE, tribus, monde et jour/nuit, fabrication, transferts, cryopods et bunkers, administration, interface, et options de lancement. Recherche par nom, description ou clé, et filtre par fichier (**Tous**, **GameUserSettings.ini**, **Game.ini**, **Ligne de commande**) : en vue **Tous**, chaque ligne indique son fichier, pratique pour suivre un guide qui dit « à mettre dans Game.ini ». Survolez l'icône ⓘ pour la description et la valeur par défaut du jeu.
 
 - Un réglage laissé **vide** garde la valeur par défaut du jeu et n'est **pas écrit** dans les fichiers. Un point vert signale un réglage écrit ; le bouton ↺ le remet à sa valeur par défaut (la ligne est retirée).
 - Seuls les réglages que vous modifiez sont écrits : le reste des fichiers (clés inconnues, sections des mods) ne bouge pas.

@@ -70,6 +70,7 @@ export const CLI_SETTINGS: ArkSettingDef[] = settingsOf("cli", "", "launch", [
   ["converttostore", "flag", "", { cliForm: "dash" }],
   ["BackupTransferPlayerDatas", "flag", "", { cliForm: "dash" }],
   ["disableCharacterTracker", "flag", "", { cliForm: "dash" }],
+  ["DisableHexagonStore", "flag", "", { cliForm: "dash" }],
   ["UseItemDupeCheck", "flag", "", { cliForm: "dash" }],
   ["EnableVictoryCoreDupeCheck", "flag", "", { cliForm: "dash" }],
   ["ForceDupeLog", "flag", "", { cliForm: "dash" }],

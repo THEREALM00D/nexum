@@ -115,4 +115,37 @@ export default {
     label: "Sigil reward",
     description: "Sigils earned from outpost missions.",
   },
+  MaxActiveDTAttackOutposts: {
+    label: "Dragontopia: max attack outposts",
+    description: "Attack outposts active at the same time on Dragontopia.",
+  },
+  MaxActiveDTDefendOutposts: {
+    label: "Dragontopia: max defend outposts",
+    description: "Defend outposts active at the same time on Dragontopia.",
+  },
+  MaxActiveDTDragonNestOutposts: {
+    label: "Dragontopia: max dragon nests",
+    description: "Dragon nest outposts active at the same time on Dragontopia.",
+  },
+  MaxActiveDTTrenchDragonNestOutposts: {
+    label: "Dragontopia: max trench dragon nests",
+    description:
+      "Trench dragon nest outposts active at the same time on Dragontopia.",
+  },
+  MaxActiveDTGoldIslands: {
+    label: "Dragontopia: max gold islands",
+    description: "Gold islands active at the same time on Dragontopia.",
+  },
+  RecallBeaconIgnoresRestrictions: {
+    label: "Unrestricted recall beacon",
+    description: "The creature recall beacon ignores its usage restrictions.",
+  },
+  RecallBeaconCountdownMultiplier: {
+    label: "Recall beacon: countdown",
+    description: "Multiplies the countdown of the creature recall beacon.",
+  },
+  RecallBeaconCreaturesPerPlayer: {
+    label: "Recall beacon: creatures per player",
+    description: "Creatures per player for the recall beacon (50 at most).",
+  },
 };

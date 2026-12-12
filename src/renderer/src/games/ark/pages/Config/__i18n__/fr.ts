@@ -13,6 +13,7 @@ export default {
       LostColony_WP: "Lost Colony",
       Astraeos_WP: "Astraeos",
       Genesis_WP: "Genesis: Part 1",
+      Dragontopia_WP: "Dragontopia",
     },
     fields: {
       SessionName: {
