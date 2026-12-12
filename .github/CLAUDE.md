@@ -10,6 +10,7 @@ Chargé quand on travaille dans `.github/`. Règles de travail (issues, PR, comm
 - **`release.yml`** (push sur `main`) : release-please, build Windows, publication, annonce Discord. Tout dans **un seul workflow** : un tag créé avec `GITHUB_TOKEN` ne déclenche aucun autre workflow.
 - **`beta.yml`** (`workflow_dispatch`) : versions bêta, voir plus bas.
 - **`qa-build.yml`** : exe portable « Nexum QA » de chaque PR, voir plus bas.
+- **`ark-update.yml`** : chaque jour, signale ce qu'une mise à jour du serveur ARK ajoute et que Nexum ne connaît pas, voir plus bas.
 - Secret **`CURSEFORGE_API_KEY`** : passé à `yarn build` dans `release.yml` et `beta.yml`, injecté dans le main par `electron.vite.config.ts` (fiches des mods ARK, `src/main/games/ark/CLAUDE.md`). Absent : build sans clé, rien ne casse (pas d'onglet Parcourir, pas de vérification des ID). ⚠️ La clé doit avoir le droit de recherche : sinon 403, l'onglet est masqué. En local : ligne `CURSEFORGE_API_KEY=` dans `.env.local`.
 - **`.yarnrc`** : `network-timeout 600000`. Un `ESOCKETTIMEDOUT` en CI (gros tarballs, `@mui/icons-material`) est un problème réseau : relancer le job.
 - **Dependabot** (`dependabot.yml`) : PR hebdo npm (minor/patch groupées) + GitHub Actions. Un bump majeur qui casse la CI se corrige **sur la branche de la PR**. Cause la plus probable : une dépendance passée en ESM pur (voir « Stack » dans `CLAUDE.md`).
@@ -43,6 +44,15 @@ Plusieurs fonctions qui sortent ensemble en bêta (ex. #292, branche `feat/292-s
 - À chaque push sur une PR vers `main`, sauf PR de bots (Dependabot, release-please) et de forks (pas de secrets ni de droit de commenter). Pas une vérification obligatoire : on peut fusionner pendant le build (~6-8 min). `workflow_dispatch` sur une branche, mais ⚠️ « Run workflow » n'existe qu'une fois le fichier sur `main`.
 - Build de la **tête** de la PR (pas du commit de fusion) : le SHA de la puce est le sien. `NEXUM_QA_LABEL` (« PR #N · sha7 ») active le mode QA de l'app (`src/main/startup/qaBuild.ts`, voir « Build QA » dans `src/main/CLAUDE.md`). `electron-builder --win portable` avec `-c.appId=com.serverforge.app.qa` (⚠️ = `QA_APP_USER_MODEL_ID`), `productName` « Nexum QA », exe `nexum-qa`, version `<version>-qa.<run>` : jamais confondu avec l'app installée ni mis à jour par elle.
 - Artefact `nexum-qa-pr<N>` (zip, 14 jours, connexion GitHub requise). Un seul commentaire par PR, repéré par `<!-- nexum-qa-build -->` et mis à jour (`gh api` sur les commentaires d'issue, `pull-requests: write` suffit). Nom de branche passé par l'environnement, jamais interpolé.
+
+## Mises à jour d'ARK (`ark-update.yml`)
+
+- DepotDownloader (connexion Steam anonyme, version et SHA256 figés) télécharge l'exe et les `.utoc` : ~100 Mo au lieu de 11 Go. `.claude/scripts/ark-update-report.mjs` compare avec Nexum et avec la version d'avant. Résultat dans **une** issue ouverte (repérée par `<!-- nexum-ark-update -->` et son auteur, le bot), puis en commentaires ; rien à signaler = pas d'issue. Que faire du rapport : `src/main/games/ark/CLAUDE.md`. L'issue n'entre pas seule dans le Project : `project-status.mjs`.
+- Mémoire = cache Actions `ark-server-<manifeste>` (noms de l'exe, ce qui a déjà été signalé). Une nouveauté n'est signalée **qu'une fois** : fermer l'issue sans la traiter l'oublie, `force` redonne les cartes et réglages disparus (pas les nouveaux noms). Cache perdu (supprimé, ou 7 jours sans passage) : cartes et réglages disparus signalés de nouveau, nouveaux noms comparés seulement à partir de la version suivante. ⚠️ Enregistré **après** la publication, sinon un échec perdrait les résultats ; `path` identique à la restauration et à l'enregistrement, sinon jamais retrouvé.
+- Version repérée par l'ID de **manifeste** du dépôt 2430931 (`InstalledDepots` de `appmanifest_2430930.acf`), pas par le build ID, que DepotDownloader ne donne pas.
+- Publie depuis `main` seulement. Sur une PR qui touche au workflow ou à ses scripts, ou lancé à la main sur une autre branche : rapport dans le résumé du run, jamais d'issue ni de mémoire (⚠️ `main` ne voit pas le cache d'une autre branche et republierait tout). Pas une vérification obligatoire (échoue si Steam est en panne).
+- ⚠️ GitHub coupe les workflows planifiés d'un dépôt public après 60 jours sans activité : les réactiver dans Actions.
+- Appels réseau de la CI, pas de l'app : rien à déclarer dans la confidentialité.
 
 ## Vérification des téléchargements et signature
 

@@ -1,16 +1,24 @@
 #!/usr/bin/env node
-// Vérifie le catalogue des réglages ARK (src/shared/arkSettings) contre une
-// install du serveur, après une mise à jour d'ASA :
+// Vérifie les réglages (src/shared/arkSettings) et les cartes ARK de Nexum
+// contre une install du serveur, après une mise à jour d'ASA :
 //   node .claude/scripts/check-ark-settings.mjs <dossier du serveur ARK>
 // 1. clés du catalogue absentes de ArkAscendedServer.exe : réglage retiré ou
 //    renommé (à vérifier : quelques noms ne sont que dans les .pak, voir
 //    src/main/games/ark/CLAUDE.md) ;
 // 2. clés écrites par le serveur dans GameUserSettings.ini [ServerSettings]
-//    et Game.ini que le catalogue ne connaît pas : réglage ajouté.
+//    et Game.ini que le catalogue ne connaît pas : réglage ajouté ;
+// 3. cartes du serveur que Nexum ne propose pas.
+// Version automatique, à chaque mise à jour : ark-update-report.mjs.
 // Lecture seule : ne modifie rien.
 import { readFileSync, existsSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
+import {
+  readCatalogKeys,
+  readKnownMaps,
+  readOtherKnownKeys,
+} from "./ark/catalog.mjs";
+import { exePathOf, findMissingKeys } from "./ark/exe.mjs";
+import { readServerMaps } from "./ark/maps.mjs";
 
 const serverPath = process.argv[2];
 if (!serverPath) {
@@ -20,46 +28,12 @@ if (!serverPath) {
   process.exit(1);
 }
 
-const repo = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const catalogDir = join(repo, "src", "shared", "arkSettings");
-const ROW = /\[\s*"([A-Za-z_]\w*)",\s*"(?:bool|int|float|string|flag|enum)"/g;
+const catalogKeys = readCatalogKeys();
+console.log(`Catalogue : ${catalogKeys.length} réglages.`);
 
-// Clés connues ailleurs que dans le catalogue (onglet Essentiels, listes).
-const OTHER_KNOWN = readFileSync(
-  join(repo, "src", "main", "games", "ark", "config", "listKeys.ts"),
-  "utf8",
-)
-  .match(/"([A-Za-z_]\w*)"/g)
-  .map((quoted) => quoted.slice(1, -1));
-
-const catalog = new Map();
-for (const file of ["gus.ts", "game.ts", "cli.ts"]) {
-  const text = readFileSync(join(catalogDir, file), "utf8");
-  for (const match of text.matchAll(ROW))
-    catalog.set(match[1].toLowerCase(), match[1]);
-}
-console.log(`Catalogue : ${catalog.size} réglages.`);
-
-const exePath = join(
-  serverPath,
-  "ShooterGame",
-  "Binaries",
-  "Win64",
-  "ArkAscendedServer.exe",
-);
+const exePath = exePathOf(serverPath);
 if (existsSync(exePath)) {
-  const exe = readFileSync(exePath);
-  const ascii = exe.toString("latin1").toLowerCase();
-  // UTF-16 lu aux deux alignements : une chaîne peut commencer sur un octet impair.
-  const utf16 = [exe, exe.subarray(1)].map((bytes) =>
-    bytes.toString("utf16le").toLowerCase(),
-  );
-  const missing = [...catalog.values()].filter((key) => {
-    const needle = key.toLowerCase();
-    return (
-      !ascii.includes(needle) && !utf16.some((text) => text.includes(needle))
-    );
-  });
+  const missing = findMissingKeys(serverPath, catalogKeys);
   console.log(
     `\nAbsentes de l'exe (retirées ou renommées ?) : ${missing.join(", ") || "aucune"}`,
   );
@@ -74,10 +48,9 @@ const configDir = join(
   "Config",
   "WindowsServer",
 );
-const known = new Set([
-  ...catalog.keys(),
-  ...OTHER_KNOWN.map((key) => key.toLowerCase()),
-]);
+const known = new Set(
+  [...catalogKeys, ...readOtherKnownKeys()].map((key) => key.toLowerCase()),
+);
 for (const [file, section] of [
   ["GameUserSettings.ini", "serversettings"],
   ["Game.ini", "/script/shootergame.shootergamemode"],
@@ -106,4 +79,17 @@ for (const [file, section] of [
   console.log(
     `\n${file} : clés inconnues du catalogue : ${[...unknown].join(", ") || "aucune"}`,
   );
+}
+
+// Une erreur ici (format des .utoc changé) ne doit pas cacher le reste.
+try {
+  const knownMaps = readKnownMaps();
+  const unknownMaps = readServerMaps(serverPath).filter(
+    (map) => !knownMaps.includes(map),
+  );
+  console.log(
+    `\nCartes inconnues de Nexum : ${unknownMaps.join(", ") || "aucune"}`,
+  );
+} catch (error) {
+  console.log(`\nCartes non vérifiées : ${error.message}`);
 }
