@@ -8,7 +8,8 @@ import type {
   ModUpdateCheck,
   ModBrowsePage,
 } from "../../../shared/types";
-import { compareVersions } from "./versionCompare";
+import { parseValheimModCode } from "../../../shared/valheimModCode";
+import { compareVersions, isPrerelease } from "./versionCompare";
 import { REGISTRIES, REGISTRY_API_BASE } from "./registries";
 import { USER_AGENT } from "../../utils/userAgent";
 import { mapLimit } from "../../utils/mapLimit";
@@ -59,6 +60,16 @@ function newest(a?: string, b?: string): string | undefined {
   if (!a) return b;
   if (!b) return a;
   return compareVersions(a, b) >= 0 ? a : b;
+}
+
+// La plus haute version finale (sans prerelease) d'une liste de versions.
+function latestRelease(
+  versions: { version_number: string }[] | undefined,
+): string | undefined {
+  return (versions ?? [])
+    .map((version) => version.version_number)
+    .filter((version) => !isPrerelease(version))
+    .reduce<string | undefined>(newest, undefined);
 }
 
 function hashString(s: string): number {
@@ -410,21 +421,18 @@ export class ModRegistryClient {
 
     // "namespace-name" des mods déjà installés (sans version)
     const installedKeys = new Set(
-      installedCodes.filter(Boolean).map((c) => {
-        const parts = c.split("-");
-        return parts.length >= 3
-          ? parts.slice(0, parts.length - 1).join("-")
-          : c;
+      installedCodes.filter(Boolean).map((installedCode) => {
+        const parsed = parseValheimModCode(installedCode);
+        return parsed ? `${parsed.namespace}-${parsed.name}` : installedCode;
       }),
     );
 
     const result: ThunderstoreModInfo[] = [];
 
     for (const dep of deps) {
-      const parts = dep.split("-");
-      if (parts.length < 3) continue;
-      const depName = parts[parts.length - 2];
-      const depNamespace = parts.slice(0, parts.length - 2).join("-");
+      const parsedDep = parseValheimModCode(dep);
+      if (!parsedDep) continue;
+      const { name: depName, namespace: depNamespace } = parsedDep;
       const depKey = `${depNamespace}-${depName}`;
 
       if (depName === "BepInExPack_Valheim") continue;
@@ -470,11 +478,13 @@ export class ModRegistryClient {
       FRESH_CHECK_CONCURRENCY,
       async ({ code, registry }) => {
         if (!code) return null;
-        const parts = code.split("-");
-        if (parts.length < 3) return null;
-        const installedVersion = parts[parts.length - 1];
-        const modName = parts[parts.length - 2];
-        const modNamespace = parts.slice(0, parts.length - 2).join("-");
+        const parsed = parseValheimModCode(code);
+        if (!parsed) return null;
+        const {
+          version: installedVersion,
+          name: modName,
+          namespace: modNamespace,
+        } = parsed;
         const findIn = (r: ModRegistry) =>
           packagesByRegistry
             .get(r)!
@@ -507,12 +517,20 @@ export class ModRegistryClient {
           // Un package déprécié ne propose pas de mise à jour : on continue
           // sur les autres registres.
           if (isOrigin ? deprecated : !pkg || pkg.is_deprecated) continue;
-          const latestVersion = isOrigin
+          let latestVersion = isOrigin
             ? newest(
                 fresh?.latest.version_number,
                 pkg?.versions[0]?.version_number,
               )
             : pkg?.versions[0]?.version_number;
+          // Un mod en version finale ne passe jamais sur une version de test
+          // (Hexium) : on lui propose la dernière version finale.
+          if (
+            latestVersion &&
+            isPrerelease(latestVersion) &&
+            !isPrerelease(installedVersion)
+          )
+            latestVersion = latestRelease(pkg?.versions);
           if (
             !latestVersion ||
             compareVersions(latestVersion, installedVersion) <= 0

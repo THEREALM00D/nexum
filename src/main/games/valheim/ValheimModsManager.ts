@@ -27,6 +27,7 @@ import { REGISTRIES, REGISTRY_API_BASE } from "./registries";
 import { USER_AGENT } from "../../utils/userAgent";
 import { backupBeforeWrite } from "../../utils/ini";
 import { AppError, networkError } from "../../utils/appError";
+import { parseValheimModCode } from "../../../shared/valheimModCode";
 
 const BEPINEX_PACK = "BepInExPack_Valheim";
 
@@ -368,11 +369,9 @@ export class ValheimModsManager {
     // L'auteur (`namespace`) finit tel quel dans le dossier d'installation :
     // aucun `\`, `/` ni `:`, qui le feraient sortir de `plugins/`.
     if (!MOD_CODE_CHARS.test(code)) throw new AppError("MOD_CODE_INVALID");
-    const parts = code.split("-");
-    if (parts.length < 3) throw new AppError("MOD_CODE_INVALID");
-    const version = parts[parts.length - 1];
-    const name = parts[parts.length - 2];
-    const namespace = parts.slice(0, parts.length - 2).join("-");
+    const parsed = parseValheimModCode(code);
+    if (!parsed) throw new AppError("MOD_CODE_INVALID");
+    const { namespace, name, version } = parsed;
     const fullName = `${namespace}-${name}`;
     onProgress({ step: "resolving", name: fullName });
 
