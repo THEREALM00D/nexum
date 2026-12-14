@@ -1,6 +1,7 @@
 import { readFileSync } from "fs";
 import { join } from "path";
 import type { ArkModInfo } from "../../../../shared/types";
+import { httpsUrl } from "../../../utils/httpsUrl";
 
 // Écrit par le serveur (module CFCore) à chaque démarrage : un mod y reste
 // une fois téléchargé, même retiré de -mods= (vérifié). Il dit ce que le
@@ -28,18 +29,6 @@ interface LibraryEntry {
     premiumDetails?: { isPremium?: boolean };
   };
   installedFile?: { displayName?: string; fileDate?: string };
-}
-
-/**
- * URL https seulement, sinon null : le lien part dans shell.openExternal et
- * le logo dans un <img>, or ces données viennent d'un fichier ou d'une API.
- */
-export function httpsUrl(value: string | undefined): string | null {
-  try {
-    return value && new URL(value).protocol === "https:" ? value : null;
-  } catch {
-    return null;
-  }
 }
 
 /** « 2026.11.03-08.59.25 » (UTC) → ISO, null si illisible. */

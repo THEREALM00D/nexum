@@ -13,8 +13,10 @@ import "@fontsource/ibm-plex-mono/500.css";
 import "@fontsource-variable/archivo/wdth.css";
 import "./assets/index.css";
 import { ignoreInitialFocus } from "./utils/ignoreInitialFocus";
+import { blockFileDrop } from "./utils/blockFileDrop";
 
 ignoreInitialFocus();
+blockFileDrop();
 
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>
