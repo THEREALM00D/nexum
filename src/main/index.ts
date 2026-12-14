@@ -1,6 +1,7 @@
 import { app, BrowserWindow, screen, session } from "electron/main";
-import { shell } from "electron";
 import { join } from "path";
+import { pathToFileURL } from "url";
+import { guardWindow } from "./windowGuards";
 import { registerIpcHandlers } from "./ipc/handlers";
 import { resolveUserDataDir } from "./startup/userDataMigration";
 import { checkForUpdateOnStartup } from "./update/AutoUpdater";
@@ -85,15 +86,16 @@ function createWindow(): void {
     checkForUpdateOnStartup();
   });
 
-  win.webContents.setWindowOpenHandler((details) => {
-    shell.openExternal(details.url);
-    return { action: "deny" };
-  });
+  const devUrl = app.isPackaged
+    ? undefined
+    : process.env["ELECTRON_RENDERER_URL"];
+  const indexFile = join(__dirname, "../renderer/index.html");
+  guardWindow(win, devUrl ?? pathToFileURL(indexFile).href);
 
-  if (!app.isPackaged && process.env["ELECTRON_RENDERER_URL"]) {
-    win.loadURL(process.env["ELECTRON_RENDERER_URL"]);
+  if (devUrl) {
+    win.loadURL(devUrl);
   } else {
-    win.loadFile(join(__dirname, "../renderer/index.html"));
+    win.loadFile(indexFile);
   }
 }
 

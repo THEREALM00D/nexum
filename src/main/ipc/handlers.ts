@@ -36,6 +36,7 @@ import type {
 } from "../../shared/types";
 import type { AppStore, IpcContext } from "./context";
 import { registerMiscHandlers } from "./handlers/misc";
+import { registerShellHandlers } from "./handlers/shell";
 import { registerLogsHandlers } from "./handlers/logs";
 import { registerSteamHandlers } from "./handlers/steam";
 import { registerServerHandlers } from "./handlers/server";
@@ -410,6 +411,7 @@ export async function registerIpcHandlers(): Promise<IpcContext> {
   startSchedulers(ctx, intervalSchedulers);
 
   registerMiscHandlers(ctx);
+  registerShellHandlers();
   registerLogsHandlers(ctx);
   registerAutoUpdater(ctx.store, () =>
     confirmAndStopServers(ctx, BrowserWindow.getAllWindows()[0] ?? null),

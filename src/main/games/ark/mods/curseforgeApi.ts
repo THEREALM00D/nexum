@@ -1,7 +1,7 @@
 import type { ArkModInfo } from "../../../../shared/types";
 import { AppError, networkError } from "../../../utils/appError";
 import { USER_AGENT } from "../../../utils/userAgent";
-import { httpsUrl } from "./modLibrary";
+import { httpsUrl } from "../../../utils/httpsUrl";
 
 // API REST CurseForge (https://docs.curseforge.com/rest-api/). Clé injectée
 // au build (electron.vite.config.ts : CURSEFORGE_API_KEY de .env.local en
