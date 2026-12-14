@@ -9,6 +9,7 @@ import type {
   ModUpdate,
   ModRegistry,
 } from "@shared/types";
+import { parseValheimModCode } from "@shared/valheimModCode";
 import { REGISTRY_LABEL } from "../utils/modPageUrl";
 import { useBackupBeforeUpdate } from "../../../../../hooks/useBackupBeforeUpdate";
 import { errorMessage } from "../../../../../utils/appErrorMessage";
@@ -135,12 +136,11 @@ export function useValheimMods() {
       currentMods: ValheimMod[],
       modName: string,
     ) => {
-      const parts = code.split("-");
-      if (parts.length < 3) return;
-      const name = parts[parts.length - 2];
-      const namespace = parts.slice(0, parts.length - 2).join("-");
+      const parsed = parseValheimModCode(code);
+      if (!parsed) return;
+      const { name, namespace } = parsed;
       const installedCodes = getInstalledEntries(currentMods).map(
-        (e) => e.code,
+        (entry) => entry.code,
       );
       try {
         const deps = await window.api.valheim.mods.getMissingDeps(
