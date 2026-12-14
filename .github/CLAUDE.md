@@ -14,6 +14,7 @@ Chargé quand on travaille dans `.github/`. Règles de travail (issues, PR, comm
 - Secret **`CURSEFORGE_API_KEY`** : passé à `yarn build` dans `release.yml` et `beta.yml`, injecté dans le main par `electron.vite.config.ts` (fiches des mods ARK, `src/main/games/ark/CLAUDE.md`). Absent : build sans clé, rien ne casse (pas d'onglet Parcourir, pas de vérification des ID). ⚠️ La clé doit avoir le droit de recherche : sinon 403, l'onglet est masqué. En local : ligne `CURSEFORGE_API_KEY=` dans `.env.local`.
 - **`.yarnrc`** : `network-timeout 600000`. Un `ESOCKETTIMEDOUT` en CI (gros tarballs, `@mui/icons-material`) est un problème réseau : relancer le job.
 - **Dependabot** (`dependabot.yml`) : PR hebdo npm (minor/patch groupées) + GitHub Actions. Un bump majeur qui casse la CI se corrige **sur la branche de la PR**. Cause la plus probable : une dépendance passée en ESM pur (voir « Stack » dans `CLAUDE.md`).
+- ⚠️ **Action tierce** (hors `actions/*` de GitHub) : toujours `owner/action@<SHA complet> # vX.Y.Z`, jamais un tag. Un tag peut être déplacé vers un autre code, et `release.yml` tourne avec `contents: write`. Dependabot met à jour le SHA et le commentaire ensemble. Les `actions/*` de GitHub restent sur leur tag majeur.
 
 ## Versioning (release-please)
 
