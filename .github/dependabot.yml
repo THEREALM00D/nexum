@@ -23,6 +23,13 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    # Actions épinglées par SHA + « # vX.Y.Z » : sans groupe, une PR par
+    # version mineure ou correctif de chaque action. Majeures à part.
+    groups:
+      actions:
+        update-types:
+          - "minor"
+          - "patch"
     labels:
       - "dependencies"
       - "ci"
