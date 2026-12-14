@@ -280,18 +280,25 @@ export class SteamCMD {
 
   private extractZip(zipPath: string, destDir: string): Promise<void> {
     return new Promise((resolve, reject) => {
-      const proc = spawn("powershell", [
+      // Chaînes PowerShell entre apostrophes : entre guillemets doubles, un
+      // `$(...)` dans un nom de dossier serait exécuté. ⚠️ PowerShell prend
+      // aussi ‘ ’ ‚ ‛ pour des apostrophes : toutes sont doublées, sinon un
+      // profil Windows comme « Jean’Luc » cassait la commande.
+      const literal = (path: string) => `'${path.replace(/['‘’‚‛]/g, "$&$&")}'`;
+      const extraction = spawn("powershell", [
+        "-NoProfile",
+        "-NonInteractive",
         "-Command",
-        `Expand-Archive -Path "${zipPath}" -DestinationPath "${destDir}" -Force`,
+        `Expand-Archive -LiteralPath ${literal(zipPath)} -DestinationPath ${literal(destDir)} -Force`,
       ]);
-      proc.on("close", (code) => {
+      extraction.on("close", (code) => {
         if (code === 0) resolve();
         else
           reject(
             new AppError("STEAMCMD_EXTRACT_FAILED", { code: String(code) }),
           );
       });
-      proc.on("error", reject);
+      extraction.on("error", reject);
     });
   }
 }

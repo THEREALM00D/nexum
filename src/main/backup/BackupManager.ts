@@ -12,7 +12,7 @@ import {
   readSync,
   closeSync,
 } from "fs";
-import extractZip from "extract-zip";
+import { extractZipSafely } from "../utils/zipExtract";
 import type { BackupEntry } from "../../shared/types";
 import { AppError } from "../utils/appError";
 import { hasSaveFiles } from "./saveFiles";
@@ -236,7 +236,7 @@ export class BackupManager {
     mkdirSync(stagingDir, { recursive: true });
 
     try {
-      await extractZip(backupPath, { dir: stagingDir });
+      await extractZipSafely(backupPath, stagingDir);
     } catch (err) {
       // Extraction ratée : on nettoie le staging et on laisse le save courant intact
       rmSync(stagingDir, { recursive: true, force: true });

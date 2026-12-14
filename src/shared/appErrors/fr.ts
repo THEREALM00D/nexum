@@ -108,6 +108,8 @@ export const APP_ERRORS_FR: Record<AppErrorCode, string> = {
     "SteamCMD n'a pas pu mettre à jour cette ancienne installation (code {{code}}). Installez le serveur dans un dossier vide, puis recopiez-y vos sauvegardes et votre configuration.",
   STEAMCMD_EXTRACT_FAILED: "Impossible d'extraire SteamCMD (code {{code}}).",
   FILE_NOT_FOUND: "Fichier introuvable : {{path}}",
+  ZIP_SYMLINK_REFUSED:
+    "Archive refusée : elle contient un lien symbolique ({{name}}). Nexum n'extrait jamais ce genre d'entrée, qui pourrait écrire des fichiers ailleurs sur le PC.",
   INVALID_FILE_NAME: "Nom de fichier invalide.",
   FOLDER_OPEN_FAILED: "Impossible d'ouvrir le dossier {{path}} : {{reason}}",
   SERVER_FOLDER_NOT_FOUND:

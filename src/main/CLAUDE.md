@@ -16,6 +16,10 @@ Chaque domaine a son `CLAUDE.md` dans son dossier (`server/`, `servers/`, `logs/
 - **Erreurs renvoyées au renderer** : jamais de phrase, un code. `appError(code, params)` / `throw new AppError(code, params)` (`utils/appError.ts`, codes dans `AppErrorCode` de `shared/types.ts`) → chaîne `@app:{…}`, trouvée n'importe où dans le message (fonctionne aussi pour une erreur levée dans `ipcMain.handle`). Un paramètre qui est lui-même une erreur codée est traduit aussi. Textes FR + EN : `src/shared/appErrors/` (`Record<AppErrorCode, string>`), lus par le renderer **et** par le main. Dans un log : `appErrorLogText(raw)` → même phrase que la notification, langue du moment, suivie des codes (`[BACKUP_BEFORE_UPDATE_FAILED > NETWORK_ERROR]`).
 - Erreurs réseau de Node (`ECONNREFUSED`, `ENOTFOUND`…) → `networkError(url, err)` (`NETWORK_ERROR`, hôte + code système).
 
+## Fichiers venus de l'extérieur
+
+- ⚠️ Extraire un ZIP **uniquement** via `extractZipSafely` (`utils/zipExtract.ts`), jamais `extract-zip` directement : il crée les liens symboliques de l'archive puis écrit à travers eux, hors du dossier cible. Une archive qui en contient est refusée (`ZIP_SYMLINK_REFUSED`). Toujours extraire dans un dossier temporaire supprimé en cas d'échec : les entrées lues avant le lien y sont déjà écrites.
+
 ## Identité de l'app (ex-ServerForge)
 
 L'app s'appelait ServerForge jusqu'à la 0.2.0 ; plusieurs traces sont gardées **volontairement** :
