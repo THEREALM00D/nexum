@@ -8,7 +8,6 @@ import {
   writeFileSync,
   rmSync,
   renameSync,
-  createWriteStream,
   unlinkSync,
   statSync,
 } from "fs";
@@ -23,12 +22,19 @@ import type {
 } from "../../../shared/types";
 import { ModRegistryClient } from "./ModRegistryClient";
 import { extractModArchive } from "./extractModArchive";
+import { downloadModFile } from "./modDownload";
 import { REGISTRIES, REGISTRY_API_BASE } from "./registries";
 import { USER_AGENT } from "../../utils/userAgent";
 import { backupBeforeWrite } from "../../utils/ini";
 import { AppError, networkError } from "../../utils/appError";
 
 const BEPINEX_PACK = "BepInExPack_Valheim";
+
+// Caractères d'un code de mod (`Auteur-Nom-Version`). Pas de format plus
+// strict : des auteurs ont un `-` ou un `.` (`LVH-IT`, `Kurios.ZeuS`) et
+// Hexium a des versions `0.1.0-beta.2` ; toutes les versions de Valheim des
+// deux registres passent (vérifié sur les 136 613).
+const MOD_CODE_CHARS = /^[A-Za-z0-9_.+-]+$/;
 
 interface TSVersion {
   version_number: string;
@@ -299,7 +305,7 @@ export class ValheimModsManager {
 
     mkdirSync(this.dataDir, { recursive: true });
     const tempZip = join(this.dataDir, "bepinex_install.zip");
-    await this.downloadFile(latest.download_url, tempZip, (percent) =>
+    await downloadModFile(latest.download_url, tempZip, (percent) =>
       onProgress({
         step: "downloading",
         name: BEPINEX_PACK,
@@ -358,7 +364,11 @@ export class ValheimModsManager {
     packageCode: string,
     onProgress: (progress: ModInstallProgress) => void,
   ): Promise<ValheimMod> {
-    const parts = packageCode.trim().split("-");
+    const code = packageCode.trim();
+    // L'auteur (`namespace`) finit tel quel dans le dossier d'installation :
+    // aucun `\`, `/` ni `:`, qui le feraient sortir de `plugins/`.
+    if (!MOD_CODE_CHARS.test(code)) throw new AppError("MOD_CODE_INVALID");
+    const parts = code.split("-");
     if (parts.length < 3) throw new AppError("MOD_CODE_INVALID");
     const version = parts[parts.length - 1];
     const name = parts[parts.length - 2];
@@ -412,7 +422,7 @@ export class ValheimModsManager {
       // pas bloquant — le mod s'installe sans icône/date si l'API est indisponible
     }
 
-    await this.downloadFile(downloadUrl, tempZip, (percent) =>
+    await downloadModFile(downloadUrl, tempZip, (percent) =>
       onProgress({ step: "downloading", name: fullName, version, percent }),
     );
 
@@ -683,101 +693,5 @@ export class ValheimModsManager {
       jsonMod.enabled = enabled;
       this.save(jsonMods);
     }
-  }
-
-  private downloadFile(
-    url: string,
-    dest: string,
-    /** Pourcentage reçu (`undefined` tant que la taille est inconnue). */
-    onProgress: (percent?: number) => void,
-  ): Promise<void> {
-    return new Promise((resolve, reject) => {
-      mkdirSync(this.dataDir, { recursive: true });
-
-      const protocol = url.startsWith("https") ? https : http;
-      const file = createWriteStream(dest);
-
-      const request = protocol.get(url, (res) => {
-        // Suivre les redirections (302/301)
-        if (
-          res.statusCode &&
-          res.statusCode >= 300 &&
-          res.statusCode < 400 &&
-          res.headers.location
-        ) {
-          file.close();
-          try {
-            unlinkSync(dest);
-          } catch {
-            /* ignore */
-          }
-          this.downloadFile(res.headers.location, dest, onProgress)
-            .then(resolve)
-            .catch(reject);
-          return;
-        }
-        // ⚠️ Sans ce test, la page d'erreur (404 HTML d'un code inexistant)
-        // était enregistrée comme ZIP et l'échec n'arrivait qu'à l'extraction
-        if (res.statusCode && res.statusCode >= 400) {
-          res.resume();
-          file.close(() => {
-            try {
-              unlinkSync(dest);
-            } catch {
-              /* ignore */
-            }
-          });
-          reject(
-            new AppError("HTTP_ERROR", {
-              host: new URL(url).host,
-              status: res.statusCode,
-            }),
-          );
-          return;
-        }
-
-        const total = parseInt(res.headers["content-length"] ?? "0", 10);
-        let received = 0;
-        let lastPercent = 0;
-        // Taille inconnue : étape affichée sans pourcentage.
-        onProgress(total > 0 ? 0 : undefined);
-
-        res.on("data", (chunk: Buffer) => {
-          received += chunk.length;
-          if (total > 0) {
-            const percent = Math.floor((received / total) * 100);
-            if (percent !== lastPercent) {
-              lastPercent = percent;
-              onProgress(percent);
-            }
-          }
-        });
-
-        res.pipe(file);
-        file.on("finish", () => file.close(() => resolve()));
-        file.on("error", (err) => {
-          try {
-            unlinkSync(dest);
-          } catch {
-            /* ignore */
-          }
-          reject(err);
-        });
-      });
-
-      request.on("error", (err) => {
-        try {
-          unlinkSync(dest);
-        } catch {
-          /* ignore */
-        }
-        reject(networkError(url, err));
-      });
-
-      request.setTimeout(60000, () => {
-        request.destroy();
-        reject(new AppError("DOWNLOAD_TIMEOUT"));
-      });
-    });
   }
 }
