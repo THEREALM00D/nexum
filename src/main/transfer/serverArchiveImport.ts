@@ -1,7 +1,7 @@
 import { randomUUID } from "crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from "fs";
 import { join } from "path";
-import extractZip from "extract-zip";
+import { extractZipSafely } from "../utils/zipExtract";
 import type {
   ServerArchiveImportChoice,
   ServerArchiveImportResult,
@@ -79,8 +79,8 @@ export async function previewServerArchive(
   const extractDir = join(tempRoot(ctx), token);
   mkdirSync(extractDir, { recursive: true });
   try {
-    // extract-zip refuse les chemins qui sortent du dossier (« zip slip »)
-    await extractZip(zipPath, { dir: extractDir });
+    // Chemins hors du dossier et liens symboliques refusés (voir zipExtract)
+    await extractZipSafely(zipPath, extractDir);
     const { entry, exportedAt, includesPasswords, mods } =
       readManifest(extractDir);
     return {

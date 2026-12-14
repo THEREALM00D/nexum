@@ -14,7 +14,7 @@ import {
 } from "fs";
 import https from "https";
 import http from "http";
-import extractZip from "extract-zip";
+import { extractZipSafely } from "../../utils/zipExtract";
 import type {
   ModInstallProgress,
   ModRegistry,
@@ -323,7 +323,7 @@ export class ValheimModsManager {
       cpSync(configDir, savedConfig, { recursive: true });
     try {
       mkdirSync(tempExtract, { recursive: true });
-      await extractZip(tempZip, { dir: tempExtract });
+      await extractZipSafely(tempZip, tempExtract);
 
       // Trouver le dossier qui contient réellement BepInEx/core/BepInEx.dll.
       // Les ZIPs Thunderstore peuvent avoir manifest.json + icon.png à la racine
@@ -479,7 +479,7 @@ export class ValheimModsManager {
     const tempExtract = join(this.dataDir, `_profile_extract_${Date.now()}`);
     try {
       mkdirSync(tempExtract, { recursive: true });
-      await extractZip(zipPath, { dir: tempExtract });
+      await extractZipSafely(zipPath, tempExtract);
 
       const r2xPath = join(tempExtract, "export.r2x");
       if (!existsSync(r2xPath)) throw new AppError("PROFILE_NO_R2X");

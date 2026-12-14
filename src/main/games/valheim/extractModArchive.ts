@@ -1,6 +1,6 @@
 import { basename, join } from "path";
 import { cpSync, existsSync, mkdirSync, renameSync, rmSync } from "fs";
-import extractZip from "extract-zip";
+import { extractZipSafely } from "../../utils/zipExtract";
 import { AppError } from "../../utils/appError";
 
 // Fichier verrouillé (DLL chargée par le serveur lancé) : Windows refuse le
@@ -33,7 +33,7 @@ export async function extractModArchive(
   const tempExtract = join(tempRoot, `_mod_extract_${Date.now()}`);
   try {
     mkdirSync(tempExtract, { recursive: true });
-    await extractZip(zipPath, { dir: tempExtract });
+    await extractZipSafely(zipPath, tempExtract);
 
     // Ancienne version mise de côté par un renommage : s'il échoue (DLL
     // verrouillée par le serveur lancé), rien n'a encore été touché.

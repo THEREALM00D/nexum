@@ -99,6 +99,8 @@ export const APP_ERRORS_EN: Record<AppErrorCode, string> = {
     "SteamCMD couldn't update this old installation (code {{code}}). Install the server in an empty folder, then copy your saves and settings into it.",
   STEAMCMD_EXTRACT_FAILED: "Couldn't extract SteamCMD (code {{code}}).",
   FILE_NOT_FOUND: "File not found: {{path}}",
+  ZIP_SYMLINK_REFUSED:
+    "Archive refused: it contains a symbolic link ({{name}}). Nexum never extracts such entries, which could write files elsewhere on the PC.",
   INVALID_FILE_NAME: "Invalid file name.",
   FOLDER_OPEN_FAILED: "Couldn't open the folder {{path}}: {{reason}}",
   SERVER_FOLDER_NOT_FOUND:
