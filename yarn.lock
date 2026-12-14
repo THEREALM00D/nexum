@@ -3352,10 +3352,10 @@ i18next-browser-languagedetector@^8.3.1:
   dependencies:
     "@babel/runtime" "^7.29.2"
 
-i18next@^27.2.9:
-  version "27.2.11"
-  resolved "https://registry.yarnpkg.com/i18next/-/i18next-27.2.11.tgz#86647a720572406c579ae3b24fb5d6509aa55ab2"
-  integrity sha512-eVp93JFGHkDvTGnshSzDC+R3Vj1xx4F1Zj8q18CDbt9jeh/chIpKMTQ9Ho8oQTs0gJfJRkQtySk/eUVD2PsooQ==
+i18next@^27.2.12:
+  version "27.2.12"
+  resolved "https://registry.yarnpkg.com/i18next/-/i18next-27.2.12.tgz#fa8dd010c6e4a92a6254de1f316d77694a354683"
+  integrity sha512-4jpNA4vesbGXIvhT4Y6DjdjhrqLFGIzFdFbg5KiOtkFk33dHRcllrfb5bJHLSK2ZSOFIhfqAYZtBZJ2MaEQrnw==
 
 ieee754@^1.2.1:
   version "1.2.1"
@@ -4268,10 +4268,10 @@ react-transition-group@^4.4.5:
     loose-envify "^1.4.0"
     prop-types "^15.6.2"
 
-react-virtuoso@4.18.25:
-  version "4.18.25"
-  resolved "https://registry.yarnpkg.com/react-virtuoso/-/react-virtuoso-4.18.25.tgz#4fb72ed5679dca26740b65eff9c1cb0da6fec2e3"
-  integrity sha512-fmPNFpZsAhfH5TsUMV5Ay6pnJU896Insu27lTRILNmtgx7fKuolUzIBwoSTxYlDB2eqZEFJFcmXF8MO/UMWOBg==
+react-virtuoso@4.18.26:
+  version "4.18.26"
+  resolved "https://registry.yarnpkg.com/react-virtuoso/-/react-virtuoso-4.18.26.tgz#45c72b99f329e95eed24e8ecc333de01b4788009"
+  integrity sha512-7oklUR6gxyA7mFgmcJlct35meQvQ7oUsm7v2TSaYdpKeyV+zJ346Y0ERx8GD1Q3KVogqhByacQuaTtjjKRxfpw==
 
 react@^19.3.1:
   version "19.3.1"
@@ -4752,10 +4752,10 @@ synckit@^0.11.12:
   dependencies:
     "@pkgr/core" "^0.2.9"
 
-systeminformation@^5.33.33:
-  version "5.33.33"
-  resolved "https://registry.yarnpkg.com/systeminformation/-/systeminformation-5.33.33.tgz#3a90b8bbb8c2b6522e9f44c6a719d439e3cc7949"
-  integrity sha512-vr2BnFiUWaCFAo01wOjWuH51xCtZamN8otLtGEKhyUQ0BQEZCtu+vm+TI0wRt9rMELTUO9WT2HgQ+v2/lL8z4g==
+systeminformation@^5.33.34:
+  version "5.33.34"
+  resolved "https://registry.yarnpkg.com/systeminformation/-/systeminformation-5.33.34.tgz#a669cf98955637d295265b168c11b5fe4789feab"
+  integrity sha512-BZiyKcaViToXdvv29HerUu0KMaT1oCv4Z4pX93W6ev3SRDvLEVYnVWVH7FIEb720lypG6fes7jElG1Wyfyk8QA==
 
 tagged-tag@^1.0.0:
   version "1.0.0"
