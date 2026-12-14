@@ -107,7 +107,7 @@ Voir [docs/installation.fr.md](docs/installation.fr.md) pour le guide complet.
 
 ## Stack technique
 
-- Electron 45, React 19, MUI 9, TypeScript 6, Vite 5
+- Electron 45, React 19, MUI 9, TypeScript 6, Vite 7
 
 ## Licence
 
