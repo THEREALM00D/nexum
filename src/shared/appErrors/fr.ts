@@ -119,6 +119,8 @@ export const APP_ERRORS_FR: Record<AppErrorCode, string> = {
     "Format invalide. Attendu : Auteur-NomDuMod-Version (ex : denikson-BepInExPack_Valheim-5.4.2202).",
   MOD_FILES_IN_USE:
     "Les fichiers du mod {{name}} sont utilisés (serveur lancé ?). Arrête le serveur puis réessaie : la version installée n'a pas été modifiée.",
+  MOD_DOWNLOAD_NOT_HTTPS:
+    "Téléchargement refusé : {{host}} ne propose pas de connexion sécurisée (HTTPS). Un mod est du code exécuté par le serveur.",
   BEPINEX_VERSION_UNAVAILABLE:
     "Impossible d'obtenir la version de BepInExPack_Valheim depuis Thunderstore.",
   BEPINEX_ZIP_INVALID:
