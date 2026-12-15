@@ -5,7 +5,7 @@ import { app } from "electron/main";
 import fs from "fs";
 import https from "https";
 import type { GameType, UpdateCheckResult } from "../../shared/types";
-import { AppError, appError, networkError } from "../utils/appError";
+import { appError, networkError } from "../utils/appError";
 import { lt } from "../i18n/logStrings";
 import {
   contentLogSize,
@@ -14,6 +14,7 @@ import {
   settleAsideManifest,
 } from "./deniedManifest";
 import { runAppUpdate, type AppUpdateTarget } from "./appUpdate";
+import { extractSteamCmd } from "./extractSteamCmd";
 
 /** AppId Steam du serveur dédié de chaque jeu (téléchargeable en anonyme). */
 export const STEAM_APP_IDS: Record<GameType, string> = {
@@ -95,7 +96,7 @@ export class SteamCMD {
     try {
       await this.downloadFile(STEAMCMD_URL, zipPath);
       onProgress(lt().steamCmdExtracting);
-      await this.extractZip(zipPath, this.steamcmdDir);
+      await extractSteamCmd(zipPath, this.steamcmdDir);
       onProgress(lt().steamCmdInstalled);
       return { success: true };
     } catch (err) {
@@ -275,30 +276,6 @@ export class SteamCMD {
           fs.unlink(dest, () => {});
           reject(networkError(url, err));
         });
-    });
-  }
-
-  private extractZip(zipPath: string, destDir: string): Promise<void> {
-    return new Promise((resolve, reject) => {
-      // Chaînes PowerShell entre apostrophes : entre guillemets doubles, un
-      // `$(...)` dans un nom de dossier serait exécuté. ⚠️ PowerShell prend
-      // aussi ‘ ’ ‚ ‛ pour des apostrophes : toutes sont doublées, sinon un
-      // profil Windows comme « Jean’Luc » cassait la commande.
-      const literal = (path: string) => `'${path.replace(/['‘’‚‛]/g, "$&$&")}'`;
-      const extraction = spawn("powershell", [
-        "-NoProfile",
-        "-NonInteractive",
-        "-Command",
-        `Expand-Archive -LiteralPath ${literal(zipPath)} -DestinationPath ${literal(destDir)} -Force`,
-      ]);
-      extraction.on("close", (code) => {
-        if (code === 0) resolve();
-        else
-          reject(
-            new AppError("STEAMCMD_EXTRACT_FAILED", { code: String(code) }),
-          );
-      });
-      extraction.on("error", reject);
     });
   }
 }

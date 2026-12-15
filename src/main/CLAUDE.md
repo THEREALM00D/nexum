@@ -18,7 +18,8 @@ Chaque domaine a son `CLAUDE.md` dans son dossier (`server/`, `servers/`, `logs/
 
 ## Fichiers venus de l'extérieur
 
-- ⚠️ Extraire un ZIP **uniquement** via `extractZipSafely` (`utils/zipExtract.ts`), jamais `extract-zip` directement : il crée les liens symboliques de l'archive puis écrit à travers eux, hors du dossier cible. Une archive qui en contient est refusée (`ZIP_SYMLINK_REFUSED`). Toujours extraire dans un dossier temporaire supprimé en cas d'échec : les entrées lues avant le lien y sont déjà écrites.
+- ⚠️ Extraire un ZIP **uniquement** via `extractZipSafely` (`utils/zipExtract.ts`), jamais `extract-zip` directement : il crée les liens symboliques de l'archive puis écrit à travers eux, hors du dossier cible. Une archive qui en contient est refusée (`ZIP_SYMLINK_REFUSED`). Toujours extraire dans un dossier temporaire supprimé en cas d'échec : les entrées lues avant le lien y sont déjà écrites. SteamCMD compris (`steamcmd/extractSteamCmd.ts`) : pas de PowerShell `Expand-Archive`, dont `-DestinationPath` lit `[ ]` comme des jokers et refusait un dossier existant.
+- ⚠️ `extract-zip` 2.0.1 ne termine pas sous Node 26 : la promesse de l'extraction de `steamcmd.zip` ne se résout jamais (un petit ZIP passe ; vérifié avec Node 26.15, OK avec le Node 24 d'Electron 45). À revérifier à chaque montée d'Electron, et pour tout script de test lancé avec le Node du système (`ELECTRON_RUN_AS_NODE=1 electron.exe` à la place).
 
 ## Identité de l'app (ex-ServerForge)
 
