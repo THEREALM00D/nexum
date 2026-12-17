@@ -2,6 +2,7 @@ import { existsSync, readdirSync } from "fs";
 import type Store from "electron-store";
 import type { ServerConfig } from "../../shared/types";
 import {
+  DEFAULT_ARMA_REFORGER_CONFIG,
   DEFAULT_ASTRONEER_CONFIG,
   DEFAULT_BACKUP,
   DEFAULT_DRAGONWILDS_CONFIG,
@@ -37,6 +38,7 @@ export const DEFAULT_SERVER_CONFIG: ServerConfig = {
   dragonwildsConfig: DEFAULT_DRAGONWILDS_CONFIG,
   enshroudedConfig: DEFAULT_ENSHROUDED_CONFIG,
   arkConfig: DEFAULT_ARK_CONFIG,
+  armaReforgerConfig: DEFAULT_ARMA_REFORGER_CONFIG,
   backup: DEFAULT_BACKUP,
   restart: DEFAULT_RESTART,
   arkProfileBackup: DEFAULT_ARK_PROFILE_BACKUP,
@@ -140,6 +142,7 @@ export class ServerConfigStore {
       dragonwildsConfig: DEFAULT_DRAGONWILDS_CONFIG,
       enshroudedConfig: DEFAULT_ENSHROUDED_CONFIG,
       arkConfig: DEFAULT_ARK_CONFIG,
+      armaReforgerConfig: DEFAULT_ARMA_REFORGER_CONFIG,
       backup: {
         backupDir: preservedBackupDir,
         backupKeep: this.store.get("backupKeep", 10),

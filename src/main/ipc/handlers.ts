@@ -32,6 +32,7 @@ import type {
   AstroneerLaunchConfig,
   DragonwildsLaunchConfig,
   EnshroudedLaunchConfig,
+  ArmaReforgerLaunchConfig,
   ArkLaunchConfig,
 } from "../../shared/types";
 import type { AppStore, IpcContext } from "./context";
@@ -59,6 +60,7 @@ import { registerAstroneerHandlers } from "../games/astroneer/handlers/config";
 import { registerDragonwildsHandlers } from "../games/dragonwilds/handlers/config";
 import { registerDragonwildsWorldHandlers } from "../games/dragonwilds/handlers/worlds";
 import { registerEnshroudedHandlers } from "../games/enshrouded/handlers/config";
+import { registerArmaReforgerHandlers } from "../games/armareforger/handlers/config";
 import { registerArkHandlers } from "../games/ark/handlers/config";
 import { registerArkModsHandlers } from "../games/ark/handlers/mods";
 import { registerArkModsCleanupHandlers } from "../games/ark/handlers/modsCleanup";
@@ -173,6 +175,15 @@ export async function registerIpcHandlers(): Promise<IpcContext> {
   ) =>
     serverConfigs.update(resolveServerId(id), {
       enshroudedConfig: patch as EnshroudedLaunchConfig,
+    });
+  const getArmaReforgerConfig = (id?: string) =>
+    serverConfigs.get(resolveServerId(id)).armaReforgerConfig;
+  const updateArmaReforgerConfig = (
+    id: string | undefined,
+    patch: Partial<ArmaReforgerLaunchConfig>,
+  ) =>
+    serverConfigs.update(resolveServerId(id), {
+      armaReforgerConfig: patch as ArmaReforgerLaunchConfig,
     });
 
   const getArkConfig = (id?: string) =>
@@ -389,6 +400,8 @@ export async function registerIpcHandlers(): Promise<IpcContext> {
     updateEnshroudedConfig,
     getArkConfig,
     updateArkConfig,
+    getArmaReforgerConfig,
+    updateArmaReforgerConfig,
     getModsDataDir,
   };
 
@@ -432,6 +445,7 @@ export async function registerIpcHandlers(): Promise<IpcContext> {
   registerDragonwildsHandlers(ctx);
   registerDragonwildsWorldHandlers(ctx);
   registerEnshroudedHandlers(ctx);
+  registerArmaReforgerHandlers(ctx);
   registerArkHandlers(ctx);
   registerArkModsHandlers(ctx);
   registerArkModsCleanupHandlers(ctx);

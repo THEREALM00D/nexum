@@ -4,13 +4,20 @@ export type ConfigSettings = Record<string, string | number | boolean>;
 
 export interface SelectOption {
   value: string;
-  labelKey: string;
+  /** Clé i18n du libellé. */
+  labelKey?: string;
+  /** Libellé tel quel (nom propre du jeu, non traduit), à la place de `labelKey`. */
+  label?: string;
 }
 
 export interface FieldDef {
   key: string;
-  /** `launchArguments` : carte des arguments, valeur en JSON (`launchArgumentsToJson`). */
-  type: "text" | "number" | "boolean" | "select" | "launchArguments";
+  /**
+   * `launchArguments` : carte des arguments, valeur en JSON
+   * (`launchArgumentsToJson`). `combo` : liste `options` qui accepte aussi
+   * une valeur tapée (`ComboInput`).
+   */
+  type: "text" | "number" | "boolean" | "select" | "combo" | "launchArguments";
   /** Jeu de la carte des arguments (ses arguments connus). */
   gameType?: GameType;
   options?: SelectOption[];
@@ -20,6 +27,8 @@ export interface FieldDef {
   min?: number;
   max?: number;
   step?: number;
+  /** Champ texte sur plusieurs lignes (une valeur par ligne). */
+  multiline?: boolean;
 }
 
 export interface FieldGroup {

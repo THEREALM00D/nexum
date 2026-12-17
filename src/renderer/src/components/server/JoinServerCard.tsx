@@ -17,9 +17,10 @@ import { useNotification } from "../../context/NotificationContext";
 import LoadingSkeleton, { SkeletonChildren } from "../common/LoadingSkeleton";
 import SectionTitle from "../common/SectionTitle";
 
-// Dernier code de connexion crossplay Valheim vu dans les logs
-// (« … with join code 123456 and IP … »).
-const JOIN_CODE = /join code ([A-Za-z0-9]+)/i;
+// Dernier code de connexion vu dans les logs : crossplay Valheim (« … with
+// join code 123456 and IP … »), Arma Reforger (« Direct Join Code: 0244767469 »,
+// nouveau à chaque démarrage).
+const JOIN_CODE = /join code:? ([A-Za-z0-9]+)/i;
 
 // Libellé à gauche, valeur à droite ; passe à la ligne dans une fenêtre
 // étroite plutôt que de déborder de la carte.
@@ -70,7 +71,8 @@ function CopyRow({
 
 /**
  * « Rejoindre le serveur » : l'adresse à donner aux amis (Internet puis
- * réseau local), le code crossplay Valheim s'il existe, et les ports à ouvrir
+ * réseau local), le code de connexion s'il existe (crossplay Valheim, Direct
+ * Join d'Arma Reforger), et les ports à ouvrir
  * sur la box. L'IP publique n'est demandée qu'au clic (service tiers). Une
  * adresse n'est utile que serveur en ligne : une phrase la remplace sinon.
  */
@@ -153,8 +155,11 @@ export default function JoinServerCard() {
                 value={`${data.localIp}:${data.port}`}
               />
             )}
-            {data.crossplay && joinCode && (
-              <CopyRow label={t("join.code")} value={joinCode} />
+            {(data.crossplay || data.directJoin) && joinCode && (
+              <CopyRow
+                label={t(data.directJoin ? "join.directCode" : "join.code")}
+                value={joinCode}
+              />
             )}
             {data.searchName && (
               <CopyRow label={t("join.searchName")} value={data.searchName} />

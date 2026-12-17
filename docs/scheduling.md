@@ -109,6 +109,8 @@ The countdown is cancelled if the server is stopped or restarted by hand in the 
 
 **Enshrouded** has no API either, so players can't be warned in game, but it shuts down cleanly: Nexum sends it CTRL+Break, the server saves the world, then restarts.
 
+**Arma Reforger**: Nexum doesn't use its admin console yet, so players can't be warned in game, but it shuts down cleanly: Nexum sends it CTRL+Break, the server saves the game, then restarts.
+
 **Astroneer**: Nexum doesn't use its admin console, so the restart stops it at the scheduled time, with no in-game warning or save beforehand.
 
 **RuneScape: Dragonwilds** has no API and can't shut down cleanly on Windows: the restart stops it at the scheduled time, with no in-game warning. The server saves the world by itself every 5 minutes, so at most the last 5 minutes are lost.

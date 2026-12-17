@@ -5,6 +5,7 @@ import { astroneerPlugin } from "./astroneer";
 import { dragonwildsPlugin } from "./dragonwilds";
 import { enshroudedPlugin } from "./enshrouded";
 import { arkPlugin } from "./ark";
+import { armaReforgerPlugin } from "./armareforger";
 
 export const GAMES = [
   palworldPlugin,
@@ -13,6 +14,7 @@ export const GAMES = [
   dragonwildsPlugin,
   enshroudedPlugin,
   arkPlugin,
+  armaReforgerPlugin,
 ];
 
 // Utilisé comme repli quand aucun serveur actif n'est sélectionné — le shell

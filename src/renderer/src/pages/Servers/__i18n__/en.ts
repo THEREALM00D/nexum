@@ -36,6 +36,7 @@ export default {
       dragonwilds: "RuneScape: Dragonwilds",
       enshrouded: "Enshrouded",
       ark: "ARK: Survival Ascended",
+      armareforger: "Arma Reforger",
     },
     gamesShort: {
       ark: "ARK",

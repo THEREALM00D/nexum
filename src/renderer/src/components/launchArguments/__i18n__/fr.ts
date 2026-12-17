@@ -86,6 +86,37 @@ export default {
           description: "Carte et mini-carte désactivées pour tous les joueurs.",
         },
       },
+      armareforger: {
+        maxFPS: {
+          label: "FPS max",
+          description:
+            "Plafonne la fréquence de simulation du serveur. 60 suffit à la plupart des serveurs et économise le processeur.",
+        },
+        logStats: {
+          label: "Statistiques de performance dans le log (ms)",
+          description:
+            "Écrit dans le log les FPS, joueurs et IA du serveur à cet intervalle (60000 = chaque minute).",
+        },
+        freezeCheck: {
+          label: "Détection de blocage (secondes)",
+          description:
+            "Arrête le serveur (avec un rapport de plantage) s'il reste bloqué aussi longtemps.",
+        },
+        aiLimit: {
+          label: "Limite d'IA",
+          description: "Nombre maximal de personnages IA sur le serveur.",
+        },
+        aiPartialSim: {
+          label: "Simulation partielle des IA",
+          description:
+            "Les IA loin de tous les joueurs sont simulées moins souvent : moins de processeur.",
+        },
+        disableCrashReporter: {
+          label: "Sans rapport de plantage",
+          description:
+            "N'envoie pas de rapport de plantage à Bohemia Interactive.",
+        },
+      },
     },
   },
 };

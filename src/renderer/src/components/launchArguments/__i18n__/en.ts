@@ -83,6 +83,36 @@ export default {
           description: "Map and minimap turned off for every player.",
         },
       },
+      armareforger: {
+        maxFPS: {
+          label: "Max FPS",
+          description:
+            "Caps the server's simulation rate. 60 is enough for most servers and saves CPU.",
+        },
+        logStats: {
+          label: "Performance stats in the log (ms)",
+          description:
+            "Writes the server's FPS, players and AI to the log at this interval (60000 = every minute).",
+        },
+        freezeCheck: {
+          label: "Freeze check (seconds)",
+          description:
+            "Ends the server (with a crash report) if it stays frozen this long.",
+        },
+        aiLimit: {
+          label: "AI limit",
+          description: "Maximum number of AI characters on the server.",
+        },
+        aiPartialSim: {
+          label: "Partial AI simulation",
+          description:
+            "AI far from every player is simulated less often: lowers CPU use.",
+        },
+        disableCrashReporter: {
+          label: "No crash reporter",
+          description: "Doesn't send crash reports to Bohemia Interactive.",
+        },
+      },
     },
   },
 };

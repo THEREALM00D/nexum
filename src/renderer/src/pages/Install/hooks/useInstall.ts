@@ -27,6 +27,7 @@ export const DEFAULT_INSTALL_PATHS: Record<GameType, string> = {
   dragonwilds: "C:\\DragonwildsServer",
   enshrouded: "C:\\EnshroudedServer",
   ark: "C:\\ArkServer",
+  armareforger: "C:\\ArmaReforgerServer",
 };
 
 export function useInstall() {

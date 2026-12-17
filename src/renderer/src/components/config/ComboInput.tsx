@@ -7,6 +7,7 @@ import {
 } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import type { SelectOption } from "./types";
+import { optionLabel } from "./optionLabel";
 
 interface Props {
   options: SelectOption[];
@@ -22,9 +23,9 @@ interface Props {
   sx?: SxProps<Theme>;
 }
 
-// Liste qui accepte aussi une valeur tapée : carte moddée
-// d'ARK. La valeur reste brute (nom de la ligne de commande) ; un libellé
-// traduit tapé en entier redonne la valeur de son option.
+// Liste qui accepte aussi une valeur tapée : carte moddée d'ARK, scénario
+// d'un mod d'Arma Reforger. La valeur reste brute (celle du fichier ou de la
+// ligne de commande) ; un libellé tapé en entier redonne la valeur de son option.
 export default function ComboInput({
   options,
   value,
@@ -40,10 +41,10 @@ export default function ComboInput({
   const { t } = useTranslation();
   const labelOf = (raw: string) => {
     const option = options.find((candidate) => candidate.value === raw);
-    return option ? t(option.labelKey) : raw;
+    return option ? optionLabel(t, option) : raw;
   };
   const valueOf = (text: string) =>
-    options.find((option) => t(option.labelKey) === text)?.value ?? text;
+    options.find((option) => optionLabel(t, option) === text)?.value ?? text;
 
   // ⚠️ Texte tapé gardé tel quel. Avec une valeur contrôlée, MUI remplaçait
   // le texte par le libellé à chaque changement : taper « Ragnarok_WP_X »

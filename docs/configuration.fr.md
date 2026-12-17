@@ -9,6 +9,7 @@ Chaque jeu a sa propre page **Configuration**. Cette page concerne **Palworld** 
 - **RuneScape: Dragonwilds** : voir [sa page](dragonwilds.fr.md)
 - **Enshrouded** : voir [sa page](enshrouded.fr.md)
 - **ARK: Survival Ascended** : voir [sa page](ark.fr.md)
+- **Arma Reforger** : voir [sa page](arma-reforger.fr.md)
 - **Arguments de lancement** : tous les jeux, voir [plus bas](#arguments-de-lancement)
 
 ## Fichier source

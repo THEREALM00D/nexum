@@ -5,7 +5,13 @@ import type { ARK_COPY_PARTS } from "./arkCopy";
 
 // --- Serveurs ---
 export type GameType =
-  "palworld" | "valheim" | "astroneer" | "dragonwilds" | "enshrouded" | "ark";
+  | "palworld"
+  | "valheim"
+  | "astroneer"
+  | "dragonwilds"
+  | "enshrouded"
+  | "ark"
+  | "armareforger";
 
 export interface Server {
   id: string;
@@ -56,6 +62,7 @@ export interface ServerConfig {
   dragonwildsConfig: DragonwildsLaunchConfig;
   enshroudedConfig: EnshroudedLaunchConfig;
   arkConfig: ArkLaunchConfig;
+  armaReforgerConfig: ArmaReforgerLaunchConfig;
   backup: BackupConfig;
   restart: RestartConfig;
   /** ARK seulement : sauvegarde des profils des joueurs. */
@@ -442,6 +449,8 @@ export interface JoinInfo {
   portRange: string;
   /** Valheim lancé avec -crossplay : on rejoint aussi par code. */
   crossplay: boolean;
+  /** Arma Reforger : « Direct Join Code » du log, à saisir dans le jeu. */
+  directJoin?: boolean;
   /** Nom à chercher dans la liste des mondes du jeu (Dragonwilds). */
   searchName?: string;
 }
@@ -678,6 +687,15 @@ export type AppErrorCode =
   | "ENSHROUDED_CONFIG_INVALID"
   | "ENSHROUDED_GROUP_INVALID"
   | "ENSHROUDED_SLOTS_INVALID"
+  | "ARMA_REFORGER_CONFIG_INVALID"
+  | "ARMA_REFORGER_SCENARIO_INVALID"
+  | "ARMA_REFORGER_PLAYERS_INVALID"
+  | "ARMA_REFORGER_ADMIN_PASSWORD_INVALID"
+  | "ARMA_REFORGER_ADMIN_INVALID"
+  | "ARMA_REFORGER_TOO_MANY_ADMINS"
+  | "ARMA_REFORGER_NAME_INVALID"
+  | "ARMA_REFORGER_ADDRESS_INVALID"
+  | "ARMA_REFORGER_VIEW_DISTANCE_INVALID"
   // Changer de PC
   | "TRANSFER_FILE_INVALID"
   | "TRANSFER_FILE_TOO_NEW"
@@ -1183,6 +1201,47 @@ export interface EnshroudedUserGroup {
   canExtendBase: boolean;
   reservedSlots: number;
 }
+
+// --- Arma Reforger ---
+// Toute la config vit dans <serveur>\config.json, écrit par Nexum (le
+// serveur ne le crée pas) : la config de lancement ne garde que les
+// arguments ; `-config` et `-profile` sont toujours ajoutés par Nexum.
+export interface ArmaReforgerLaunchConfig {
+  launchArguments: LaunchArguments;
+}
+
+/**
+ * Clés de config.json éditées par la page Config, à plat. Dans le fichier :
+ * `bindPort` / `publicAddress` / `publicPort` en tête, `a2s.port`,
+ * `game.*` et `game.gameProperties.*`.
+ */
+export interface ArmaReforgerSettings {
+  name: string;
+  password: string;
+  passwordAdmin: string;
+  /** IdentityId ou SteamID, 20 au plus. */
+  admins: string[];
+  scenarioId: string;
+  maxPlayers: number;
+  visible: boolean;
+  crossPlatform: boolean;
+  bindPort: number;
+  publicAddress: string;
+  publicPort: number;
+  a2sPort: number;
+  serverMaxViewDistance: number;
+  networkViewDistance: number;
+  disableThirdPerson: boolean;
+  battlEye: boolean;
+  VONCanTransmitCrossFaction: boolean;
+}
+
+/**
+ * Vue de la page Config partagée (`ConfigPage`, valeurs simples) : clés
+ * d'`ArmaReforgerSettings`, `admins` un par ligne, plus `launchArguments`
+ * (JSON) de la config de lancement.
+ */
+export type ArmaReforgerConfigView = Record<string, string | number | boolean>;
 
 // --- Mods Valheim ---
 // Registres de mods supportés — Hexium expose une API "compatible Thunderstore"

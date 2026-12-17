@@ -4,6 +4,7 @@ export default {
     local: "Même réseau",
     internet: "Depuis Internet",
     code: "Code de connexion crossplay",
+    directCode: "Code « Direct Join »",
     searchName: "Nom à chercher dans le jeu",
     showPublicIp: "Afficher mon IP publique",
     publicIpTooltip:

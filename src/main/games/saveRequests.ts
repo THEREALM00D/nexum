@@ -46,6 +46,9 @@ const SAVE_REQUESTS: Record<
   astroneer: () => NO_COMMAND,
   dragonwilds: () => NO_COMMAND,
   enshrouded: () => NO_COMMAND,
+  // Arma Reforger : ni stdin ni API ; son RCON (protocole BattlEye) n'est
+  // pas implémenté.
+  armareforger: () => NO_COMMAND,
   // SaveWorld en RCON (synchrone), seulement si RCON est activé dans l'INI.
   ark: (serverPath, _palParser, serverConfig) => {
     const rcon = readRconSettings(serverPath, serverConfig.arkConfig.rconPort);

@@ -8,8 +8,9 @@ const IPV4 =
   /\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b/g;
 // SteamID64 : 17 chiffres commençant par 7656119 (aussi dans `steam_7656…`).
 const STEAM_ID = /7656119\d{10}(?!\d)/g;
-// Code de connexion crossplay Valheim (`with join code 123456`, `that has join code 123456`).
-const JOIN_CODE = /(join code )([A-Za-z0-9]+)/gi;
+// Code de connexion crossplay Valheim (`with join code 123456`, `that has join
+// code 123456`) et Arma Reforger (`Direct Join Code: 0244767469`).
+const JOIN_CODE = /(join code:? )([A-Za-z0-9]+)/gi;
 // Identifiants de 32 caractères hexadécimaux : EOS ID des joueurs et du
 // propriétaire (Dragonwilds), GUID des mondes et des sessions.
 const HEX_ID = /\b[0-9a-f]{32}\b/gi;

@@ -33,6 +33,7 @@ import type {
   EnshroudedLaunchConfig,
   EnshroudedSettings,
   EnshroudedUserGroup,
+  ArmaReforgerConfigView,
   ArkSettings,
   ArkCopyPreview,
   ArkCopyRequest,
@@ -470,6 +471,13 @@ interface API {
     read: () => Promise<EnshroudedSettings>;
     write: (
       settings: EnshroudedSettings,
+    ) => Promise<{ success: boolean; error?: string }>;
+  };
+  /** config.json d'Arma Reforger : clés gérées + arguments de Nexum. */
+  armareforgerconfig: {
+    read: () => Promise<ArmaReforgerConfigView>;
+    write: (
+      view: ArmaReforgerConfigView,
     ) => Promise<{ success: boolean; error?: string }>;
   };
   arkconfig: {

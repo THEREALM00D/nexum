@@ -17,9 +17,12 @@ Page partagée : `src/renderer/src/components/server/Logs.tsx` (les `games/<jeu>
 
 Pour les jeux dont stdout est incomplet (Dragonwilds : ~10 % du log). `ServerManager` vide stdout sans l'afficher et suit le fichier (toutes les secondes, horodatage Unreal `[2026.10.18-00.36.00:140][  0]` retiré, dernière lecture avant « Server exited »). Au démarrage comme à l'adoption, le contenu déjà présent est ignoré. ⚠️ Nouvelle session détectée par **la 1re ligne** (« Log file open, <date> »), une taille qui diminue ou un identifiant de fichier qui change, pas par l'identifiant seul : Dragonwilds copie l'ancien log en `RSDragonwilds-backup-<date>.log` puis vide et réutilise **le même** fichier. Bonus : un serveur adopté retrouve ses logs.
 
+- `logFile` peut être un résolveur (`LogFileSource`), rappelé à chaque lecture : Arma Reforger écrit dans un **nouveau dossier** à chaque démarrage. Au démarrage, il rend encore le fichier de la session précédente (lu depuis sa fin) ; quand il change de chemin, le nouveau fichier est lu depuis le début. Horodatage Enfusion `HH:MM:SS.mmm ` retiré aussi.
+- `LaunchSpec.stderrInLogFile` : stderr ignoré quand le jeu écrit aussi ses erreurs dans le fichier suivi (Arma Reforger), sinon chaque avertissement apparaissait deux fois.
+
 ## Lignes techniques masquées (`logNoise.ts`, `LOG_NOISE` de `src/main/games/registry.ts`)
 
-- Règles par jeu (aujourd'hui Enshrouded seul) : lignes isolées (`lines`) et blocs (`blocks` : `start` puis `end` inclus ou `body` tant que ça correspond, `maxLines` en garde-fou). Filtre à état, un par session (`createNoiseFilter`). Horodatage `[HH:mm:ss]` et `\r` final ignorés.
+- Règles par jeu (Enshrouded, ARK, Arma Reforger) : lignes isolées (`lines`) et blocs (`blocks` : `start` puis `end` inclus ou `body` tant que ça correspond, `maxLines` en garde-fou). Filtre à état, un par session (`createNoiseFilter`). Horodatage `[HH:mm:ss]` et `\r` final ignorés.
 - Le fichier reçoit **tout** ; seul l'envoi au renderer est filtré, **dans le main** (sinon un bloc répété remplit le tampon). `logs:readSession` applique le même filtre ; l'export lit le fichier brut.
 - `benignStderr` : messages stderr connus qui ne sont pas des erreurs (Steam d'un serveur dédié) → écrits **sans** `[ERR]`, fichier compris.
 - `Arguments :` n'est écrit que s'il y a des arguments ; `redactArgs` → `-password [hidden]`.
@@ -35,6 +38,6 @@ Pour les jeux dont stdout est incomplet (Dragonwilds : ~10 % du log). `ServerMan
 ## Export pour les rapports de bug (`LogExportButtons.tsx`, `redactLog.ts`)
 
 - **Copier** et **Enregistrer en .txt** (`dialog.showSaveDialog`, Documents par défaut, puis « Afficher dans le dossier » via `shell:showItemInFolder`). Toujours **tout** le fichier, jamais les N dernières lignes : la cause d'un arrêt est au début. 1re ligne `Nexum <version> · <jeu> · <date ISO>`.
-- Masquage : IPv4 publiques → `[IP]` (port gardé ; boucle locale, `0.0.0.0` et plages privées conservées), SteamID64 (`7656119` + 10 chiffres) → `[SteamID]`, `Server SteamId: <n>` (Enshrouded), `join code X` → `join code [hidden]`. Dragonwilds : mot de passe du monde (`Dedicated Server WorldPassword: x`, `Password[x]`), paramètre `?p=…` (base64, dans `Login request` **et** `Join request` : motif `?p=` sans préfixe), `["PasswordHash"]`, `["JoinCode"]` → `[hidden]` ; identifiants hexadécimaux de 32 caractères (EOS ID, GUID) → `[ID]`.
+- Masquage : IPv4 publiques → `[IP]` (port gardé ; boucle locale, `0.0.0.0` et plages privées conservées), SteamID64 (`7656119` + 10 chiffres) → `[SteamID]`, `Server SteamId: <n>` (Enshrouded), `join code X` et `Direct Join Code: X` (Arma Reforger) → `[hidden]`. Dragonwilds : mot de passe du monde (`Dedicated Server WorldPassword: x`, `Password[x]`), paramètre `?p=…` (base64, dans `Login request` **et** `Join request` : motif `?p=` sans préfixe), `["PasswordHash"]`, `["JoinCode"]` → `[hidden]` ; identifiants hexadécimaux de 32 caractères (EOS ID, GUID) → `[ID]`.
 - Marqueurs entre crochets, jamais `***` (Discord le lit comme du gras et casse les blocs de code). Noms de joueurs non masqués ; une version en 4 parties (`1.0.0.0`) est masquée comme une IP (faux positif accepté). L'affichage à l'écran n'est pas modifié.
 - Tout nouveau secret écrit par un jeu dans son log → motif dans `redactLog.ts`.

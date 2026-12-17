@@ -31,6 +31,8 @@ Ce dossier contient :
 
 **ARK: Survival Ascended** : Nexum zippe le dossier du monde de la carte choisie (`ShooterGame\Saved\SavedArks\<carte>`, ou `ShooterGame\Saved\<dossier du monde>\<carte>` quand le champ **Dossier du monde** est rempli), sans les copies complètes que le jeu garde à côté (fichiers `.arkrbf` et `.bak`, environ 6 fois la taille du monde). Avec RCON activé, Nexum demande au serveur de sauvegarder (`SaveWorld`) juste avant de zipper un serveur lancé. Voir [ARK: Survival Ascended](ark.fr.md).
 
+**Arma Reforger** : Nexum zippe le dossier des sauvegardes du jeu `profile\profile\.save\game` (un dossier par scénario). Voir [Arma Reforger](arma-reforger.fr.md).
+
 ## Configuration
 
 ### Dossier de sauvegarde
@@ -83,6 +85,7 @@ Une sauvegarde faite serveur lancé (sauvegarde automatique, bouton **Créer une
    | Astroneer              | `AutoSaveGameInterval` (900 s par défaut, **Configuration**) |
    | RuneScape: Dragonwilds | Toutes les 5 min                                             |
    | Enshrouded             | Environ toutes les 5 min, et à l'arrêt                       |
+   | Arma Reforger          | Environ toutes les 10 min, et à l'arrêt                      |
    | ARK (sans RCON)        | `AutoSavePeriodMinutes` (15 min par défaut)                  |
 
 3. Nexum attend que le jeu ait fini d'écrire ses fichiers de sauvegarde (aucun fichier modifié depuis 5 s, 30 s au plus) avant de zipper : un fichier n'est jamais pris à moitié écrit. Si le jeu écrit de nouveau pendant la création du ZIP, le ZIP est refait une fois.
@@ -154,6 +157,7 @@ L'onglet **Configuration** de la page Sauvegardes (tous les jeux) garde des copi
 | Astroneer              | `AstroServerSettings.ini`, `Engine.ini`                     |
 | RuneScape: Dragonwilds | `DedicatedServer.ini`                                       |
 | Enshrouded             | `enshrouded_server.json`                                    |
+| Arma Reforger          | `config.json`                                               |
 | Valheim                | listes admin, bannis et autorisés, dossier `BepInEx/config` |
 
 Une copie n'est faite que si un fichier a changé depuis la dernière : les copies restent petites et chacune correspond à un vrai changement. Activé par défaut :
