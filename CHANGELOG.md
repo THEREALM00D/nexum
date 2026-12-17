@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.30.1](https://github.com/THEREALM00D/nexum/compare/v0.30.0...v0.30.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* install and update Valheim mods whose version contains a dash ([#359](https://github.com/THEREALM00D/nexum/issues/359)) ([b41298d](https://github.com/THEREALM00D/nexum/commit/b41298d1c92abf9006939e3feeac76c98829db4b))
+* install SteamCMD when the data folder contains square brackets ([#362](https://github.com/THEREALM00D/nexum/issues/362)) ([88df81b](https://github.com/THEREALM00D/nexum/commit/88df81be3b0d5efceb5514ea54a623b03ff78ed8))
+* keep the window on Nexum and validate links and paths it opens ([#346](https://github.com/THEREALM00D/nexum/issues/346)) ([f09b19c](https://github.com/THEREALM00D/nexum/commit/f09b19c07858bef879a6bc862e0793e942102e2c))
+* refuse ZIP archives that contain symbolic links ([#345](https://github.com/THEREALM00D/nexum/issues/345)) ([531506c](https://github.com/THEREALM00D/nexum/commit/531506c47a8f9c52ad0ff885773cc3bc8ceda48f))
+* validate Valheim mod codes and download mods over HTTPS only ([#348](https://github.com/THEREALM00D/nexum/issues/348)) ([f13e9e7](https://github.com/THEREALM00D/nexum/commit/f13e9e71db7d3e58addcefcc2aa7b8fdfb93c89d))
+
 ## [0.30.0](https://github.com/THEREALM00D/nexum/compare/v0.29.0...v0.30.0) (2026-12-12)
 
 
