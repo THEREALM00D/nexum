@@ -15,7 +15,10 @@ import { GAME_USER_SETTINGS_REL_PATH } from "../gameUserSettingsIni";
 import { arkConfigLockedError } from "../handlers/configLock";
 import { arkServerConfig } from "../serverConfig";
 import { readModLibrary } from "../mods/modLibrary";
-import { folderInUse, serversSharingFolder } from "../mods/usedMods";
+import {
+  folderInUse,
+  serversSharingFolder,
+} from "../../../servers/sharedFolder";
 import { prepareIniCopy, type IniCopy } from "./copyIni";
 import {
   changedOptions,

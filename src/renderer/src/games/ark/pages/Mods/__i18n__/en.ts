@@ -8,7 +8,6 @@ export default {
       help: "The “Project ID” is shown on the mod's CurseForge page, under “About Project”.",
       helpUnchecked:
         "The “Project ID” is shown on the mod's CurseForge page, under “About Project”. Double-check it: an unknown ID prevents the server from starting.",
-      button: "Add",
     },
     notices: {
       running:
@@ -72,9 +71,6 @@ export default {
         "Nothing to delete: every downloaded mod is used (list, launch arguments, other servers in the same folder).",
       safe: "Only downloaded files. The world and what the mods added to it are not touched. The server already deletes the old version of an updated mod.",
       stopFirst: "Stop the server to clean up: it uses these files.",
-      cancel: "Cancel",
-      confirm: "Free {{size}}",
-      done: "{{size}} freed",
     },
     tabs: {
       list: "Server list",

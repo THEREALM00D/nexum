@@ -5,7 +5,7 @@ import type {
 } from "../../../../shared/types";
 import type { IpcContext } from "../../../ipc/context";
 import { createConfigBackup } from "../../../backup/config/configBackups";
-import { serversSharingFolder } from "../mods/usedMods";
+import { serversSharingFolder } from "../../../servers/sharedFolder";
 import { prepareCopy } from "./prepareCopy";
 
 export const previewCopy = (

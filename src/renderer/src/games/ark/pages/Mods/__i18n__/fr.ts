@@ -8,7 +8,6 @@ export default {
       help: "Le « Project ID » est affiché sur la page du mod sur CurseForge, dans « About Project ».",
       helpUnchecked:
         "Le « Project ID » est affiché sur la page du mod sur CurseForge, dans « About Project ». Vérifiez-le : un ID inconnu empêche le serveur de démarrer.",
-      button: "Ajouter",
     },
     notices: {
       running:
@@ -72,9 +71,6 @@ export default {
         "Rien à supprimer : tous les mods téléchargés sont utilisés (liste, arguments de lancement, autres serveurs du même dossier).",
       safe: "Seulement les fichiers téléchargés. Le monde et ce que les mods y ont ajouté ne sont pas touchés. Le serveur supprime lui-même l'ancienne version d'un mod mis à jour.",
       stopFirst: "Arrêtez le serveur pour nettoyer : il utilise ces fichiers.",
-      cancel: "Annuler",
-      confirm: "Libérer {{size}}",
-      done: "{{size}} libérés",
     },
     tabs: {
       list: "Liste du serveur",

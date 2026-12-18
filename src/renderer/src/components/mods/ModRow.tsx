@@ -23,7 +23,7 @@ interface Props {
 const LOGO_SIZE = 40;
 
 /**
- * Une ligne de mod, commune aux pages Mods (Valheim, ARK) : logo, nom,
+ * Une ligne de mod, commune aux pages Mods des jeux : logo, nom,
  * puces, détails et actions. Passe à la ligne dans une fenêtre étroite.
  * Sert aussi aux skeletons (données factices).
  */

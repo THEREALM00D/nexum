@@ -17,6 +17,7 @@ import { isRecord as isObj } from "../utils/isRecord";
 import { CPU_PRIORITIES } from "../../shared/processTuning";
 import { sanitizeArkProfileBackup } from "../../shared/arkProfiles";
 import { sanitizeConfigBackup } from "../../shared/configBackup";
+import { sanitizeArmaReforgerMods } from "../../shared/armaReforgerMods";
 import {
   inWatchdogRange,
   RAM_LIMIT_RANGE,
@@ -116,6 +117,13 @@ export function parseServerEntry(raw: unknown): TransferServerEntry {
         ? (rawArkConfig.launchOptions as Record<string, string>)
         : {},
     }),
+    // Même raison (`modScenarios`, défaut {}), et mods désactivés validés.
+    armaReforgerConfig: {
+      ...picked.armaReforgerConfig,
+      ...sanitizeArmaReforgerMods(
+        isObj(raw.config) ? raw.config.armaReforgerConfig : undefined,
+      ),
+    },
   };
   return {
     server: {

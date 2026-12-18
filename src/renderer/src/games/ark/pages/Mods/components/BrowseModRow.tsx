@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import type { ArkModSearchResult } from "@shared/types";
 import { formatDay } from "../../../../../utils/format";
 import ArkModRow from "./ArkModRow";
-import { ARK_CHIP_SX } from "../../../components/chipSx";
+import { ROW_CHIP_SX } from "../../../../../theme";
 
 interface Props {
   mod: ArkModSearchResult;
@@ -63,7 +63,7 @@ export default function BrowseModRow({ mod, added, disabled, onAdd }: Props) {
                 label={t("arkMods.browse.cosmetic")}
                 size="small"
                 color="error"
-                sx={ARK_CHIP_SX}
+                sx={ROW_CHIP_SX}
               />
             </Tooltip>
           )}
@@ -73,7 +73,7 @@ export default function BrowseModRow({ mod, added, disabled, onAdd }: Props) {
                 label={t("arkMods.browse.pcOnly")}
                 size="small"
                 color="warning"
-                sx={ARK_CHIP_SX}
+                sx={ROW_CHIP_SX}
               />
             </Tooltip>
           )}

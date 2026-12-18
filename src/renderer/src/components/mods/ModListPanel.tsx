@@ -30,7 +30,7 @@ interface Props {
 }
 
 /**
- * Liste des mods d'un serveur, commune aux pages Mods (Valheim, ARK) :
+ * Liste des mods d'un serveur, commune aux pages Mods des jeux :
  * recherche, compteur et réglages restent en place, seule la liste défile.
  */
 export default function ModListPanel({

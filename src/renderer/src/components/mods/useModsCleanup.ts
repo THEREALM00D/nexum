@@ -1,28 +1,35 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { ArkModsCleanup } from "@shared/types";
-import { useServer } from "../../../../../context/ServerContext";
-import { useNotification } from "../../../../../context/NotificationContext";
-import { useFormatSize } from "../../../../../hooks/useFormatSize";
-import { isStopped } from "../../../../../components/config/useConfigLoad";
-import {
-  appErrorMessage,
-  errorMessage,
-} from "../../../../../utils/appErrorMessage";
+import { useServer } from "../../context/ServerContext";
+import { useNotification } from "../../context/NotificationContext";
+import { useFormatSize } from "../../hooks/useFormatSize";
+import { isStopped } from "../config/useConfigLoad";
+import { appErrorMessage, errorMessage } from "../../utils/appErrorMessage";
+
+interface CleanupApi<Preview> {
+  /** Aperçu (tailles calculées par le main). */
+  preview: (serverId: string) => Promise<Preview>;
+  /** Suppression ; `freed` en octets. */
+  cleanup: (
+    serverId: string,
+  ) => Promise<{ success: boolean; freed?: number; error?: string }>;
+}
 
 /**
- * « Nettoyer le dossier des mods » : aperçu lu à l'ouverture du dialogue
- * (tailles calculées par le main), suppression serveur arrêté, puis
- * `onCleaned` (relecture de la liste).
+ * « Nettoyer le dossier des mods » : aperçu lu à l'ouverture du dialogue,
+ * suppression serveur arrêté, puis `onCleaned` (relecture de la liste).
  */
-export function useModsCleanup(onCleaned: () => Promise<void>) {
+export function useModsCleanup<Preview>(
+  api: CleanupApi<Preview>,
+  onCleaned: () => Promise<void>,
+) {
   const { t } = useTranslation();
   const { notify } = useNotification();
   const { state } = useServer();
   const formatSize = useFormatSize();
   const serverId = state.activeServerId;
   const [open, setOpen] = useState(false);
-  const [preview, setPreview] = useState<ArkModsCleanup | null>(null);
+  const [preview, setPreview] = useState<Preview | null>(null);
   const [cleaning, setCleaning] = useState(false);
 
   const show = async () => {
@@ -30,7 +37,7 @@ export function useModsCleanup(onCleaned: () => Promise<void>) {
     setPreview(null);
     setOpen(true);
     try {
-      setPreview(await window.api.arkMods.cleanupPreview(serverId));
+      setPreview(await api.preview(serverId));
     } catch (error) {
       setOpen(false);
       notify(errorMessage(t, error), "error");
@@ -41,13 +48,13 @@ export function useModsCleanup(onCleaned: () => Promise<void>) {
     if (!serverId) return;
     setCleaning(true);
     try {
-      const result = await window.api.arkMods.cleanup(serverId);
+      const result = await api.cleanup(serverId);
       if (!result.success) {
         notify(appErrorMessage(t, result.error), "error");
         return;
       }
       notify(
-        t("arkMods.cleanup.done", { size: formatSize(result.freed ?? 0) }),
+        t("modBrowse.cleanup.done", { size: formatSize(result.freed ?? 0) }),
         "success",
       );
       setOpen(false);

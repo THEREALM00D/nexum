@@ -27,17 +27,29 @@ The **Configuration** page edits `config.json`:
 | Network              | Game port (UDP 2001 by default), public port and address, query port (UDP 17777 by default)                           |
 | Advanced             | [Launch arguments](configuration.md#launch-arguments)                                                                 |
 
-**The server refuses to start on any invalid value** in `config.json` (unknown key, name over 100 characters, view distance out of range…). Nexum checks the same rules when you save and before every start, and tells you which value to fix. Before every save, the previous file is kept as `config.json.backup`. Keys Nexum doesn't manage (`mods`, `rcon`, `operating`…) are left untouched.
+**The server refuses to start on any invalid value** in `config.json` (unknown key, name over 100 characters, view distance out of range…). Nexum checks the same rules when you save and before every start, and tells you which value to fix. Before every save, the previous file is kept as `config.json.backup`. Keys this page doesn't manage (`mods`, `rcon`, `operating`…) are left untouched; mods are managed in the [Mods page](#mods).
 
 You can save while the server is running: the server doesn't rewrite `config.json`, the change applies on the next start.
 
-**Scenario**: pick one of the official scenarios in the list, or type the ID of a mod's scenario (`{GUID}Missions/name.conf`). Each scenario has its own save: going back to a scenario resumes where it was.
-
-**Mods**: Nexum doesn't manage Arma Reforger mods yet. Add them by hand to the `mods` list of `config.json`; Nexum keeps them when it saves. The server downloads them at startup into its `profile` folder.
+**Scenario**: pick one of the official scenarios in the list, or a scenario from an active mod (listed as `Scenario (Mod)` once the mod is in the [Mods page](#mods)), or type a scenario ID (`{GUID}Missions/name.conf`). Each scenario has its own save: going back to a scenario resumes where it was.
 
 **Admins**: players log in as admin by typing `#login <admin password>` in the game chat. The players in the **Admins** list (IdentityId or SteamID, one per line, 20 at most) are admins without the password.
 
 **Launch arguments**: Nexum always adds `-config` and `-profile`. The **Advanced** section offers the useful ones: `-maxFPS` (60, checked by default), `-logStats`, `-freezeCheck`, `-aiLimit`, `-aiPartialSim`, `-disableCrashReporter`.
+
+## Mods
+
+The **Mods** page manages the server's mods from the [Arma Reforger Workshop](https://reforger.armaplatform.com/workshop). Nexum writes the list in `config.json` (`mods`): **the server downloads the mods and their dependencies itself at every start**, into `profile\addons`, and updates them. Changes made while the server runs apply at the next start. Players don't install anything: the game downloads the server's mods when they join.
+
+- **Add** a mod with its ID (16 characters) or by pasting the address of its Workshop page. Nexum checks on the Workshop that it exists: an unknown ID prevents the server from starting (tested).
+- **Browse the Workshop** tab: search mods by name, sort them by popularity or newest, and click **Add**.
+- Each mod shows its author, size, the version the server downloaded and the number of scenarios it brings. Its **dependencies** (dependencies of dependencies included) are folded under it, with their total size: the server downloads them along with the mod, no need to add them.
+- **Version**: **Latest** (the server updates the mod at every start) or a pinned version. A pinned mod behind the Workshop shows a chip with the newer version. ⚠️ An old version may no longer work with the updated game: the server then refuses to start (tested with a mod whose scripts no longer compile). Choose **Latest** to get it back.
+- The switch **disables** a mod: Nexum removes it from `config.json` (the server ignores any other way of disabling it, tested) and keeps it in the list, with its version, to enable it again later.
+- The scenarios of active mods appear in the **Scenario** list of the Configuration page. ⚠️ If you disable or remove the mod the selected scenario comes from, the server refuses to start (tested): the page warns you.
+- A **Not on the Workshop** chip marks a mod that was removed from the Workshop: the server may refuse to start with it.
+
+The server keeps the files of a mod removed from the list: it's listed under **Downloaded by the server, not in the list**, at the bottom of the list, where you can add it back. **Clean the mods folder** (server stopped) deletes them and shows the space freed. Mods in the list (even disabled), their dependencies and the mods of another Nexum server installed in the same folder are never touched, nor the saves. Nexum reads the dependencies in the downloaded mods, so the cleanup also works offline. If a download is incomplete, they can't be read: that section stays hidden until the server has finished downloading the mod (start it once).
 
 ## Joining the server
 

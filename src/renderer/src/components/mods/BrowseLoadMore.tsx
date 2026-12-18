@@ -10,7 +10,7 @@ interface Props {
   onLoadMore: () => void;
 }
 
-// Sous la liste de Parcourir (mods Valheim et ARK) : compteur et bouton
+// Sous la liste de Parcourir (pages Mods) : compteur et bouton
 // « Charger plus ». Textes : components/mods/__i18n__ (clé modBrowse),
 // importés par les manifests des jeux.
 export default function BrowseLoadMore({

@@ -1,6 +1,10 @@
 import { ipcMain } from "electron/main";
 import type { IpcContext } from "../../../ipc/context";
-import type { ArmaReforgerConfigView } from "../../../../shared/types";
+import type {
+  ArmaReforgerConfigView,
+  ArmaReforgerModScenarioOption,
+} from "../../../../shared/types";
+import { readModEntries } from "../mods/modEntries";
 import { launchArgumentsToJson } from "../../../../shared/launchArgumentsConvert";
 import { launchArgumentsField } from "../../launchArgumentsField";
 import { readSettings, writeSettings } from "../configJson";
@@ -26,6 +30,23 @@ export function registerArmaReforgerHandlers(ctx: IpcContext): void {
       ctx.getArmaReforgerConfig().launchArguments,
     ),
   }));
+
+  // Scénarios des mods actifs (liste Scénario), gardés par la page Mods :
+  // aucun appel réseau à l'ouverture de la page Config.
+  ipcMain.handle(
+    "armareforgerconfig:modScenarios",
+    (): ArmaReforgerModScenarioOption[] => {
+      const serverPath = ctx.getActiveServerPath();
+      if (!serverPath) return [];
+      const { modScenarios } = ctx.getArmaReforgerConfig();
+      return readModEntries(serverPath).mods.flatMap(({ entry }) =>
+        (modScenarios[entry.modId] ?? []).map((scenario) => ({
+          ...scenario,
+          modName: entry.name || entry.modId,
+        })),
+      );
+    },
+  );
 
   ipcMain.handle(
     "armareforgerconfig:write",

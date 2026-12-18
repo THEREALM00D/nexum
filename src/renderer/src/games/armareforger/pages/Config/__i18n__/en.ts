@@ -3,7 +3,7 @@ export default {
     title: "Configuration",
     subtitle: "config.json + launch arguments",
     notice:
-      "Changes apply on the next server start. The server checks config.json at startup and refuses to start on any invalid value: Nexum checks the same rules before saving. Mods and the RCON console are kept as they are in the file.",
+      "Changes apply on the next server start. The server checks config.json at startup and refuses to start on any invalid value: Nexum checks the same rules before saving. Mods are managed in the Mods page; the RCON console is kept as it is in the file.",
     groups: {
       server: "Server",
       access: "Passwords and admins",
@@ -19,7 +19,7 @@ export default {
       scenarioId: {
         label: "Scenario",
         description:
-          "Map and game mode loaded by the server. Pick an official scenario, or type the ID of a mod's scenario ({GUID}Missions/name.conf). Each scenario keeps its own save.",
+          "Map and game mode loaded by the server. Pick an official scenario or one from an active mod (Mods page), or type a scenario ID ({GUID}Missions/name.conf). Each scenario keeps its own save.",
       },
       maxPlayers: {
         label: "Max players",

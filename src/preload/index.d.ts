@@ -34,6 +34,11 @@ import type {
   EnshroudedSettings,
   EnshroudedUserGroup,
   ArmaReforgerConfigView,
+  ArmaReforgerModScenarioOption,
+  ArmaReforgerModsState,
+  ArmaReforgerModSearchParams,
+  ArmaReforgerModSearchPage,
+  ArmaReforgerModsCleanup,
   ArkSettings,
   ArkCopyPreview,
   ArkCopyRequest,
@@ -479,6 +484,45 @@ interface API {
     write: (
       view: ArmaReforgerConfigView,
     ) => Promise<{ success: boolean; error?: string }>;
+    /** Scénarios des mods actifs, gardés par la page Mods (sans réseau). */
+    modScenarios: () => Promise<ArmaReforgerModScenarioOption[]>;
+  };
+  /** Mods du Workshop d'Arma Reforger (game.mods de config.json + désactivés). */
+  armareforgermods: {
+    /** `retryWorkshop` : réessayer tout de suite un Workshop injoignable. */
+    list: (
+      serverId: string,
+      retryWorkshop: boolean,
+    ) => Promise<ArmaReforgerModsState>;
+    /** `input` : ID de 16 caractères ou lien du Workshop. */
+    add: (
+      serverId: string,
+      input: string,
+    ) => Promise<{ success: boolean; error?: string }>;
+    remove: (
+      serverId: string,
+      modId: string,
+    ) => Promise<{ success: boolean; error?: string }>;
+    setEnabled: (
+      serverId: string,
+      modId: string,
+      enabled: boolean,
+    ) => Promise<{ success: boolean; error?: string }>;
+    /** `null` = toujours la dernière version. */
+    setVersion: (
+      serverId: string,
+      modId: string,
+      version: string | null,
+    ) => Promise<{ success: boolean; error?: string }>;
+    search: (
+      params: ArmaReforgerModSearchParams,
+      offset: number,
+    ) => Promise<ArmaReforgerModSearchPage>;
+    cleanupPreview: (serverId: string) => Promise<ArmaReforgerModsCleanup>;
+    /** Serveur arrêté seulement ; `freed` en octets. */
+    cleanup: (
+      serverId: string,
+    ) => Promise<{ success: boolean; freed?: number; error?: string }>;
   };
   arkconfig: {
     read: () => Promise<ArkSettings>;

@@ -26,6 +26,7 @@ Application Windows gratuite et open source pour héberger des serveurs dédiés
 - **Éditeur de configuration** visuel pour chaque jeu (presets de difficulté Palworld, modificateurs de monde Valheim, tous les réglages et listes Game.ini d'ARK: Survival Ascended)
 - **Mods Valheim** : parcourir, installer et mettre à jour depuis **Thunderstore et Hexium**, dépendances automatiques, import de profils r2modman/Gale, éditeur de configs BepInEx, mods dépréciés signalés
 - **Mods ARK: Survival Ascended** : recherche CurseForge dans l'app ou ajout par ID de projet, ordre de chargement, activation ; le serveur les télécharge et les met à jour lui-même, cartes moddées prises en charge
+- **Mods Arma Reforger** : recherche dans le Workshop depuis l'app ou ajout par ID ou lien, dépendances affichées, versions épinglées, activation, scénarios des mods dans la liste des scénarios ; le serveur les télécharge et les met à jour lui-même
 - **Suivi des joueurs** : historique, temps de jeu, sessions (Palworld natif, Valheim via Odin-Eye) ; kick / ban / unban sur Palworld
 - **Firewall Windows** : règles créées automatiquement + règles personnalisées
 - **Sauvegardes** automatiques planifiées avec rotation

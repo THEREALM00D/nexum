@@ -17,7 +17,7 @@ interface Options<Item, Params> {
 }
 
 /**
- * Liste paginée de l'onglet Parcourir (mods Valheim et ARK) : filtres,
+ * Liste paginée de l'onglet Parcourir (pages Mods) : filtres,
  * pages chargées, « Charger plus ». Le jeu décrit ses filtres (`Params`) et
  * sa façon de lire une page ; le premier chargement est à lancer avec `load`.
  */

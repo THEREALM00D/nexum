@@ -3,7 +3,7 @@ export default {
     title: "Configuration",
     subtitle: "config.json + arguments de lancement",
     notice:
-      "Les modifications s'appliquent au prochain démarrage du serveur. Le serveur vérifie config.json au démarrage et refuse de démarrer à la moindre valeur invalide : Nexum applique les mêmes règles avant d'enregistrer. Les mods et la console RCON restent tels quels dans le fichier.",
+      "Les modifications s'appliquent au prochain démarrage du serveur. Le serveur vérifie config.json au démarrage et refuse de démarrer à la moindre valeur invalide : Nexum applique les mêmes règles avant d'enregistrer. Les mods se gèrent dans la page Mods ; la console RCON reste telle quelle dans le fichier.",
     groups: {
       server: "Serveur",
       access: "Mots de passe et admins",
@@ -20,7 +20,7 @@ export default {
       scenarioId: {
         label: "Scénario",
         description:
-          "Carte et mode de jeu chargés par le serveur. Choisissez un scénario officiel, ou tapez l'ID du scénario d'un mod ({GUID}Missions/nom.conf). Chaque scénario garde sa propre sauvegarde.",
+          "Carte et mode de jeu chargés par le serveur. Choisissez un scénario officiel ou celui d'un mod actif (page Mods), ou tapez l'ID d'un scénario ({GUID}Missions/nom.conf). Chaque scénario garde sa propre sauvegarde.",
       },
       maxPlayers: {
         label: "Joueurs max",

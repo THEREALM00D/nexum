@@ -1,0 +1,88 @@
+import { useState } from "react";
+import { Stack, Tab, Tabs } from "@mui/material";
+import { useTranslation } from "react-i18next";
+import PageHeader from "../../../../components/common/PageHeader";
+import DismissibleHint from "../../../../components/common/DismissibleHint";
+import ModCountTab from "../../../../components/mods/ModCountTab";
+import { useServer } from "../../../../context/ServerContext";
+import { isStopped } from "../../../../components/config/useConfigLoad";
+import { useArmaReforgerMods } from "./hooks/useArmaReforgerMods";
+import { useArmaReforgerModBrowser } from "./hooks/useArmaReforgerModBrowser";
+import ModsNotices from "./components/ModsNotices";
+import ModListTab from "./components/ModListTab";
+import ModBrowser from "./components/ModBrowser";
+
+type ModsTab = "list" | "browse";
+
+/**
+ * Mods du Workshop du serveur : `game.mods` de config.json (plus les mods
+ * désactivés, gardés par Nexum), téléchargés et mis à jour par le serveur
+ * lui-même à chaque démarrage, et recherche du Workshop (onglet Parcourir).
+ */
+export default function ArmaReforgerMods() {
+  const { t } = useTranslation();
+  const { state } = useServer();
+  const mods = useArmaReforgerMods();
+  const [tab, setTab] = useState<ModsTab>("list");
+  // Première recherche au premier affichage de Parcourir, pas avant.
+  const [browseOpened, setBrowseOpened] = useState(false);
+  const browser = useArmaReforgerModBrowser(browseOpened);
+  const listedIds = new Set((mods.data?.mods ?? []).map((mod) => mod.modId));
+
+  return (
+    <Stack spacing={3} sx={{ height: "100%" }}>
+      <PageHeader
+        title={t("armaReforgerMods.title")}
+        subtitle={t("armaReforgerMods.subtitle")}
+      />
+
+      <DismissibleHint
+        storageKey="armaReforgerMods.hintHidden"
+        text={t("armaReforgerMods.hint")}
+        showLabel={t("armaReforgerMods.hintShow")}
+        hideLabel={t("armaReforgerMods.hintHide")}
+      />
+
+      <ModsNotices
+        running={!isStopped(state.status)}
+        workshopIncomplete={mods.data?.workshopIncomplete === true}
+        missingScenario={mods.data?.missingScenario ?? null}
+        disabled={mods.busy}
+        onRetry={() => void mods.retry()}
+      />
+
+      <Tabs
+        value={tab}
+        onChange={(_, value: ModsTab) => {
+          setTab(value);
+          if (value === "browse") setBrowseOpened(true);
+        }}
+        textColor="primary"
+        indicatorColor="primary"
+        sx={{ borderBottom: 1, borderColor: "divider" }}
+      >
+        <Tab
+          value="list"
+          label={
+            <ModCountTab
+              label={t("armaReforgerMods.tabs.list")}
+              count={mods.data?.mods.length ?? 0}
+            />
+          }
+        />
+        <Tab value="browse" label={t("armaReforgerMods.tabs.browse")} />
+      </Tabs>
+
+      {tab === "list" ? (
+        <ModListTab mods={mods} />
+      ) : (
+        <ModBrowser
+          browser={browser}
+          listedIds={listedIds}
+          disabled={mods.busy}
+          onAdd={(id) => void mods.add(id)}
+        />
+      )}
+    </Stack>
+  );
+}
