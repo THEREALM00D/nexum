@@ -33,6 +33,8 @@ export const DEFAULT_ENSHROUDED_CONFIG: EnshroudedLaunchConfig = {
 // serveur calcule autant d'images que le processeur le permet.
 export const DEFAULT_ARMA_REFORGER_CONFIG: ArmaReforgerLaunchConfig = {
   launchArguments: { known: { maxFPS: "60" }, custom: [] },
+  disabledMods: [],
+  modScenarios: {},
 };
 
 export const DEFAULT_BACKUP: BackupConfig = {

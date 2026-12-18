@@ -10,7 +10,7 @@ import RefreshIcon from "@mui/icons-material/Refresh";
 import { useTranslation } from "react-i18next";
 import type { ArkServerApiInfo, ArkServerApiPlugin } from "@shared/types";
 import { formatDate } from "../../../../../../utils/format";
-import { ARK_CHIP_SX } from "../../../../components/chipSx";
+import { ROW_CHIP_SX } from "../../../../../../theme";
 
 const STATE_COLORS = {
   loaded: "success",
@@ -35,7 +35,7 @@ function PluginState({ plugin }: { plugin: ArkServerApiPlugin }) {
           ? "filled"
           : "outlined"
       }
-      sx={{ ...ARK_CHIP_SX, display: "flex", ml: "auto" }}
+      sx={{ ...ROW_CHIP_SX, display: "flex", ml: "auto" }}
     />
   );
 }

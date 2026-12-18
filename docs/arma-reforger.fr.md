@@ -27,17 +27,29 @@ La page **Configuration** modifie `config.json` :
 | Réseau                  | Port de jeu (UDP 2001 par défaut), port et adresse publics, port de requête (UDP 17777 par défaut)                               |
 | Avancé                  | [Arguments de lancement](configuration.fr.md#arguments-de-lancement)                                                             |
 
-**Le serveur refuse de démarrer à la moindre valeur invalide** dans `config.json` (clé inconnue, nom de plus de 100 caractères, distance de vue hors limites…). Nexum applique les mêmes règles à l'enregistrement et avant chaque démarrage, et vous dit quelle valeur corriger. Avant chaque enregistrement, le fichier précédent est gardé sous `config.json.backup`. Les clés que Nexum ne gère pas (`mods`, `rcon`, `operating`…) restent telles quelles.
+**Le serveur refuse de démarrer à la moindre valeur invalide** dans `config.json` (clé inconnue, nom de plus de 100 caractères, distance de vue hors limites…). Nexum applique les mêmes règles à l'enregistrement et avant chaque démarrage, et vous dit quelle valeur corriger. Avant chaque enregistrement, le fichier précédent est gardé sous `config.json.backup`. Les clés que cette page ne gère pas (`mods`, `rcon`, `operating`…) restent telles quelles ; les mods se gèrent dans la [page Mods](#mods).
 
 Vous pouvez enregistrer serveur lancé : le serveur ne réécrit pas `config.json`, la modification s'applique au prochain démarrage.
 
-**Scénario** : choisissez un scénario officiel dans la liste, ou tapez l'ID du scénario d'un mod (`{GUID}Missions/nom.conf`). Chaque scénario a sa propre sauvegarde : revenir à un scénario reprend la partie là où elle en était.
-
-**Mods** : Nexum ne gère pas encore les mods d'Arma Reforger. Ajoutez-les à la main dans la liste `mods` de `config.json` ; Nexum les garde quand il enregistre. Le serveur les télécharge au démarrage dans son dossier `profile`.
+**Scénario** : choisissez un scénario officiel dans la liste, ou celui d'un mod actif (affiché `Scénario (Mod)` une fois le mod dans la [page Mods](#mods)), ou tapez l'ID d'un scénario (`{GUID}Missions/nom.conf`). Chaque scénario a sa propre sauvegarde : revenir à un scénario reprend la partie là où elle en était.
 
 **Admins** : un joueur devient admin en tapant `#login <mot de passe admin>` dans le chat du jeu. Les joueurs de la liste **Admins** (IdentityId ou SteamID, un par ligne, 20 au plus) sont admins sans mot de passe.
 
 **Arguments de lancement** : Nexum ajoute toujours `-config` et `-profile`. La section **Avancé** propose les arguments utiles : `-maxFPS` (60, coché par défaut), `-logStats`, `-freezeCheck`, `-aiLimit`, `-aiPartialSim`, `-disableCrashReporter`.
+
+## Mods
+
+La page **Mods** gère les mods du serveur, venus du [Workshop d'Arma Reforger](https://reforger.armaplatform.com/workshop). Nexum écrit la liste dans `config.json` (`mods`) : **le serveur télécharge lui-même les mods et leurs dépendances à chaque démarrage**, dans `profile\addons`, et les met à jour. Les changements faits serveur lancé s'appliquent au prochain démarrage. Les joueurs n'installent rien : le jeu télécharge les mods du serveur quand ils le rejoignent.
+
+- **Ajouter** un mod par son ID (16 caractères) ou en collant l'adresse de sa page du Workshop. Nexum vérifie sur le Workshop qu'il existe : un ID inconnu empêche le serveur de démarrer (vérifié).
+- Onglet **Parcourir le Workshop** : rechercher des mods par nom, les trier par popularité ou du plus récent, et cliquer sur **Ajouter**.
+- Chaque mod affiche son auteur, sa taille, la version téléchargée par le serveur et le nombre de scénarios qu'il apporte. Ses **dépendances** (dépendances des dépendances comprises) sont repliées dessous, avec leur taille totale : le serveur les télécharge avec le mod, inutile de les ajouter.
+- **Version** : **Dernière** (le serveur met le mod à jour à chaque démarrage) ou une version épinglée. Un mod épinglé en retard sur le Workshop affiche une puce avec la version plus récente. ⚠️ Une ancienne version peut ne plus marcher avec le jeu à jour : le serveur refuse alors de démarrer (vérifié avec un mod dont les scripts ne compilent plus). Choisissez **Dernière** pour repartir.
+- L'interrupteur **désactive** un mod : Nexum le retire de `config.json` (le serveur ignore toute autre façon de le désactiver, vérifié) et le garde dans la liste, avec sa version, pour le réactiver plus tard.
+- Les scénarios des mods actifs apparaissent dans la liste **Scénario** de la page Configuration. ⚠️ Si vous désactivez ou retirez le mod dont vient le scénario choisi, le serveur refuse de démarrer (vérifié) : la page vous prévient.
+- Une puce **Absent du Workshop** signale un mod retiré du Workshop : le serveur peut refuser de démarrer avec lui.
+
+Le serveur garde les fichiers d'un mod retiré de la liste : il apparaît sous **Téléchargés par le serveur, pas dans la liste**, en bas de la liste, d'où vous pouvez le rajouter. **Nettoyer le dossier des mods** (serveur arrêté) les supprime et affiche la place libérée. Les mods de la liste (même désactivés), leurs dépendances et les mods d'un autre serveur Nexum installé dans le même dossier ne sont jamais touchés, ni les sauvegardes. Nexum lit les dépendances dans les mods téléchargés : le nettoyage marche aussi hors ligne. Si un téléchargement est incomplet, elles sont illisibles : cette section reste masquée jusqu'à ce que le serveur ait fini de télécharger le mod (démarrez-le une fois).
 
 ## Rejoindre le serveur
 

@@ -1,15 +1,40 @@
-import type { FieldGroup } from "../../../../components/config/types";
+import type { ArmaReforgerModScenarioOption } from "@shared/types";
+import type {
+  FieldGroup,
+  SelectOption,
+} from "../../../../components/config/types";
 import {
   ARMA_REFORGER_LIMITS as LIMITS,
   ARMA_REFORGER_SCENARIOS,
 } from "@shared/armaReforgerConfig";
 
-// Scénarios officiels sous le nom du jeu (non traduit). Un scénario de mod
-// se tape par son ID (`ComboInput`) ; le main vérifie le format.
-const SCENARIO_OPTIONS = ARMA_REFORGER_SCENARIOS.map((scenario) => ({
-  value: scenario.id,
-  label: scenario.name,
-}));
+// Scénarios officiels sous le nom du jeu (non traduit), puis ceux des mods
+// actifs (page Mods), « Nom (Mod) ». Un autre scénario se tape par son ID
+// (`ComboInput`) ; le main vérifie le format.
+const OFFICIAL_SCENARIOS: SelectOption[] = ARMA_REFORGER_SCENARIOS.map(
+  (scenario) => ({ value: scenario.id, label: scenario.name }),
+);
+
+// `ComboInput` retrouve la valeur par le libellé : deux scénarios du même
+// nom dans un mod sont distingués par leur fichier (« Missions/….conf »).
+function scenarioOptions(
+  modScenarios: ArmaReforgerModScenarioOption[],
+): SelectOption[] {
+  const labels = new Map(
+    OFFICIAL_SCENARIOS.map((option) => [option.value, option.label]),
+  );
+  const usedLabels = new Set(labels.values());
+  for (const { id, name, modName } of modScenarios) {
+    if (labels.has(id)) continue;
+    const label = `${name} (${modName})`;
+    const unique = usedLabels.has(label)
+      ? `${label} — ${id.replace(/^\{[^}]*\}/, "")}`
+      : label;
+    labels.set(id, unique);
+    usedLabels.add(unique);
+  }
+  return [...labels].map(([value, label]) => ({ value, label }));
+}
 
 const distance = (range: { min: number; max: number }) => ({
   type: "number" as const,
@@ -18,7 +43,9 @@ const distance = (range: { min: number; max: number }) => ({
   step: 100,
 });
 
-export const FIELD_GROUPS: FieldGroup[] = [
+export const fieldGroups = (
+  modScenarios: ArmaReforgerModScenarioOption[],
+): FieldGroup[] => [
   {
     labelKey: "armaReforgerConfig.groups.server",
     fields: [
@@ -26,7 +53,7 @@ export const FIELD_GROUPS: FieldGroup[] = [
       {
         key: "scenarioId",
         type: "combo",
-        options: SCENARIO_OPTIONS,
+        options: scenarioOptions(modScenarios),
         required: true,
       },
       {

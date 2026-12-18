@@ -696,6 +696,14 @@ export type AppErrorCode =
   | "ARMA_REFORGER_NAME_INVALID"
   | "ARMA_REFORGER_ADDRESS_INVALID"
   | "ARMA_REFORGER_VIEW_DISTANCE_INVALID"
+  | "ARMA_REFORGER_MOD_ID_INVALID"
+  | "ARMA_REFORGER_MOD_NOT_FOUND"
+  | "ARMA_REFORGER_MOD_DUPLICATE"
+  | "ARMA_REFORGER_MOD_VERSION_INVALID"
+  | "ARMA_REFORGER_WORKSHOP_UNREADABLE"
+  | "ARMA_REFORGER_MODS_SERVER_RUNNING"
+  | "ARMA_REFORGER_MODS_DEPENDENCIES_UNKNOWN"
+  | "ARMA_REFORGER_MODS_CLEAN_FAILED"
   // Changer de PC
   | "TRANSFER_FILE_INVALID"
   | "TRANSFER_FILE_TOO_NEW"
@@ -1208,6 +1216,13 @@ export interface EnshroudedUserGroup {
 // arguments ; `-config` et `-profile` sont toujours ajoutés par Nexum.
 export interface ArmaReforgerLaunchConfig {
   launchArguments: LaunchArguments;
+  /** Mods désactivés : retirés de config.json (le serveur ignore un champ
+   * `enabled`, vérifié), gardés ici tels qu'ils y étaient (clés inconnues
+   * comprises) pour être réactivés. */
+  disabledMods: Record<string, unknown>[];
+  /** Scénarios des mods (Workshop), par ID de mod : liste Scénario de la
+   * page Config. */
+  modScenarios: Record<string, ArmaReforgerModScenario[]>;
 }
 
 /**
@@ -1242,6 +1257,116 @@ export interface ArmaReforgerSettings {
  * (JSON) de la config de lancement.
  */
 export type ArmaReforgerConfigView = Record<string, string | number | boolean>;
+
+// --- Mods Arma Reforger ---
+// Workshop de Bohemia : pas d'API documentée, Nexum lit le JSON des pages
+// publiques (src/main/games/armareforger/CLAUDE.md).
+
+/** Entrée de `game.mods` (config.json). Sans `version` : la dernière. */
+export interface ArmaReforgerModEntry {
+  /** GUID du Workshop, 16 caractères hexadécimaux en majuscules. */
+  modId: string;
+  name: string;
+  version?: string;
+}
+
+export interface ArmaReforgerModScenario {
+  /** Valeur de `scenarioId` ({GUID}Missions/….conf). */
+  id: string;
+  name: string;
+}
+
+/** Scénario d'un mod de la liste, proposé par la page Config. */
+export interface ArmaReforgerModScenarioOption extends ArmaReforgerModScenario {
+  modName: string;
+}
+
+export interface ArmaReforgerModDependency {
+  id: string;
+  name: string;
+  version: string;
+  /** Octets. */
+  size: number;
+}
+
+/** Fiche d'un mod sur le Workshop. */
+export interface ArmaReforgerWorkshopMod {
+  id: string;
+  name: string;
+  summary: string;
+  author: string;
+  /** Version courante. */
+  version: string;
+  size: number;
+  previewUrl: string | null;
+  /** Versions publiées, de la plus récente à la plus ancienne. */
+  versions: string[];
+  /** Toutes les dépendances (liste à plat), téléchargées par le serveur. */
+  dependencies: ArmaReforgerModDependency[];
+  scenarios: ArmaReforgerModScenario[];
+}
+
+export interface ArmaReforgerListedMod {
+  modId: string;
+  name: string;
+  /** Version épinglée, null = la dernière. */
+  version: string | null;
+  enabled: boolean;
+  /** null : Workshop injoignable ou mod introuvable. */
+  workshop: ArmaReforgerWorkshopMod | null;
+  /** Le Workshop a répondu que ce mod n'existe pas (ou plus). */
+  notOnWorkshop: boolean;
+  /** Version présente dans profile\addons, null si pas encore téléchargé. */
+  downloadedVersion: string | null;
+}
+
+/** Mod présent dans profile\addons (ServerData.json). */
+export interface ArmaReforgerDownloadedMod {
+  id: string;
+  name: string;
+  version: string;
+  size: number;
+}
+
+export interface ArmaReforgerModsState {
+  mods: ArmaReforgerListedMod[];
+  /** Téléchargés mais ni dans la liste ni dépendance d'un mod de la liste. */
+  downloadedNotListed: ArmaReforgerDownloadedMod[];
+  /** Fiche d'au moins un mod illisible (réseau, page changée). */
+  workshopIncomplete: boolean;
+  /** Scénario choisi qu'aucun mod actif ne fournit : le serveur refuserait
+   * de démarrer. null si tout va bien ou si on ne peut pas le savoir. */
+  missingScenario: string | null;
+}
+
+export type ArmaReforgerModSort = "popularity" | "newest";
+
+export interface ArmaReforgerModSearchParams {
+  search: string;
+  sort: ArmaReforgerModSort;
+}
+
+/** Ligne de la recherche du Workshop (sans dépendances ni versions). */
+export interface ArmaReforgerModSearchResult {
+  id: string;
+  name: string;
+  summary: string;
+  author: string;
+  version: string;
+  size: number;
+  previewUrl: string | null;
+  subscribers: number;
+}
+
+export interface ArmaReforgerModSearchPage {
+  mods: ArmaReforgerModSearchResult[];
+  total: number;
+}
+
+export interface ArmaReforgerModsCleanup {
+  mods: ArmaReforgerDownloadedMod[];
+  total: number;
+}
 
 // --- Mods Valheim ---
 // Registres de mods supportés — Hexium expose une API "compatible Thunderstore"

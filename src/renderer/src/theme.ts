@@ -81,6 +81,13 @@ export const ROW_DELETE_ICON_SX = {
   "&:hover, &.Mui-focusVisible": { color: "error.light" },
 } as const;
 
+/** Mini-puce d'une ligne de liste (mod Payant, Passif, À jour ; plugin Chargé…). */
+export const ROW_CHIP_SX = {
+  typography: "micro",
+  height: 18,
+  px: 0.5,
+} as const;
+
 const rem = (px: number) => `${px / 16}rem`;
 
 const DISPLAY_TEXT = {

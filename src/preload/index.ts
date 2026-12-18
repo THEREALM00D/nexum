@@ -577,6 +577,36 @@ const api = {
     read: () => ipcRenderer.invoke("armareforgerconfig:read"),
     write: (settings: Record<string, unknown>) =>
       ipcRenderer.invoke("armareforgerconfig:write", settings),
+    modScenarios: () => ipcRenderer.invoke("armareforgerconfig:modScenarios"),
+  },
+  // Mods du Workshop d'un serveur Arma Reforger (serverId explicite)
+  armareforgermods: {
+    list: (serverId: string, retryWorkshop: boolean) =>
+      ipcRenderer.invoke("armareforgermods:list", serverId, retryWorkshop),
+    add: (serverId: string, input: string) =>
+      ipcRenderer.invoke("armareforgermods:add", serverId, input),
+    remove: (serverId: string, modId: string) =>
+      ipcRenderer.invoke("armareforgermods:remove", serverId, modId),
+    setEnabled: (serverId: string, modId: string, enabled: boolean) =>
+      ipcRenderer.invoke(
+        "armareforgermods:setEnabled",
+        serverId,
+        modId,
+        enabled,
+      ),
+    setVersion: (serverId: string, modId: string, version: string | null) =>
+      ipcRenderer.invoke(
+        "armareforgermods:setVersion",
+        serverId,
+        modId,
+        version,
+      ),
+    search: (params: unknown, offset: number) =>
+      ipcRenderer.invoke("armareforgermods:search", params, offset),
+    cleanupPreview: (serverId: string) =>
+      ipcRenderer.invoke("armareforgermods:cleanupPreview", serverId),
+    cleanup: (serverId: string) =>
+      ipcRenderer.invoke("armareforgermods:cleanup", serverId),
   },
   // Changer de PC : export / import des réglages et d'un serveur
   transfer: {

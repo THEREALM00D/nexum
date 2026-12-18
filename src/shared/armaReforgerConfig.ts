@@ -144,3 +144,7 @@ export const ARMA_REFORGER_SCENARIOS: ArmaReforgerScenario[] = [
 
 /** Scénario d'un nouveau serveur : Conflict - Everon, le mode phare du jeu. */
 export const DEFAULT_ARMA_REFORGER_SCENARIO = ARMA_REFORGER_SCENARIOS[0].id;
+
+/** Workshop d'Arma Reforger : fiche d'un mod = `${URL}/${modId}`. */
+export const ARMA_REFORGER_WORKSHOP_URL =
+  "https://reforger.armaplatform.com/workshop";

@@ -1,5 +1,6 @@
 import { join } from "path";
-import { readdir, rm, stat } from "fs/promises";
+import { readdir, rm } from "fs/promises";
+import { folderSize } from "../../../utils/folderSize";
 
 // Mods téléchargés par le serveur (CFCore) : un dossier `<modId>_<fileId>`
 // par mod. Vérifié sur 14 installs : CFCore supprime lui-même l'ancienne
@@ -11,22 +12,6 @@ export const TEMP_FOLDER = ".temp";
 
 export const modsDir = (serverPath: string) =>
   join(serverPath, ...MODS_DIR, "83374");
-
-/** Taille d'un dossier (octets), 0 s'il est illisible. */
-export async function folderSize(path: string): Promise<number> {
-  try {
-    const entries = await readdir(path, { withFileTypes: true });
-    let total = 0;
-    for (const entry of entries) {
-      const child = join(path, entry.name);
-      if (entry.isDirectory()) total += await folderSize(child);
-      else if (entry.isFile()) total += (await stat(child)).size;
-    }
-    return total;
-  } catch {
-    return 0;
-  }
-}
 
 /** Dossiers de mods présents, par ID (noms des dossiers). Vide si absent. */
 export async function readModFolders(

@@ -19,7 +19,7 @@ export const CONFIG_JSON = "config.json";
 type FileSettings = ArmaReforgerSettings;
 
 // Fichier créé par Nexum : UTF-8 sans BOM, CRLF (Windows), 2 espaces.
-const NEW_FORMAT: NewJsonFormat = {
+export const NEW_FORMAT: NewJsonFormat = {
   format: { encoding: "utf8", eol: "\r\n" },
   indent: "  ",
 };

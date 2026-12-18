@@ -179,6 +179,20 @@ export const APP_ERRORS_EN: Record<AppErrorCode, string> = {
     "Invalid public address: leave it empty to detect it, or enter an IPv4 address or “local”.",
   ARMA_REFORGER_VIEW_DISTANCE_INVALID:
     "Invalid view distance: between {{min}} and {{max}} m.",
+  ARMA_REFORGER_MOD_ID_INVALID:
+    "“{{value}}” isn't a Workshop mod: enter its ID (16 characters, like 5965550F24A0C152) or the link to its page.",
+  ARMA_REFORGER_MOD_NOT_FOUND:
+    "No mod {{id}} on the Arma Reforger Workshop: the server wouldn't start with it.",
+  ARMA_REFORGER_MOD_DUPLICATE: "{{name}} is already in the list.",
+  ARMA_REFORGER_MOD_VERSION_INVALID:
+    "Version {{version}} isn't published on the Workshop: the server wouldn't start with it.",
+  ARMA_REFORGER_WORKSHOP_UNREADABLE:
+    "The Arma Reforger Workshop page couldn't be read (the site may have changed). Adding a mod by its ID still works.",
+  ARMA_REFORGER_MODS_SERVER_RUNNING:
+    "Stop the server first: it uses the downloaded mods.",
+  ARMA_REFORGER_MODS_DEPENDENCIES_UNKNOWN:
+    "Nexum can't read the dependencies of these downloaded mods: {{names}}. Their download may be incomplete: start the server once to finish it, then clean up.",
+  ARMA_REFORGER_MODS_CLEAN_FAILED: "Couldn't delete {{path}} ({{detail}}).",
   TRANSFER_FILE_INVALID:
     "This file isn't a valid Nexum export, or it has been edited.",
   TRANSFER_FILE_TOO_NEW:

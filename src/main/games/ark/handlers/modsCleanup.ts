@@ -5,9 +5,10 @@ import type { ArkModsCleanup } from "../../../../shared/types";
 import { appError } from "../../../utils/appError";
 import { lt, managerLine } from "../../../i18n/logStrings";
 import { readModLibrary } from "../mods/modLibrary";
-import { folderInUse, usedModIds } from "../mods/usedMods";
+import { folderSize } from "../../../utils/folderSize";
+import { folderInUse } from "../../../servers/sharedFolder";
+import { usedModIds } from "../mods/usedMods";
 import {
-  folderSize,
   modSize,
   modsDir,
   readModFolders,
@@ -96,7 +97,7 @@ export function registerArkModsCleanupHandlers(ctx: IpcContext): void {
         .logOutsideSession(
           [
             managerLine(
-              lt().arkModsCleaned(
+              lt().modsCleaned(
                 preview.mods.length,
                 preview.total / 1024 / 1024,
               ),

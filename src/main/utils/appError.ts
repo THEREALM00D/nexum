@@ -33,11 +33,15 @@ export function networkError(url: string | URL, err: unknown): AppError {
   } catch {
     // URL illisible : affichée telle quelle
   }
-  const e = err as NodeJS.ErrnoException | undefined;
-  return new AppError("NETWORK_ERROR", {
-    host,
-    detail: e?.code ?? e?.message ?? "",
-  });
+  const error = err as Error & { code?: unknown };
+  // ⚠️ `AbortSignal.timeout` : DOMException dont `code` est un nombre (23).
+  const detail =
+    error?.name === "TimeoutError"
+      ? "ETIMEDOUT"
+      : typeof error?.code === "string"
+        ? error.code
+        : (error?.message ?? "");
+  return new AppError("NETWORK_ERROR", { host, detail });
 }
 
 const MESSAGES: Record<AppLanguage, Record<AppErrorCode, string>> = {

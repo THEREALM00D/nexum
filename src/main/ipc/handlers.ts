@@ -61,6 +61,9 @@ import { registerDragonwildsHandlers } from "../games/dragonwilds/handlers/confi
 import { registerDragonwildsWorldHandlers } from "../games/dragonwilds/handlers/worlds";
 import { registerEnshroudedHandlers } from "../games/enshrouded/handlers/config";
 import { registerArmaReforgerHandlers } from "../games/armareforger/handlers/config";
+import { registerArmaReforgerModsHandlers } from "../games/armareforger/handlers/mods";
+import { registerArmaReforgerModChangesHandlers } from "../games/armareforger/handlers/modChanges";
+import { registerArmaReforgerModsCleanupHandlers } from "../games/armareforger/handlers/modsCleanup";
 import { registerArkHandlers } from "../games/ark/handlers/config";
 import { registerArkModsHandlers } from "../games/ark/handlers/mods";
 import { registerArkModsCleanupHandlers } from "../games/ark/handlers/modsCleanup";
@@ -446,6 +449,9 @@ export async function registerIpcHandlers(): Promise<IpcContext> {
   registerDragonwildsWorldHandlers(ctx);
   registerEnshroudedHandlers(ctx);
   registerArmaReforgerHandlers(ctx);
+  registerArmaReforgerModsHandlers(ctx);
+  registerArmaReforgerModChangesHandlers(ctx);
+  registerArmaReforgerModsCleanupHandlers(ctx);
   registerArkHandlers(ctx);
   registerArkModsHandlers(ctx);
   registerArkModsCleanupHandlers(ctx);

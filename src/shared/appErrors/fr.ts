@@ -187,6 +187,21 @@ export const APP_ERRORS_FR: Record<AppErrorCode, string> = {
     "Adresse publique invalide : laissez-la vide pour la détecter, ou saisissez une IPv4 ou « local ».",
   ARMA_REFORGER_VIEW_DISTANCE_INVALID:
     "Distance de vue invalide : entre {{min}} et {{max}} m.",
+  ARMA_REFORGER_MOD_ID_INVALID:
+    "« {{value}} » n'est pas un mod du Workshop : saisissez son ID (16 caractères, comme 5965550F24A0C152) ou le lien de sa page.",
+  ARMA_REFORGER_MOD_NOT_FOUND:
+    "Aucun mod {{id}} sur le Workshop d'Arma Reforger : le serveur ne démarrerait pas avec.",
+  ARMA_REFORGER_MOD_DUPLICATE: "{{name}} est déjà dans la liste.",
+  ARMA_REFORGER_MOD_VERSION_INVALID:
+    "La version {{version}} n'est pas publiée sur le Workshop : le serveur ne démarrerait pas avec.",
+  ARMA_REFORGER_WORKSHOP_UNREADABLE:
+    "La page du Workshop d'Arma Reforger est illisible (le site a peut-être changé). L'ajout d'un mod par son ID reste possible.",
+  ARMA_REFORGER_MODS_SERVER_RUNNING:
+    "Arrêtez d'abord le serveur : il utilise les mods téléchargés.",
+  ARMA_REFORGER_MODS_DEPENDENCIES_UNKNOWN:
+    "Nexum ne peut pas lire les dépendances de ces mods téléchargés : {{names}}. Leur téléchargement est peut-être incomplet : démarrez le serveur une fois pour le terminer, puis nettoyez.",
+  ARMA_REFORGER_MODS_CLEAN_FAILED:
+    "Impossible de supprimer {{path}} ({{detail}}).",
   TRANSFER_FILE_INVALID:
     "Ce fichier n'est pas un export Nexum valide, ou il a été modifié.",
   TRANSFER_FILE_TOO_NEW:

@@ -14,7 +14,7 @@ interface Props {
   fieldMaxWidth?: number;
 }
 
-// Recherche de l'onglet Parcourir (mods Valheim et ARK) : soumise à Entrée
+// Recherche de l'onglet Parcourir (pages Mods) : soumise à Entrée
 // ou au bouton, pas à la frappe (un appel réseau par recherche).
 export default function BrowseSearchField({
   value,

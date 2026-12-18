@@ -53,9 +53,16 @@ export default function ComboInput({
   // valeur que si elle change de l'extérieur (relecture du fichier).
   const [text, setText] = useState(() => labelOf(value));
   const [syncedValue, setSyncedValue] = useState(value);
+  const [syncedOptions, setSyncedOptions] = useState(options);
   if (value !== syncedValue) {
     setSyncedValue(value);
     if (valueOf(text) !== value) setText(labelOf(value));
+  }
+  // Options lues après coup (scénarios des mods d'Arma Reforger) : la valeur
+  // brute affichée prend son libellé, un texte tapé reste tel quel.
+  if (options !== syncedOptions) {
+    setSyncedOptions(options);
+    if (text === value) setText(labelOf(value));
   }
 
   return (
