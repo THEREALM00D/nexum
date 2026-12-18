@@ -579,6 +579,13 @@ const api = {
       ipcRenderer.invoke("armareforgerconfig:write", settings),
     modScenarios: () => ipcRenderer.invoke("armareforgerconfig:modScenarios"),
   },
+  // RCON d'un serveur Arma Reforger (liste des joueurs, serverId explicite)
+  armareforgerrcon: {
+    isEnabled: (serverId: string) =>
+      ipcRenderer.invoke("armareforgerrcon:isEnabled", serverId),
+    enable: (serverId: string) =>
+      ipcRenderer.invoke("armareforgerrcon:enable", serverId),
+  },
   // Mods du Workshop d'un serveur Arma Reforger (serverId explicite)
   armareforgermods: {
     list: (serverId: string, retryWorkshop: boolean) =>

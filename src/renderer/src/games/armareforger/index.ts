@@ -6,6 +6,7 @@ import Network from "./pages/Network/Network";
 import Backup from "./pages/Backup/Backup";
 import Schedule from "./pages/Schedule/Schedule";
 import Mods from "./pages/Mods/Mods";
+import Players from "../../components/players/Players";
 import dashboardFr from "./pages/Dashboard/__i18n__/fr";
 import dashboardEn from "./pages/Dashboard/__i18n__/en";
 import configFr from "./pages/Config/__i18n__/fr";
@@ -22,10 +23,13 @@ import configPageFr from "../../components/config/__i18n__/fr";
 import configPageEn from "../../components/config/__i18n__/en";
 import logsFr from "../../components/server/__i18n__/fr";
 import logsEn from "../../components/server/__i18n__/en";
+import playersFr from "../../components/players/__i18n__/fr";
+import playersEn from "../../components/players/__i18n__/en";
 import modBrowseFr from "../../components/mods/__i18n__/fr";
 import modBrowseEn from "../../components/mods/__i18n__/en";
 
-// Pas de page Joueurs pour l'instant (RCON BattlEye ou A2S à étudier).
+// Joueurs : `#players` en RCON BattlEye
+// (src/main/games/armareforger/ArmaReforgerRconClient.ts).
 // Mods : Workshop d'Arma Reforger, téléchargés par le serveur lui-même.
 // Mesuré sur une vraie install : ~2,1 Go de RAM au repos, 12 Go de
 // disque, plus la place des mods et des sauvegardes.
@@ -36,6 +40,7 @@ export const armaReforgerPlugin: GamePlugin = {
     "install",
     "config",
     "mods",
+    "players",
     "logs",
     "network",
     "backup",
@@ -45,6 +50,7 @@ export const armaReforgerPlugin: GamePlugin = {
     dashboard: Dashboard,
     config: Config,
     mods: Mods,
+    players: Players,
     logs: Logs,
     network: Network,
     backup: Backup,
@@ -63,6 +69,7 @@ export const armaReforgerPlugin: GamePlugin = {
       ...scheduleFr,
       ...modsFr,
       ...modBrowseFr,
+      ...playersFr,
     },
     en: {
       ...dashboardEn,
@@ -74,6 +81,7 @@ export const armaReforgerPlugin: GamePlugin = {
       ...scheduleEn,
       ...modsEn,
       ...modBrowseEn,
+      ...playersEn,
     },
   },
 };

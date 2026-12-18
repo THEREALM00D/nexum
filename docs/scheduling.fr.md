@@ -109,7 +109,7 @@ Le compte à rebours est annulé si le serveur est arrêté ou relancé à la ma
 
 **Enshrouded** n'a pas d'API non plus : impossible de prévenir les joueurs en jeu, mais il s'arrête proprement : Nexum lui envoie CTRL+Pause, le serveur sauvegarde le monde, puis redémarre.
 
-**Arma Reforger** : Nexum ne passe pas encore par sa console d'administration : impossible de prévenir les joueurs en jeu, mais il s'arrête proprement : Nexum lui envoie CTRL+Pause, le serveur sauvegarde la partie, puis redémarre.
+**Arma Reforger** : le jeu n'a pas de commande pour écrire aux joueurs, impossible donc de les prévenir, mais il s'arrête proprement : Nexum lui envoie CTRL+Pause, le serveur sauvegarde la partie, puis redémarre.
 
 **Astroneer** : Nexum n'utilise pas sa console d'administration, le redémarrage l'arrête donc à l'heure prévue, sans annonce en jeu ni sauvegarde préalable.
 

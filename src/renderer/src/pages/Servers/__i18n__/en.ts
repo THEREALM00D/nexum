@@ -142,7 +142,7 @@ export default {
         unknownPlayers: "players unknown",
         warnPlayers: "Warn players before stopping",
         warnHelper:
-          "Each server follows the announcements of its Schedule page (all at once), then they are stopped one by one. Without RCON or the REST API, the server stops without warning.",
+          "Each server follows the announcements of its Schedule page (all at once), then they are stopped one by one. A server with no command to message players, or with RCON or the REST API turned off, stops without warning.",
         cancel: "Cancel",
       },
       progress: {

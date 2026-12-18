@@ -54,7 +54,7 @@ Quand Nexum a redémarré le serveur de lui-même à cause d'une [option de surv
 
 Données en temps réel, rafraîchies toutes les 2 secondes. Le serveur d'abord :
 
-- **Joueurs connectés** (Palworld et Valheim, quand Nexum peut lire ce nombre)
+- **Joueurs connectés** (Palworld, Valheim, ARK: Survival Ascended et Arma Reforger, quand Nexum peut lire ce nombre)
 - **RAM du serveur** : mémoire utilisée par le serveur du jeu (quand il tourne)
 - **En ligne depuis** : temps écoulé depuis le démarrage du serveur du jeu, avec le prochain redémarrage planifié s'il y en a un
 
@@ -113,7 +113,7 @@ En bas du panel des joueurs :
 
 > Le User ID est visible dans les logs ou via la liste des bans Palworld (`Pal/Saved/SaveGames/{GUID}/banlist.txt`).
 
-Valheim affiche à la place un compteur de joueurs, voir [Suivi des joueurs Valheim](valheim-players.fr.md). ARK: Survival Ascended a la page Joueurs quand RCON est activé. Astroneer, Dragonwilds, Enshrouded et Arma Reforger n'ont pas de liste de joueurs dans Nexum.
+Valheim affiche à la place un compteur de joueurs, voir [Suivi des joueurs Valheim](valheim-players.fr.md). ARK: Survival Ascended et [Arma Reforger](arma-reforger.fr.md#joueurs) ont la page Joueurs quand RCON est activé. Astroneer, Dragonwilds et Enshrouded n'ont pas de liste de joueurs dans Nexum.
 
 ## Limitations (Palworld)
 

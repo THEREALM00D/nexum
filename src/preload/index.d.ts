@@ -488,6 +488,12 @@ interface API {
     /** Scénarios des mods actifs, gardés par la page Mods (sans réseau). */
     modScenarios: () => Promise<ArmaReforgerModScenarioOption[]>;
   };
+  /** Bloc `rcon` de config.json : liste des joueurs d'Arma Reforger. */
+  armareforgerrcon: {
+    isEnabled: (serverId: string) => Promise<boolean>;
+    /** Refusé serveur lancé ; pris en compte au prochain démarrage. */
+    enable: (serverId: string) => Promise<{ success: boolean; error?: string }>;
+  };
   /** Mods du Workshop d'Arma Reforger (game.mods de config.json + désactivés). */
   armareforgermods: {
     /** `retryWorkshop` : réessayer tout de suite un Workshop injoignable. */

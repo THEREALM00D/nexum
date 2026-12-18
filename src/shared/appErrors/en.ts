@@ -192,6 +192,10 @@ export const APP_ERRORS_EN: Record<AppErrorCode, string> = {
     "Stop the server first: it uses the downloaded mods.",
   ARMA_REFORGER_MODS_DEPENDENCIES_UNKNOWN:
     "Nexum can't read the dependencies of these downloaded mods: {{names}}. Their download may be incomplete: start the server once to finish it, then clean up.",
+  ARMA_REFORGER_RCON_INVALID:
+    "The rcon block of config.json has an invalid port or password. Fix it or remove it, then try again.",
+  ARMA_REFORGER_RCON_SERVER_RUNNING:
+    "Stop the server before enabling RCON: it only reads this setting when it starts.",
   ARMA_REFORGER_MODS_CLEAN_FAILED: "Couldn't delete {{path}} ({{detail}}).",
   TRANSFER_FILE_INVALID:
     "This file isn't a valid Nexum export, or it has been edited.",

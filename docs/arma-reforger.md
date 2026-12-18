@@ -64,11 +64,11 @@ Only the game port is needed to join. The query port (UDP 17777) answers Steam q
 
 ## Second server on the same PC
 
-Change the game port, the public port and the query port (for example 2002, 2002 and 17778). Nexum refuses to start a server whose port is already used by another running server (any game) and tells you which one.
+Change the game port, the public port and the query port (for example 2002, 2002 and 17778). Nexum refuses to start a server whose port is already used by another running server (any game) and tells you which one. If you copied the first server's folder and [RCON](#players) is on, also change `port` in the `rcon` block of `config.json` (for example 20000).
 
 ## Stopping and saves
 
-Stopping is **clean**: Nexum sends the server a CTRL+Break signal, the server saves the game and shuts down within a few seconds. The [scheduled restart](scheduling.md) works the same way, but players can't be warned in game (Nexum doesn't talk to the server's admin console yet).
+Stopping is **clean**: Nexum sends the server a CTRL+Break signal, the server saves the game and shuts down within a few seconds. The [scheduled restart](scheduling.md) works the same way, but players can't be warned in game (the game has no command to message them).
 
 The game saves itself about every 10 minutes and on shutdown, in `profile\profile\.save\game` (one folder per scenario), and resumes the game on its own at the next start. Nexum's [backups](backups.md) zip this folder. A backup made while the server runs contains the game's last save.
 
@@ -76,8 +76,18 @@ Good to know: a server started by Nexum stops when Nexum quits. Nexum asks first
 
 ## Logs
 
-The server writes its log to a new folder at every start (`profile\logs\logs_<date>\console.log`); Nexum follows this file and shows it on the **Logs** page, without the many technical lines the game writes while loading (engine, resources, scripts compiled, entity warnings) and the "Resource leaks" block written at shutdown. The session file and the export (**Copy**, **Save**) contain everything. When you copy or save a log for a bug report, the public IP and the Direct Join code are hidden.
+The server writes its log to a new folder at every start (`profile\logs\logs_<date>\console.log`); Nexum follows this file and shows it on the **Logs** page, without the many technical lines the game writes while loading (engine, resources, scripts compiled, entity warnings), the "Resource leaks" block written at shutdown, and the five `[RCON]` lines the server adds every time Nexum reads the player list. The session file and the export (**Copy**, **Save**) contain everything. When you copy or save a log for a bug report, the public IP, the Direct Join code and the players' IdentityIds are hidden.
 
 ## Players
 
-There is no player list in Nexum for Arma Reforger yet. Kicking and banning happen in game, by a logged-in admin.
+Nexum reads the player list through **RCON**, the server's remote admin console. It is off by default:
+
+1. Stop the server.
+2. On the Dashboard, click **Enable RCON**. Nexum adds an `rcon` block to `config.json`, with a random password.
+3. Start the server.
+
+The Dashboard then shows how many players are online, and the **Players** page keeps the history: name, playtime, sessions. The ID shown under each name is the player's IdentityId, the one to put in the **Admins** list. The server doesn't give the players' IP addresses. The list is read every 30 seconds: a shorter visit may not be counted.
+
+The access created by Nexum can only be reached from this PC and can only read the player list: there is no port to open. It uses UDP port 19999, or the next free one if another of your servers uses it. If `config.json` already has an `rcon` block with a password, Nexum uses it without changing it.
+
+Kicking and banning happen in game, by a logged-in admin.

@@ -27,7 +27,7 @@ When a `[Manager]` line reports an error, the message ends with its code in brac
 
 ## Hidden technical lines
 
-Some games write many lines that are only useful to their developers. For **Enshrouded**, Nexum hides them on screen (thread list, processor details, startup logo, "Session" block repeated every 30 seconds, statistics written at shutdown), and the usual Steam messages of a dedicated server written to the error output are no longer tagged `[ERR]`. For **ARK: Survival Ascended**, the debug lines of the game's analytics module are hidden the same way. For **Arma Reforger**, the technical lines written while loading (engine, resources, compiled scripts, entity warnings) and the "Resource leaks" block written at shutdown are hidden. The session file and the export (**Copy**, **Save as .txt**) always contain everything.
+Some games write many lines that are only useful to their developers. For **Enshrouded**, Nexum hides them on screen (thread list, processor details, startup logo, "Session" block repeated every 30 seconds, statistics written at shutdown), and the usual Steam messages of a dedicated server written to the error output are no longer tagged `[ERR]`. For **ARK: Survival Ascended**, the debug lines of the game's analytics module are hidden the same way. For **Arma Reforger**, the technical lines written while loading (engine, resources, compiled scripts, entity warnings), the "Resource leaks" block written at shutdown and the `[RCON]` lines of the player list reading are hidden. The session file and the export (**Copy**, **Save as .txt**) always contain everything.
 
 ## Known limitations
 
@@ -86,16 +86,16 @@ The whole log is exported, not just the last lines: when a server stops on its o
 
 **Personal data is hidden automatically** in the copied or saved log (not in the on-screen view):
 
-| Data                                                   | Becomes                                     |
-| ------------------------------------------------------ | ------------------------------------------- |
-| Public IP addresses                                    | `[IP]` (the port is kept, e.g. `[IP]:2456`) |
-| Steam IDs (every player who joined)                    | `[SteamID]`                                 |
-| Valheim crossplay join codes                           | `join code [hidden]`                        |
-| Server password (in the `[Manager] Args:` line)        | `[hidden]`                                  |
-| Windows user name (file paths, startup lines)          | `[user]`, e.g. `C:\Users\[user]\...`        |
-| PC name (Dragonwilds startup)                          | `[PC]`                                      |
-| Dragonwilds world password, its hash and the join code | `[hidden]`                                  |
-| 32-character IDs (Dragonwilds player IDs, world GUIDs) | `[ID]`                                      |
+| Data                                                                  | Becomes                                     |
+| --------------------------------------------------------------------- | ------------------------------------------- |
+| Public IP addresses                                                   | `[IP]` (the port is kept, e.g. `[IP]:2456`) |
+| Steam IDs (every player who joined)                                   | `[SteamID]`                                 |
+| Valheim crossplay join codes                                          | `join code [hidden]`                        |
+| Server password (in the `[Manager] Args:` line)                       | `[hidden]`                                  |
+| Windows user name (file paths, startup lines)                         | `[user]`, e.g. `C:\Users\[user]\...`        |
+| PC name (Dragonwilds startup)                                         | `[PC]`                                      |
+| Dragonwilds world password, its hash and the join code                | `[hidden]`                                  |
+| Dragonwilds player IDs, world GUIDs, Arma Reforger player IdentityIds | `[ID]`                                      |
 
 Local addresses (`127.0.0.1`, `0.0.0.0`, `192.168.x.x`, `10.x.x.x`, `172.16-31.x.x`) are kept: they don't identify anyone and help diagnose network issues. **Player names are kept**: remove them yourself if needed. Your Windows user name is hidden in paths under `Users` and in the lines where Dragonwilds and Valheim are known to write it, not everywhere in the log. If it contains a space and a path stops right after it, the part after the space stays. A version number with 4 parts (e.g. `1.0.0.0`) can look like an IP address and be hidden too.
 
