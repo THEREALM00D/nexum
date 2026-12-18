@@ -2,10 +2,11 @@ name: QA build
 
 # Exe portable « Nexum QA » de chaque PR : tourne à côté du Nexum installé,
 # sur une copie de ses données (src/main/startup/qaData.ts). Lien posté en
-# commentaire de la PR, mis à jour à chaque push. Pas une vérification
-# obligatoire : la PR peut être fusionnée pendant le build. Lancement manuel
-# (« Run workflow ») possible sur n'importe quelle branche, une fois ce fichier
-# sur main. Voir .github/CLAUDE.md.
+# commentaire de la PR avec le SHA256 et l'analyse VirusTotal de l'exe, mis à
+# jour à chaque push. Pas une vérification obligatoire : la PR peut être
+# fusionnée pendant le build. Lancement manuel (« Run workflow ») possible sur
+# n'importe quelle branche, une fois ce fichier sur main. Voir
+# .github/CLAUDE.md.
 on:
   pull_request:
     branches: [main]
@@ -13,8 +14,8 @@ on:
   workflow_dispatch:
 
 # Le job de build lance le code de la PR (yarn install, build) : lecture
-# seule. Le droit d'écrire le commentaire est réservé au job `comment`, qui
-# n'exécute rien de la PR.
+# seule. La clé VirusTotal est réservée au job `scan` et le droit d'écrire le
+# commentaire au job `comment`, qui n'exécutent rien de la PR.
 permissions:
   contents: read
 
@@ -117,11 +118,68 @@ jobs:
           QA_FILE: ${{ steps.qa.outputs.file }}
         run: echo "[$QA_FILE.zip]($ARTIFACT_URL) · \`$QA_LABEL\`" >> "$GITHUB_STEP_SUMMARY"
 
-  # Un seul commentaire par PR (repéré par son marqueur et son auteur, le bot),
-  # mis à jour à chaque build.
-  comment:
+  # L'exe n'est pas signé et Defender peut le bloquer : de quoi le vérifier
+  # avant de l'ouvrir. L'action rend le lien dès l'envoi, sans attendre le
+  # verdict. Un échec de VirusTotal ne fait pas échouer le job.
+  scan:
     needs: qa-build
-    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions: {}
+    env:
+      # Vide si le secret n'existe pas : l'étape VirusTotal est alors sautée
+      VT_API_KEY: ${{ secrets.VT_API_KEY }}
+    outputs:
+      sha256: ${{ steps.hash.outputs.sha256 }}
+      virustotal-url: ${{ steps.links.outputs.virustotal-url }}
+    steps:
+      # Durées limitées étape par étape : `comment` attend la fin de ce job.
+      - name: Download Nexum QA
+        timeout-minutes: 5
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.qa-build.outputs.file }}
+          path: qa
+
+      - name: Compute SHA256
+        id: hash
+        shell: bash
+        env:
+          QA_FILE: ${{ needs.qa-build.outputs.file }}
+        run: |
+          sha256=$(sha256sum "qa/$QA_FILE.exe" | cut -d ' ' -f 1)
+          echo "sha256=$sha256" >> "$GITHUB_OUTPUT"
+          echo "SHA256 of $QA_FILE.exe: \`$sha256\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: VirusTotal scan
+        id: virustotal
+        if: ${{ env.VT_API_KEY != '' }}
+        continue-on-error: true
+        timeout-minutes: 5
+        uses: crazy-max/ghaction-virustotal@f1336121fcf007c1be06694d681d6ed959ed2ac4 # v5.1.0
+        with:
+          vt_api_key: ${{ secrets.VT_API_KEY }}
+          files: qa/*.exe
+          summary: false
+
+      # Sortie de l'action : "fichier=url" (un seul fichier ici).
+      - name: Read the VirusTotal link
+        id: links
+        if: ${{ steps.virustotal.outputs.analysis != '' }}
+        env:
+          VT_ANALYSIS: ${{ steps.virustotal.outputs.analysis }}
+        run: |
+          url=${VT_ANALYSIS#*=}
+          echo "virustotal-url=$url" >> "$GITHUB_OUTPUT"
+          printf '\n[VirusTotal analysis](%s)\n' "$url" >> "$GITHUB_STEP_SUMMARY"
+
+  # Un seul commentaire par PR (repéré par son marqueur et son auteur, le bot),
+  # mis à jour à chaque build. Posté même si `scan` a échoué, sans la partie
+  # qui manque.
+  comment:
+    needs: [qa-build, scan]
+    if: >-
+      !cancelled() && needs.qa-build.result == 'success' &&
+      github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write
@@ -133,7 +191,24 @@ jobs:
           ARTIFACT_URL: ${{ needs.qa-build.outputs.artifact-url }}
           QA_LABEL: ${{ needs.qa-build.outputs.label }}
           QA_FILE: ${{ needs.qa-build.outputs.file }}
+          SHA256: ${{ needs.scan.outputs.sha256 }}
+          VIRUSTOTAL_URL: ${{ needs.scan.outputs.virustotal-url }}
         run: |
+          verify="**Verify your download**: the exe is not signed, so Microsoft Defender may flag it."
+          if [ -n "$VIRUSTOTAL_URL" ]; then
+            verify="$verify Check the [VirusTotal analysis]($VIRUSTOTAL_URL) before opening it (it can take a few minutes to complete)."
+          else
+            verify="$verify No VirusTotal analysis for this build."
+          fi
+          if [ -n "$SHA256" ]; then
+            verify="$verify
+
+          SHA256 of \`$QA_FILE.exe\` (PowerShell: \`Get-FileHash <file> -Algorithm SHA256\`):
+
+          \`\`\`
+          $SHA256
+          \`\`\`"
+          fi
           marker="<!-- nexum-qa-build -->"
           body="$marker
           ### Nexum QA build
@@ -141,6 +216,8 @@ jobs:
           **[Download $QA_FILE.zip]($ARTIFACT_URL)** · \`$QA_LABEL\` · kept 14 days, GitHub sign-in required
 
           A portable exe that runs next to the installed Nexum, on a copy of its data (settings, servers, logs; backups kept apart). **Quit Nexum first** and don't reopen it while the QA build runs (closing the QA window quits it): the QA build refuses to start next to Nexum (and Nexum versions that include this build refuse to open next to it). Game server folders and Windows firewall rules are the real ones.
+
+          $verify
 
           _Updated $(date -u '+%Y-%m-%d %H:%M UTC')._"
           comment_id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" --paginate --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id" | head -1)

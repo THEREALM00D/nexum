@@ -45,6 +45,7 @@ Plusieurs fonctions qui sortent ensemble en bêta (ex. #292, branche `feat/292-s
 - À chaque push sur une PR vers `main`, sauf PR de bots (Dependabot, release-please) et de forks (pas de secrets ni de droit de commenter). Pas une vérification obligatoire : on peut fusionner pendant le build (~6-8 min). `workflow_dispatch` sur une branche, mais ⚠️ « Run workflow » n'existe qu'une fois le fichier sur `main`.
 - Build de la **tête** de la PR (pas du commit de fusion) : le SHA de la puce est le sien. `NEXUM_QA_LABEL` (« PR #N · sha7 ») active le mode QA de l'app (`src/main/startup/qaBuild.ts`, voir « Build QA » dans `src/main/CLAUDE.md`). `electron-builder --win portable` avec `-c.appId=com.serverforge.app.qa` (⚠️ = `QA_APP_USER_MODEL_ID`), `productName` « Nexum QA », exe `nexum-qa`, version `<version>-qa.<run>` : jamais confondu avec l'app installée ni mis à jour par elle.
 - Artefact `nexum-qa-pr<N>` (zip, 14 jours, connexion GitHub requise). Un seul commentaire par PR, repéré par `<!-- nexum-qa-build -->` et mis à jour (`gh api` sur les commentaires d'issue, `pull-requests: write` suffit). Nom de branche passé par l'environnement, jamais interpolé.
+- Job `scan` : SHA256 et lien VirusTotal de l'exe dans le commentaire et le résumé du run (Defender bloque parfois ces exe non signés et tout neufs : `Wacatac.B!ml`, détection par apprentissage automatique). ⚠️ Job à part, sans checkout : le job de build exécute le code de la PR et ne doit jamais recevoir `VT_API_KEY`. Jamais bloquant : secret absent, VirusTotal en panne ou job en échec, le lien de téléchargement est posté quand même (`!cancelled()` sur `comment`). L'action rend le lien sans attendre le verdict : l'analyse peut être encore en cours au premier clic.
 
 ## Mises à jour d'ARK (`ark-update.yml`)
 
@@ -57,7 +58,7 @@ Plusieurs fonctions qui sortent ensemble en bêta (ex. #292, branche `feat/292-s
 
 ## Vérification des téléchargements et signature
 
-- Les exe ne sont **pas signés**. Avant publication, le workflow ajoute aux notes le **SHA256** de chaque `.exe` et, si le secret `VT_API_KEY` existe, les liens **VirusTotal** (`crazy-max/ghaction-virustotal`, `continue-on-error`).
+- Les exe ne sont **pas signés**. Avant publication, le workflow ajoute aux notes le **SHA256** de chaque `.exe` et, si le secret `VT_API_KEY` existe, les liens **VirusTotal** (`crazy-max/ghaction-virustotal`, `continue-on-error`). Même action pour les builds QA (voir plus haut), à garder sur la même version.
 - `docs/code-signing.md` (+ `.fr.md`) le dit explicitement. La phrase « Free code signing provided by SignPath.io, certificate by SignPath Foundation » n'y apparaît **qu'une fois la signature réellement en place**. Cette page contient les rôles de l'équipe et la **déclaration de confidentialité**, qui liste chaque connexion réseau de l'app : tout nouvel appel réseau doit y être ajouté. `package.json` → `author` alimente le champ éditeur de l'exe. Conditions SignPath : pas de double licence commerciale, MFA sur GitHub et SignPath, approbation manuelle de chaque signature.
 
 ## Annonce Discord (job `discord-notify` de `release.yml`)
