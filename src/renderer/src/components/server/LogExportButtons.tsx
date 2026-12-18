@@ -15,7 +15,8 @@ import { errorMessage } from "../../utils/appErrorMessage";
  * Tout le log est exporté (pas « les N dernières lignes ») : la cause d'un
  * arrêt est souvent au début, les dernières lignes ne montrent que la
  * fermeture. L'en-tête évite de devoir demander la version et le jeu.
- * IP publiques, SteamID et codes de connexion sont masqués (`redactLog`).
+ * IP publiques, SteamID, codes de connexion, noms d'utilisateur Windows et
+ * du PC sont masqués (`redactLog`).
  * `loadLog` fournit le texte complet (fichier de la session, sans la limite
  * d'affichage) : session en cours ou session terminée choisie.
  */
