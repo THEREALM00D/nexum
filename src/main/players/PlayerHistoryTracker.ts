@@ -8,14 +8,14 @@ const POLL_INTERVAL_MS = 30_000;
 // Valheim, ...) — chacun adapte ses propres champs à cette forme minimale.
 // `PalworldApiClient.getPlayers()` (PalPlayer[], plus de champs) et
 // `OdinEyeApiClient.getPlayers()` la satisfont toutes les deux structurellement.
-interface TrackedPlayer {
+export interface TrackedPlayer {
   userId: string;
   playerId: string;
   name: string;
   ip?: string;
 }
 
-interface PlayerApiClient {
+export interface PlayerApiClient {
   getPlayers(): Promise<{ players: TrackedPlayer[] }>;
 }
 

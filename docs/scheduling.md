@@ -109,7 +109,7 @@ The countdown is cancelled if the server is stopped or restarted by hand in the 
 
 **Enshrouded** has no API either, so players can't be warned in game, but it shuts down cleanly: Nexum sends it CTRL+Break, the server saves the world, then restarts.
 
-**Arma Reforger**: Nexum doesn't use its admin console yet, so players can't be warned in game, but it shuts down cleanly: Nexum sends it CTRL+Break, the server saves the game, then restarts.
+**Arma Reforger**: the game has no command to message players, so they can't be warned, but it shuts down cleanly: Nexum sends it CTRL+Break, the server saves the game, then restarts.
 
 **Astroneer**: Nexum doesn't use its admin console, so the restart stops it at the scheduled time, with no in-game warning or save beforehand.
 

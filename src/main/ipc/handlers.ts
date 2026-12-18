@@ -64,6 +64,10 @@ import { registerArmaReforgerHandlers } from "../games/armareforger/handlers/con
 import { registerArmaReforgerModsHandlers } from "../games/armareforger/handlers/mods";
 import { registerArmaReforgerModChangesHandlers } from "../games/armareforger/handlers/modChanges";
 import { registerArmaReforgerModsCleanupHandlers } from "../games/armareforger/handlers/modsCleanup";
+import { registerArmaReforgerRconHandlers } from "../games/armareforger/handlers/rcon";
+import { ArmaReforgerRconClient } from "../games/armareforger/ArmaReforgerRconClient";
+import { readRcon } from "../games/armareforger/rcon";
+import type { PlayerApiClient } from "../players/PlayerHistoryTracker";
 import { registerArkHandlers } from "../games/ark/handlers/config";
 import { registerArkModsHandlers } from "../games/ark/handlers/mods";
 import { registerArkModsCleanupHandlers } from "../games/ark/handlers/modsCleanup";
@@ -77,7 +81,6 @@ import {
   backupProfileAfterLeave,
   registerArkProfileHandlers,
 } from "../games/ark/handlers/profiles";
-import type { ArkRconClient } from "../games/ark/ArkRconClient";
 import { getGameStopConfig } from "../games/registry";
 import { autoStartServers } from "../server/startServer";
 import { registerCrashRestart } from "../server/crashRestart";
@@ -268,15 +271,14 @@ export async function registerIpcHandlers(): Promise<IpcContext> {
   };
 
   // Tracker d'historique : démarre par serveur quand son API de suivi joueurs
-  // est dispo (REST Palworld, plugin Odin-Eye pour Valheim, RCON pour ARK ;
-  // pas de source pour les autres), s'arrête sinon. Chaque serveur est suivi indépendamment
-  // (via son propre manager/path) pour ne pas mélanger les données quand
-  // plusieurs serveurs tournent en parallèle — pointer sur "le serveur actif"
-  // ferait dériver le tracker d'un serveur vers l'API d'un autre dès qu'on
-  // change l'actif.
+  // est dispo (REST Palworld, plugin Odin-Eye pour Valheim, RCON pour ARK et
+  // Arma Reforger ; pas de source pour les autres), s'arrête sinon. Chaque
+  // serveur est suivi indépendamment (via son propre manager/path) pour ne
+  // pas mélanger les données quand plusieurs serveurs tournent en parallèle :
+  // pointer sur "le serveur actif" ferait dériver le tracker d'un serveur vers
+  // l'API d'un autre dès qu'on change l'actif.
   const getApiClientForServer =
-    (serverId: string) =>
-    (): PalworldApiClient | OdinEyeApiClient | ArkRconClient | null => {
+    (serverId: string) => (): PlayerApiClient | null => {
       const mgr = serverManagers
         .entries()
         .find((e) => e.serverId === serverId)?.manager;
@@ -293,6 +295,10 @@ export async function registerIpcHandlers(): Promise<IpcContext> {
         // ListPlayers en RCON, seulement si RCON est activé dans l'INI.
         // `ctx` est créé plus bas, mais ce client n'est demandé qu'au suivi.
         return serverPath ? arkRconClient(ctx, serverId) : null;
+      }
+      if (gameType === "armareforger") {
+        const rcon = serverPath ? readRcon(serverPath) : null;
+        return rcon ? new ArmaReforgerRconClient(rcon) : null;
       }
       if (gameType !== "palworld") return null;
 
@@ -453,6 +459,7 @@ export async function registerIpcHandlers(): Promise<IpcContext> {
   registerArmaReforgerModsHandlers(ctx);
   registerArmaReforgerModChangesHandlers(ctx);
   registerArmaReforgerModsCleanupHandlers(ctx);
+  registerArmaReforgerRconHandlers(ctx);
   registerArkHandlers(ctx);
   registerArkModsHandlers(ctx);
   registerArkModsCleanupHandlers(ctx);

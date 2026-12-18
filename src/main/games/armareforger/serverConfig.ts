@@ -3,13 +3,8 @@ import { join } from "path";
 import type { ArmaReforgerLaunchConfig } from "../../../shared/types";
 import type { GamePort } from "../ports";
 import { launchArgumentTokens } from "../../../shared/launchArguments";
-import { asJsonObject } from "../../utils/jsonConfigFile";
-import {
-  DEFAULT_SETTINGS,
-  configJsonPath,
-  readConfigJson,
-  readSettings,
-} from "./configJson";
+import { DEFAULT_SETTINGS, configJsonPath, readSettings } from "./configJson";
+import { readRcon } from "./rcon";
 
 /** Dossier passé par `-profile` : logs, sauvegardes, mods téléchargés. */
 export const PROFILE_DIR = "profile";
@@ -20,17 +15,6 @@ function safeSettings(serverPath: string) {
     return readSettings(serverPath);
   } catch {
     return DEFAULT_SETTINGS;
-  }
-}
-
-/** Port RCON s'il est configuré (bloc `rcon` géré à la main), sinon null. */
-function rconPort(serverPath: string): number | null {
-  try {
-    const rcon = asJsonObject(readConfigJson(serverPath)?.data.rcon);
-    const port = Number(rcon.port);
-    return Number.isInteger(port) && port > 0 ? port : null;
-  } catch {
-    return null;
   }
 }
 
@@ -117,10 +101,10 @@ export const armaReforgerServerConfig = {
         forward: false,
       },
     ];
-    const rcon = rconPort(serverPath);
+    const rcon = readRcon(serverPath);
     if (rcon) {
       ports.push({
-        port: rcon,
+        port: rcon.port,
         protocol: "UDP",
         label: "rcon",
         forward: false,

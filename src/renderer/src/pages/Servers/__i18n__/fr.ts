@@ -145,7 +145,7 @@ export default {
         unknownPlayers: "joueurs inconnus",
         warnPlayers: "Prévenir les joueurs avant l'arrêt",
         warnHelper:
-          "Chaque serveur suit les annonces de sa page Planification (en même temps), puis ils sont arrêtés un par un. Sans RCON ni API REST, le serveur s'arrête sans prévenir.",
+          "Chaque serveur suit les annonces de sa page Planification (en même temps), puis ils sont arrêtés un par un. Un serveur sans commande pour écrire aux joueurs, ou dont le RCON ou l'API REST est désactivé, s'arrête sans prévenir.",
         cancel: "Annuler",
       },
       progress: {

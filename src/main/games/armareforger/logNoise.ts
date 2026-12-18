@@ -19,6 +19,10 @@ export const ARMA_REFORGER_LOG_NOISE: LogNoiseRules = {
     /^\s*SCRIPT\s+: (SCRIPT\s+: |Module: )/,
     /^\s*SCRIPT\s+\(W\): @"scripts\//,
     /^\s*INIT\s+: INIT\s+: Loading StringTable/,
+    // Liste des joueurs demandée par Nexum toutes les 30 s (5 lignes)
+    /^\s*BACKEND\s+: \[RCON\] 127\.0\.0\.1:\d+ Authorized as Client /,
+    /^\s*BACKEND\s+: \[RCON\] (\[CLIENT: \d+\] Received|Process) (Game |Protocol )?Command: (#players|@logout)\s*$/,
+    /^\s*BACKEND\s+: \[RCON\] Client \d+ logged out!/,
   ],
   blocks: [
     // Fuites de ressources listées à l'arrêt : une ligne par ressource

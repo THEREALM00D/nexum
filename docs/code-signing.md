@@ -37,6 +37,6 @@ It only connects to the following services, to provide the feature named next to
 | Arma Reforger Workshop (`reforger.armaplatform.com`, `ar-gcp-cdn.bistudio.com`) | When you open the Arma Reforger Mods page (and when the server's status changes while it is open), add a mod or pin a version there, or use its **Browse the Workshop** tab                                     | Show the name, image, versions, dependencies and scenarios of the mods in the list, check that an added mod or a pinned version exists, and search mods. Only mod IDs, or the search text and sort, are sent. |
 | ipify (`api.ipify.org`)                                                         | Only when you click **Show my public IP** on the Dashboard                                                                                                                                                      | Get your public IP address so you can share it with friends. ipify sees your IP address, as with any web request; nothing else is sent.                                                                       |
 
-Connections to `127.0.0.1` (the Palworld REST API, the Odin-Eye plugin, ARK's RCON) stay on your computer.
+Connections to `127.0.0.1` (the Palworld REST API, the Odin-Eye plugin, the RCON of ARK and Arma Reforger) stay on your computer.
 
 The game servers that Nexum starts are separate programs: their own network traffic is governed by each game's publisher. For example, an ARK server downloads its CurseForge mods itself when it starts, and an Arma Reforger server its Workshop mods.

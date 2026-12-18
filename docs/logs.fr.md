@@ -27,7 +27,7 @@ Quand une ligne `[Manager]` signale une erreur, le message se termine par son co
 
 ## Lignes techniques masquées
 
-Certains jeux écrivent beaucoup de lignes qui ne servent qu'à leurs développeurs. Pour **Enshrouded**, Nexum les masque à l'écran (liste des threads, description du processeur, logo du démarrage, bloc « Session » répété toutes les 30 secondes, statistiques écrites à l'arrêt), et les messages Steam habituels d'un serveur dédié écrits sur la sortie d'erreur ne sont plus marqués `[ERR]`. Pour **ARK: Survival Ascended**, les lignes de débogage du module de statistiques du jeu sont masquées de la même façon. Pour **Arma Reforger**, ce sont les lignes techniques écrites au chargement (moteur, ressources, scripts compilés, avertissements d'entités) et le bloc « Resource leaks » écrit à l'arrêt. Le fichier de la session et l'export (**Copier**, **Enregistrer en .txt**) contiennent toujours tout.
+Certains jeux écrivent beaucoup de lignes qui ne servent qu'à leurs développeurs. Pour **Enshrouded**, Nexum les masque à l'écran (liste des threads, description du processeur, logo du démarrage, bloc « Session » répété toutes les 30 secondes, statistiques écrites à l'arrêt), et les messages Steam habituels d'un serveur dédié écrits sur la sortie d'erreur ne sont plus marqués `[ERR]`. Pour **ARK: Survival Ascended**, les lignes de débogage du module de statistiques du jeu sont masquées de la même façon. Pour **Arma Reforger**, ce sont les lignes techniques écrites au chargement (moteur, ressources, scripts compilés, avertissements d'entités), le bloc « Resource leaks » écrit à l'arrêt et les lignes `[RCON]` de la lecture de la liste des joueurs. Le fichier de la session et l'export (**Copier**, **Enregistrer en .txt**) contiennent toujours tout.
 
 ## Limitations à connaître
 
@@ -86,16 +86,16 @@ Tout le log est exporté, pas seulement les dernières lignes : quand un serveur
 
 **Les données personnelles sont masquées automatiquement** dans le log copié ou enregistré (pas dans l'affichage à l'écran) :
 
-| Donnée                                                                                | Devient                                        |
-| ------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| Adresses IP publiques                                                                 | `[IP]` (le port est conservé, ex. `[IP]:2456`) |
-| Identifiants Steam (de chaque joueur déjà connecté)                                   | `[SteamID]`                                    |
-| Codes de connexion crossplay Valheim                                                  | `join code [hidden]`                           |
-| Mot de passe du serveur (ligne `[Manager] Arguments :`)                               | `[hidden]`                                     |
-| Nom d'utilisateur Windows (chemins, lignes de démarrage)                              | `[user]`, ex. `C:\Users\[user]\...`            |
-| Nom du PC (démarrage de Dragonwilds)                                                  | `[PC]`                                         |
-| Mot de passe du monde Dragonwilds, son empreinte et le code de connexion              | `[hidden]`                                     |
-| Identifiants de 32 caractères (identifiants des joueurs Dragonwilds, GUID des mondes) | `[ID]`                                         |
+| Donnée                                                                                      | Devient                                        |
+| ------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| Adresses IP publiques                                                                       | `[IP]` (le port est conservé, ex. `[IP]:2456`) |
+| Identifiants Steam (de chaque joueur déjà connecté)                                         | `[SteamID]`                                    |
+| Codes de connexion crossplay Valheim                                                        | `join code [hidden]`                           |
+| Mot de passe du serveur (ligne `[Manager] Arguments :`)                                     | `[hidden]`                                     |
+| Nom d'utilisateur Windows (chemins, lignes de démarrage)                                    | `[user]`, ex. `C:\Users\[user]\...`            |
+| Nom du PC (démarrage de Dragonwilds)                                                        | `[PC]`                                         |
+| Mot de passe du monde Dragonwilds, son empreinte et le code de connexion                    | `[hidden]`                                     |
+| Identifiants des joueurs Dragonwilds, GUID des mondes, IdentityId des joueurs Arma Reforger | `[ID]`                                         |
 
 Les adresses locales (`127.0.0.1`, `0.0.0.0`, `192.168.x.x`, `10.x.x.x`, `172.16-31.x.x`) sont conservées : elles n'identifient personne et aident à diagnostiquer les problèmes réseau. **Les noms des joueurs sont conservés** : retirez-les vous-même au besoin. Votre nom d'utilisateur Windows est masqué dans les chemins sous `Users` et dans les lignes où Dragonwilds et Valheim l'écrivent, pas partout dans le log. S'il contient un espace et qu'un chemin s'arrête juste après lui, la partie après l'espace reste. Un numéro de version en 4 parties (ex. `1.0.0.0`) peut ressembler à une adresse IP et être masqué aussi.
 

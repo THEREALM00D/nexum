@@ -15,6 +15,9 @@ const JOIN_CODE = /(join code:? )([A-Za-z0-9]+)/gi;
 // Identifiants de 32 caractères hexadécimaux : EOS ID des joueurs et du
 // propriétaire (Dragonwilds), GUID des mondes et des sessions.
 const HEX_ID = /\b[0-9a-f]{32}\b/gi;
+// IdentityId d'un joueur d'Arma Reforger (UUID avec tirets), écrit à chaque
+// connexion.
+const IDENTITY_ID = /\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b/gi;
 // Dragonwilds écrit le mot de passe du monde en clair
 // (`Dedicated Server WorldPassword: x`, `Password[x]`), en base64 dans le
 // paramètre `?p=` des demandes de connexion (`Login request: ?p=…` puis
@@ -75,6 +78,7 @@ export function redactLog(text: string): string {
     .replace(SERVER_STEAM_ID, "$1[SteamID]")
     .replace(JOIN_CODE, "$1[hidden]")
     .replace(HEX_ID, "[ID]")
+    .replace(IDENTITY_ID, "[ID]")
     .replace(WINDOWS_USER, "$1[user]")
     .replace(USER_LINE, "$1[user]")
     .replace(COMPUTER_LINE, "$1[PC]");

@@ -65,7 +65,7 @@ An update is skipped (and the row says why) for a server installed through the *
 
 ### Players online
 
-Before stopping or restarting servers, Nexum checks who is connected. If at least one player is online, a confirmation lists each running server with its players ("players unknown" for a game where Nexum can't count them: Enshrouded, Astroneer, RuneScape: Dragonwilds, Arma Reforger, Valheim without [Odin-Eye](valheim-players.md), Palworld without the REST API, ARK without RCON).
+Before stopping or restarting servers, Nexum checks who is connected. If at least one player is online, a confirmation lists each running server with its players ("players unknown" for a game where Nexum can't count them: Enshrouded, Astroneer, RuneScape: Dragonwilds, Valheim without [Odin-Eye](valheim-players.md), Palworld without the REST API, ARK and Arma Reforger without RCON).
 
 **Warn players before stopping** (on by default): every server that can talk to its players (Palworld with the REST API, ARK with RCON) sends the announcements of its **Schedule** page **at the same time**, 30, 15… 1 minutes before by default. Then the servers are stopped one by one, each with its last announcement just before. The other games stop without warning.
 

@@ -65,7 +65,7 @@ La mise à jour est sautée (la ligne dit pourquoi) pour un serveur installé vi
 
 ### Joueurs connectés
 
-Avant d'arrêter ou de redémarrer des serveurs, Nexum regarde qui est connecté. S'il y a au moins un joueur, une confirmation liste chaque serveur en ligne avec ses joueurs (« joueurs inconnus » pour un jeu où Nexum ne sait pas les compter : Enshrouded, Astroneer, RuneScape: Dragonwilds, Arma Reforger, Valheim sans [Odin-Eye](valheim-players.fr.md), Palworld sans l'API REST, ARK sans RCON).
+Avant d'arrêter ou de redémarrer des serveurs, Nexum regarde qui est connecté. S'il y a au moins un joueur, une confirmation liste chaque serveur en ligne avec ses joueurs (« joueurs inconnus » pour un jeu où Nexum ne sait pas les compter : Enshrouded, Astroneer, RuneScape: Dragonwilds, Valheim sans [Odin-Eye](valheim-players.fr.md), Palworld sans l'API REST, ARK et Arma Reforger sans RCON).
 
 **Prévenir les joueurs avant l'arrêt** (coché par défaut) : chaque serveur qui sait parler à ses joueurs (Palworld avec l'API REST, ARK avec RCON) envoie les annonces de sa page **Planification** **en même temps**, 30, 15… 1 minutes avant par défaut. Puis les serveurs sont arrêtés un par un, chacun avec sa dernière annonce juste avant. Les autres jeux s'arrêtent sans prévenir.
 

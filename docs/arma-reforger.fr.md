@@ -64,11 +64,11 @@ Seul le port de jeu sert à rejoindre. Le port de requête (UDP 17777) répond a
 
 ## Deuxième serveur sur le même PC
 
-Changez le port de jeu, le port public et le port de requête (par exemple 2002, 2002 et 17778). Nexum refuse de démarrer un serveur dont le port est déjà pris par un autre serveur lancé (quel que soit le jeu) et vous dit lequel.
+Changez le port de jeu, le port public et le port de requête (par exemple 2002, 2002 et 17778). Nexum refuse de démarrer un serveur dont le port est déjà pris par un autre serveur lancé (quel que soit le jeu) et vous dit lequel. Si vous avez copié le dossier du premier serveur et que [RCON](#joueurs) est activé, changez aussi `port` dans le bloc `rcon` de `config.json` (par exemple 20000).
 
 ## Arrêt et sauvegardes
 
-L'arrêt est **propre** : Nexum envoie au serveur un signal CTRL+Pause, le serveur sauvegarde la partie et s'arrête en quelques secondes. Le [redémarrage planifié](scheduling.fr.md) fonctionne de la même façon, mais les joueurs ne peuvent pas être prévenus en jeu (Nexum ne communique pas encore avec la console d'administration du serveur).
+L'arrêt est **propre** : Nexum envoie au serveur un signal CTRL+Pause, le serveur sauvegarde la partie et s'arrête en quelques secondes. Le [redémarrage planifié](scheduling.fr.md) fonctionne de la même façon, mais les joueurs ne peuvent pas être prévenus en jeu (le jeu n'a pas de commande pour leur écrire).
 
 Le jeu sauvegarde de lui-même environ toutes les 10 minutes et à l'arrêt, dans `profile\profile\.save\game` (un dossier par scénario), et reprend la partie tout seul au démarrage suivant. Les [sauvegardes](backups.fr.md) de Nexum zippent ce dossier. Une sauvegarde faite serveur lancé contient la dernière sauvegarde du jeu.
 
@@ -76,8 +76,18 @@ Le jeu sauvegarde de lui-même environ toutes les 10 minutes et à l'arrêt, dan
 
 ## Logs
 
-Le serveur écrit son log dans un nouveau dossier à chaque démarrage (`profile\logs\logs_<date>\console.log`) ; Nexum suit ce fichier et l'affiche dans la page **Logs**, sans les nombreuses lignes techniques que le jeu écrit au chargement (moteur, ressources, scripts compilés, avertissements d'entités) ni le bloc « Resource leaks » écrit à l'arrêt. Le fichier de session et l'export (**Copier**, **Enregistrer**) contiennent tout. Quand vous copiez ou enregistrez un log pour signaler un bug, l'IP publique et le code « Direct Join » sont masqués.
+Le serveur écrit son log dans un nouveau dossier à chaque démarrage (`profile\logs\logs_<date>\console.log`) ; Nexum suit ce fichier et l'affiche dans la page **Logs**, sans les nombreuses lignes techniques que le jeu écrit au chargement (moteur, ressources, scripts compilés, avertissements d'entités) ni le bloc « Resource leaks » écrit à l'arrêt, ni les cinq lignes `[RCON]` que le serveur ajoute chaque fois que Nexum lit la liste des joueurs. Le fichier de session et l'export (**Copier**, **Enregistrer**) contiennent tout. Quand vous copiez ou enregistrez un log pour signaler un bug, l'IP publique, le code « Direct Join » et l'IdentityId des joueurs sont masqués.
 
 ## Joueurs
 
-Nexum n'a pas encore de liste des joueurs pour Arma Reforger. L'expulsion et le bannissement se font en jeu, par un admin connecté.
+Nexum lit la liste des joueurs par **RCON**, la console d'administration à distance du serveur. Elle est désactivée par défaut :
+
+1. Arrêtez le serveur.
+2. Sur le Dashboard, cliquez sur **Activer RCON**. Nexum ajoute un bloc `rcon` à `config.json`, avec un mot de passe aléatoire.
+3. Démarrez le serveur.
+
+Le Dashboard affiche alors le nombre de joueurs connectés, et la page **Joueurs** garde l'historique : nom, temps de jeu, sessions. L'identifiant affiché sous chaque nom est l'IdentityId du joueur, celui à mettre dans la liste **Admins**. Le serveur ne donne pas l'adresse IP des joueurs. La liste est lue toutes les 30 secondes : un passage plus court peut ne pas être compté.
+
+L'accès créé par Nexum n'est joignable que depuis ce PC et ne permet que de lire la liste des joueurs : il n'y a aucun port à ouvrir. Il utilise le port UDP 19999, ou le suivant libre si un autre de vos serveurs l'utilise. Si `config.json` a déjà un bloc `rcon` avec un mot de passe, Nexum s'en sert sans le modifier.
+
+L'expulsion et le bannissement se font en jeu, par un admin connecté.

@@ -54,7 +54,7 @@ When Nexum restarted the server by itself because of a [watch option](servers.md
 
 Real-time data, refreshed every 2 seconds. The server comes first:
 
-- **Players online** (Palworld and Valheim, when Nexum can read the number)
+- **Players online** (Palworld, Valheim, ARK: Survival Ascended and Arma Reforger, when Nexum can read the number)
 - **Server RAM**: memory used by the game server (while it is running)
 - **Online for**: time elapsed since the game server started, with the next scheduled restart if one is set
 
@@ -113,7 +113,7 @@ At the bottom of the players panel:
 
 > The User ID is visible in the logs or via Palworld's ban list (`Pal/Saved/SaveGames/{GUID}/banlist.txt`).
 
-Valheim shows a player count instead, see [Valheim player tracking](valheim-players.md). ARK: Survival Ascended has the Players page when RCON is on. Astroneer, Dragonwilds, Enshrouded and Arma Reforger have no player list in Nexum.
+Valheim shows a player count instead, see [Valheim player tracking](valheim-players.md). ARK: Survival Ascended and [Arma Reforger](arma-reforger.md#players) have the Players page when RCON is on. Astroneer, Dragonwilds and Enshrouded have no player list in Nexum.
 
 ## Limitations (Palworld)
 
