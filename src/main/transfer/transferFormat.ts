@@ -8,7 +8,12 @@ import { DEFAULT_SERVER_CONFIG } from "../servers/ServerConfigStore";
 import { GAME_TYPES } from "../games/registry";
 import { sanitizeArkLaunch } from "../games/ark/launchConfig";
 import { withRestartDefaults } from "../servers/restartDefaults";
+import {
+  launchArgumentsPatch,
+  mergeGameConfigs,
+} from "../servers/launchArgumentsMigration";
 import { AppError } from "../utils/appError";
+import { isRecord as isObj } from "../utils/isRecord";
 import { CPU_PRIORITIES } from "../../shared/processTuning";
 import { sanitizeArkProfileBackup } from "../../shared/arkProfiles";
 import { sanitizeConfigBackup } from "../../shared/configBackup";
@@ -34,8 +39,6 @@ export interface TransferServerEntry {
 }
 
 type Obj = Record<string, unknown>;
-const isObj = (value: unknown): value is Obj =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
 
 const invalid = () => new AppError("TRANSFER_FILE_INVALID");
 
@@ -81,10 +84,17 @@ export function parseServerEntry(raw: unknown): TransferServerEntry {
     throw invalid();
   if (!GAME_TYPES.includes(server.gameType as Server["gameType"]))
     throw invalid();
-  const picked = {
+  const filtered = {
     ...DEFAULT_SERVER_CONFIG,
     ...pickLike(DEFAULT_SERVER_CONFIG as unknown as Obj, raw.config),
   } as ServerConfig;
+  // ⚠️ pickLike vide `launchArguments.known` (défaut {}) et jette les anciens
+  // champs (`customArgs`…) : les arguments bruts passent par leur propre
+  // migration et validation (mergeGameConfigs → sanitizeLaunchArguments).
+  const picked: ServerConfig = {
+    ...filtered,
+    ...mergeGameConfigs(filtered, launchArgumentsPatch(raw.config)),
+  };
   // La carte ARK finit dans un chemin (dossier du monde) et dans la ligne de
   // commande : valeurs hors format remplacées par celles par défaut.
   // ⚠️ pickLike vide un dictionnaire dont le défaut est {} (aucune clé à

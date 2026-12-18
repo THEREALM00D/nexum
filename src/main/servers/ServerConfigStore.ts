@@ -72,7 +72,7 @@ export class ServerConfigStore {
   update(serverId: string, patch: Partial<ServerConfig>): ServerConfig {
     const current = this.get(serverId);
     const next: ServerConfig = {
-      // Anciens champs d'arguments (import d'une archive) migrés.
+      // Anciens champs d'arguments encore enregistrés migrés.
       ...mergeGameConfigs(current, patch),
       backup: { ...current.backup, ...patch.backup },
       restart: withRestartDefaults(patch.restart, current.restart),
