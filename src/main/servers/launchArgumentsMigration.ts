@@ -5,6 +5,7 @@ import type {
 } from "../../shared/types";
 import { sanitizeLaunchArguments } from "../../shared/launchArguments";
 import { launchArgumentsFromText } from "../../shared/launchArgumentsConvert";
+import { isRecord } from "../utils/isRecord";
 
 // Anciens champs (texte libre `customArgs`, cases Palworld) remplacés par
 // `launchArguments` : encore présents dans les configs enregistrées, les
@@ -96,4 +97,34 @@ export function mergeGameConfigs(
     };
   }
   return merged as GameConfigs;
+}
+
+const LAUNCH_ARGUMENT_FIELDS: (keyof LegacyLaunchFields)[] = [
+  "launchArguments",
+  "customArgs",
+  "publicLobby",
+  "performanceFlags",
+];
+
+/**
+ * Champs d'arguments de chaque jeu d'une config lue dans un fichier (export
+ * « Changer de PC »), pour `mergeGameConfigs`. Rien d'autre n'est repris :
+ * le reste de la config passe par la validation de l'appelant.
+ */
+export function launchArgumentsPatch(
+  rawConfig: unknown,
+): Partial<ServerConfig> {
+  const source = isRecord(rawConfig) ? rawConfig : {};
+  const patch: Record<string, LegacyLaunchFields> = {};
+  for (const key of Object.keys(GAME_OF_CONFIG)) {
+    const part = source[key];
+    if (!isRecord(part)) continue;
+    patch[key] = Object.fromEntries(
+      LAUNCH_ARGUMENT_FIELDS.filter((field) => field in part).map((field) => [
+        field,
+        part[field],
+      ]),
+    );
+  }
+  return patch as Partial<ServerConfig>;
 }
