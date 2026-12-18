@@ -41,6 +41,7 @@ Options de dev utiles (à ne jamais laisser dans le code) : `NEXUM_DEV_AUTOSTART
 
 ## 4. Piloter et vérifier
 
+- **D'abord la puce de la barre de titre** : « Dev · données isolées ». Si elle affiche « Dev · données de l'app installée » (orange), fermer tout de suite : ce sont les vraies données. « Isolées » ne dit rien des dossiers de jeu : une copie des vraies données désigne toujours les vrais serveurs, et l'adoption y est active.
 - Cible CDP : `http://127.0.0.1:9333/json` → `webSocketDebuggerUrl` de la page `index.html`. Un petit script Node (`ws` ou `fetch` + WebSocket natif de Node 22) dans le scratchpad suffit : `Runtime.evaluate` pour lire le DOM, `Page.captureScreenshot` pour une capture.
 - **Taille d'écran de portable** sans toucher à la fenêtre : `Emulation.setDeviceMetricsOverride` (ex. 1366×768, 1920×1080 à 125-150 %).
 - **Skeletons** : forcer temporairement `window.__forceSkeleton` (lu dans `LoadingSkeleton`, à retirer avant le commit) et comparer positions et tailles chargé / skeleton. `window.api` est figé par `contextBridge` : impossible de le ralentir.

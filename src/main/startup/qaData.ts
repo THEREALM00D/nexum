@@ -128,7 +128,7 @@ function copyInstalledData(sourceDir: string, qaDir: string): void {
   writeFileSync(marker, QA_LABEL, "utf8");
 }
 
-const sameDir = (first: string, second: string): boolean =>
+export const sameDir = (first: string, second: string): boolean =>
   resolve(first).toLowerCase() === resolve(second).toLowerCase();
 
 /**

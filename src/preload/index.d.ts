@@ -15,6 +15,7 @@ import type {
   FirewallNamedRule,
   LaunchAtLoginState,
   CloseToTrayState,
+  DevInstance,
   UpdateCheckResult,
   VerifyFilesResult,
   GameUpdateNotice,
@@ -657,6 +658,8 @@ interface API {
   };
   app: {
     getVersion: () => Promise<string>;
+    /** Nexum lancé depuis les sources, sinon null (app installée, build QA). */
+    getDevInstance: () => Promise<DevInstance | null>;
     /** Cœurs logiques de ce PC. */
     getCpuCount: () => Promise<number>;
     getLaunchAtLogin: () => Promise<LaunchAtLoginState>;

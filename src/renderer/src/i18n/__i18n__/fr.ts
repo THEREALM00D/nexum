@@ -50,6 +50,12 @@ export default {
     close: "Fermer",
     qaBuild:
       "Build de test : réglages et serveurs copiés de Nexum, sauvegardes à part. Les dossiers des jeux et les règles du pare-feu Windows sont les vrais.",
+    devIsolated: "Dev · données isolées",
+    devIsolatedHint:
+      "Nexum lancé en mode développement, sur un dossier de données séparé : {{dir}}",
+    devInstalled: "Dev · données de l'app installée",
+    devInstalledHint:
+      "Nexum lancé en mode développement sur les données de l'app installée : ses vrais serveurs et réglages ({{dir}}). NEXUM_USER_DATA_DIR permet de choisir un autre dossier.",
   },
   serverControls: {
     startFailed: "Impossible de démarrer le serveur",

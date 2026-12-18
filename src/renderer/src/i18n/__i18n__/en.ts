@@ -50,6 +50,12 @@ export default {
     close: "Close",
     qaBuild:
       "Test build: settings and servers copied from Nexum, backups kept apart. Game folders and Windows firewall rules are the real ones.",
+    devIsolated: "Dev · isolated data",
+    devIsolatedHint:
+      "Nexum running in development mode, on a separate data folder: {{dir}}",
+    devInstalled: "Dev · installed app data",
+    devInstalledHint:
+      "Nexum running in development mode on the installed app's data: its real servers and settings ({{dir}}). Set NEXUM_USER_DATA_DIR to use another folder.",
   },
   serverControls: {
     startFailed: "Couldn't start the server",

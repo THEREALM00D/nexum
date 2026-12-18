@@ -19,6 +19,7 @@ import {
   getLaunchAtLogin,
   setLaunchAtLogin,
 } from "../../startup/launchAtLogin";
+import { getDevInstance } from "../../startup/devInstance";
 import { installDirConflict } from "../../utils/installDir";
 import {
   closeToTrayEnabled,
@@ -88,6 +89,7 @@ export function registerMiscHandlers(ctx: IpcContext): void {
 
   // App
   ipcMain.handle("app:getVersion", () => ctx.app.getVersion());
+  ipcMain.handle("app:getDevInstance", () => getDevInstance());
   // Cœurs logiques de ce PC (dialogue du serveur, section Processeur).
   ipcMain.handle("system:cpuCount", () => cpus().length);
   ipcMain.handle("app:getLaunchAtLogin", () => getLaunchAtLogin());
