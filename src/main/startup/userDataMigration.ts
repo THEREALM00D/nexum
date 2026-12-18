@@ -17,8 +17,8 @@ import { isQaBuild, QA_USER_DATA_DIR } from "./qaBuild";
 
 // Jusqu'à la 0.2.0, Electron nommait le dossier d'après le `name` du
 // package.json : `server-forge`. `ServerForge` reste en repli par sécurité.
-const LEGACY_USER_DATA_DIRS = ["server-forge", "ServerForge"];
-const USER_DATA_DIR = "Nexum";
+export const LEGACY_USER_DATA_DIRS = ["server-forge", "ServerForge"];
+export const USER_DATA_DIR = "Nexum";
 // Écrit dans l'ancien dossier juste avant le renommage (il voyage avec lui) :
 // tant qu'il existe, la réécriture des chemins n'est pas terminée.
 const MIGRATION_MARKER = ".migrated-from";

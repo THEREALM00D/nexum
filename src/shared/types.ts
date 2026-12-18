@@ -52,6 +52,14 @@ export interface LaunchAtLoginState {
 /** « Garder Nexum dans la zone de notification » : app installée seulement. */
 export type CloseToTrayState = LaunchAtLoginState;
 
+/** Nexum lancé depuis les sources (ni app installée, ni build QA). */
+export interface DevInstance {
+  /** Dossier de données ouvert. */
+  dataDir: string;
+  /** Ce dossier est celui de l'app installée : vrais serveurs et réglages. */
+  installedAppData: boolean;
+}
+
 // Configuration par-serveur (launch args, backup, restart) — stockée séparément
 // de `Server` pour garder le type Server simple et pouvoir hot-reload la config
 // sans toucher au serveur lui-même.
