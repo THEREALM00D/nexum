@@ -92,10 +92,12 @@ Tout le log est exporté, pas seulement les dernières lignes : quand un serveur
 | Identifiants Steam (de chaque joueur déjà connecté)                                   | `[SteamID]`                                    |
 | Codes de connexion crossplay Valheim                                                  | `join code [hidden]`                           |
 | Mot de passe du serveur (ligne `[Manager] Arguments :`)                               | `[hidden]`                                     |
+| Nom d'utilisateur Windows (chemins, lignes de démarrage)                              | `[user]`, ex. `C:\Users\[user]\...`            |
+| Nom du PC (démarrage de Dragonwilds)                                                  | `[PC]`                                         |
 | Mot de passe du monde Dragonwilds, son empreinte et le code de connexion              | `[hidden]`                                     |
 | Identifiants de 32 caractères (identifiants des joueurs Dragonwilds, GUID des mondes) | `[ID]`                                         |
 
-Les adresses locales (`127.0.0.1`, `0.0.0.0`, `192.168.x.x`, `10.x.x.x`, `172.16-31.x.x`) sont conservées : elles n'identifient personne et aident à diagnostiquer les problèmes réseau. **Les noms des joueurs sont conservés** : retirez-les vous-même au besoin. Un numéro de version en 4 parties (ex. `1.0.0.0`) peut ressembler à une adresse IP et être masqué aussi.
+Les adresses locales (`127.0.0.1`, `0.0.0.0`, `192.168.x.x`, `10.x.x.x`, `172.16-31.x.x`) sont conservées : elles n'identifient personne et aident à diagnostiquer les problèmes réseau. **Les noms des joueurs sont conservés** : retirez-les vous-même au besoin. Votre nom d'utilisateur Windows est masqué dans les chemins sous `Users` et dans les lignes où Dragonwilds et Valheim l'écrivent, pas partout dans le log. S'il contient un espace et qu'un chemin s'arrête juste après lui, la partie après l'espace reste. Un numéro de version en 4 parties (ex. `1.0.0.0`) peut ressembler à une adresse IP et être masqué aussi.
 
 ### Effacer
 

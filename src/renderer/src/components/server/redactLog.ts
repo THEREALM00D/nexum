@@ -1,8 +1,9 @@
 // Masque les données personnelles d'un log avant export (Copier / Enregistrer).
 // Beaucoup d'utilisateurs partagent le fichier tel quel : un log Valheim
 // contient l'IP publique du serveur plusieurs fois et le SteamID de chaque
-// joueur déjà connecté. Les marqueurs sont entre crochets plutôt qu'en `***`,
-// que Discord interprète comme du gras/italique.
+// joueur déjà connecté, et les chemins écrits par les jeux et par Nexum donnent
+// le nom d'utilisateur Windows. Les marqueurs sont entre crochets plutôt qu'en
+// `***`, que Discord interprète comme du gras/italique.
 
 const IPV4 =
   /\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b/g;
@@ -36,6 +37,21 @@ const ARK_SECRETS: RegExp[] = [
 // au format des SteamID64 de joueurs) à chaque démarrage.
 const SERVER_STEAM_ID = /(Server SteamId: )(\d+)/g;
 
+// Nom d'utilisateur Windows dans un chemin (`C:\Users\<nom>\…`, `C:/Users/…`,
+// `C:\\Users\\…` en JSON, `../../Users/…`). Suivi d'un séparateur, le nom peut
+// contenir des espaces ; en fin de chemin, il s'arrête au premier espace.
+// Seulement dans un chemin ou une ligne précise (ci-dessous) : un nom de
+// compte est souvent un mot courant (« admin », « serveur »), le masquer
+// partout rendrait le log illisible.
+// Dossiers `Public` et `Default` gardés : ils ne désignent personne.
+const WINDOWS_USER =
+  /([\\/]Users[\\/]+)(?!(?:Public|Default)(?![^\\/\s"']))(?:[^\\/:*?"<>|\r\n]+(?=[\\/])|[^\\/:*?"'<>|\s,;)\]]+)/gi;
+// Lignes fixes qui donnent le nom du compte ou du PC hors de tout chemin :
+// Dragonwilds (Unreal) à chaque démarrage, Valheim (Unity, `SymInit`).
+const USER_LINE =
+  /(LogInit: User: |symOptions: \d+, UserName: ')(.+?)(?='?$)/gm;
+const COMPUTER_LINE = /(LogInit: Computer: )(.+)/g;
+
 /**
  * Adresses gardées : boucle locale, « toutes interfaces » et réseaux privés
  * (192.168.x.x, 10.x.x.x, 172.16-31.x.x) n'identifient personne et aident au
@@ -58,7 +74,10 @@ export function redactLog(text: string): string {
     .replace(STEAM_ID, "[SteamID]")
     .replace(SERVER_STEAM_ID, "$1[SteamID]")
     .replace(JOIN_CODE, "$1[hidden]")
-    .replace(HEX_ID, "[ID]");
+    .replace(HEX_ID, "[ID]")
+    .replace(WINDOWS_USER, "$1[user]")
+    .replace(USER_LINE, "$1[user]")
+    .replace(COMPUTER_LINE, "$1[PC]");
   return [...DRAGONWILDS_SECRETS, ...ARK_SECRETS].reduce(
     (out, re) => out.replace(re, "$1[hidden]"),
     masked,
