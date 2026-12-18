@@ -170,6 +170,23 @@ export const APP_ERRORS_FR: Record<AppErrorCode, string> = {
     "Chaque groupe doit avoir un nom, et deux groupes ne peuvent pas porter le même.",
   ENSHROUDED_SLOTS_INVALID:
     "Nombre de places invalide : entre 1 et {{max}} joueurs, et les places réservées des groupes ne peuvent pas dépasser ce total.",
+  ARMA_REFORGER_CONFIG_INVALID:
+    "config.json est illisible ({{detail}}) : le serveur ne démarrerait pas. Corrigez-le, ou supprimez-le pour que Nexum en écrive un nouveau au prochain démarrage.",
+  ARMA_REFORGER_SCENARIO_INVALID:
+    "Scénario invalide : choisissez-en un dans la liste, ou saisissez un ID comme {ECC61978EDCC2B5A}Missions/23_Campaign.conf.",
+  ARMA_REFORGER_PLAYERS_INVALID:
+    "Nombre de joueurs invalide : entre 1 et {{max}}.",
+  ARMA_REFORGER_ADMIN_PASSWORD_INVALID:
+    "Le mot de passe admin ne peut pas contenir d'espace.",
+  ARMA_REFORGER_ADMIN_INVALID:
+    "Admin « {{value}} » invalide : saisissez un IdentityId (xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx) ou un SteamID (17 chiffres).",
+  ARMA_REFORGER_TOO_MANY_ADMINS: "Trop d'admins : {{max}} au plus.",
+  ARMA_REFORGER_NAME_INVALID:
+    "Le nom du serveur est obligatoire et ne peut pas dépasser {{max}} caractères.",
+  ARMA_REFORGER_ADDRESS_INVALID:
+    "Adresse publique invalide : laissez-la vide pour la détecter, ou saisissez une IPv4 ou « local ».",
+  ARMA_REFORGER_VIEW_DISTANCE_INVALID:
+    "Distance de vue invalide : entre {{min}} et {{max}} m.",
   TRANSFER_FILE_INVALID:
     "Ce fichier n'est pas un export Nexum valide, ou il a été modifié.",
   TRANSFER_FILE_TOO_NEW:

@@ -22,6 +22,7 @@ import type {
   DragonwildsLaunchConfig,
   EnshroudedLaunchConfig,
   ArkLaunchConfig,
+  ArmaReforgerLaunchConfig,
 } from "../../shared/types";
 import type { StoredRestartConfig } from "../servers/restartDefaults";
 
@@ -136,6 +137,13 @@ export interface IpcContext {
   updateEnshroudedConfig: (
     serverId: string | undefined,
     patch: Partial<EnshroudedLaunchConfig>,
+  ) => void;
+
+  // Config Arma Reforger par-serveur (arguments, le reste est dans config.json)
+  getArmaReforgerConfig: (serverId?: string) => ArmaReforgerLaunchConfig;
+  updateArmaReforgerConfig: (
+    serverId: string | undefined,
+    patch: Partial<ArmaReforgerLaunchConfig>,
   ) => void;
 
   /** Dossier userData/servers/{id}/ utilisé pour stocker mods.json et les ZIPs temp. */

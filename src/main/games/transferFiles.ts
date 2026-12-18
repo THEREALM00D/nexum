@@ -7,6 +7,7 @@ import {
 } from "./astroneer/AstroConfigParser";
 import { INI_REL_PATH as DW_INI } from "./dragonwilds/dedicatedServerIni";
 import { SERVER_JSON } from "./enshrouded/serverJson";
+import { CONFIG_JSON as ARMA_REFORGER_JSON } from "./armareforger/configJson";
 import {
   GAME_INI_REL_PATH,
   GAME_USER_SETTINGS_REL_PATH,
@@ -116,6 +117,11 @@ const GAME_TRANSFERS: Record<GameType, GameTransfer> = {
     ],
     // La carte choisie seulement, sans les copies de retour arrière du jeu.
     worldFilter: () => arkServerConfig.keepWorldFile,
+  },
+  armareforger: {
+    configFiles: (serverPath) => [
+      file(ARMA_REFORGER_JSON, join(serverPath, ARMA_REFORGER_JSON)),
+    ],
   },
 };
 

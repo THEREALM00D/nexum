@@ -31,6 +31,8 @@ This folder contains:
 
 **ARK: Survival Ascended**: Nexum zips the world folder of the chosen map (`ShooterGame\Saved\SavedArks\<map>`, or `ShooterGame\Saved\<world folder>\<map>` when the **World folder** field is set), without the full copies the game keeps next to it (`.arkrbf` and `.bak` files, about 6 times the size of the world). With RCON on, Nexum asks the server to save (`SaveWorld`) right before zipping a running server. See [ARK: Survival Ascended](ark.md).
 
+**Arma Reforger**: Nexum zips the game's save folder `profile\profile\.save\game` (one folder per scenario). See [Arma Reforger](arma-reforger.md).
+
 ## Configuration
 
 ### Backup folder
@@ -84,6 +86,7 @@ A backup made while the server runs (automatic backup, **Create a backup** butto
    | RuneScape: Dragonwilds | Every 5 min                                                  |
    | Enshrouded             | About every 5 min, and on shutdown                           |
    | ARK (without RCON)     | `AutoSavePeriodMinutes` (15 min by default)                  |
+   | Arma Reforger          | About every 10 min, and on shutdown                          |
 
 3. Nexum waits until the game has finished writing its save files (no file changed for 5 s, 30 s at most) before zipping, so a file is never caught half-written. If the game writes again while the ZIP is being created, the ZIP is made a second time.
 
@@ -154,6 +157,7 @@ The **Configuration** tab of the Backups page (every game) keeps copies of the g
 | Astroneer              | `AstroServerSettings.ini`, `Engine.ini`                    |
 | RuneScape: Dragonwilds | `DedicatedServer.ini`                                      |
 | Enshrouded             | `enshrouded_server.json`                                   |
+| Arma Reforger          | `config.json`                                              |
 | Valheim                | admin, banned and permitted lists, `BepInEx/config` folder |
 
 A copy is made only when a file changed since the last one, so the copies stay small and each one is a real change. On by default:

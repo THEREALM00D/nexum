@@ -27,6 +27,8 @@ export const STEAM_APP_IDS: Record<GameType, string> = {
   enshrouded: "2278520",
   // « ARK: Survival Ascended Dedicated Server » (2399830 = le client).
   ark: "2430930",
+  // « Arma Reforger Server » (1874880 = le client).
+  armareforger: "1874900",
 };
 
 /**

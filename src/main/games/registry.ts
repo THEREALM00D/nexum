@@ -20,6 +20,11 @@ import { prepareArkStart } from "./ark/startChecks";
 import { serverApiLauncher } from "./ark/serverApi";
 import { readGameUserSettings } from "./ark/gameUserSettingsIni";
 import { ARK_LOG_NOISE } from "./ark/logNoise";
+import { armaReforgerServerConfig } from "./armareforger/serverConfig";
+import { prepareArmaReforgerStart } from "./armareforger/startChecks";
+import { readSettings as readArmaReforgerSettings } from "./armareforger/configJson";
+import { ARMA_REFORGER_LOG_NOISE } from "./armareforger/logNoise";
+import type { LogFileSource } from "../logs/LogFileTailer";
 
 // Chaque traitement par jeu est un Record<GameType, …> : ajouter un jeu à
 // `GameType` fait échouer le typecheck tant qu'il manque une entrée (avant,
@@ -31,6 +36,7 @@ const GAME_SERVER_CONFIGS = {
   dragonwilds: dragonwildsServerConfig,
   enshrouded: enshroudedServerConfig,
   ark: arkServerConfig,
+  armareforger: armaReforgerServerConfig,
 } satisfies Record<GameType, { exeName: string }>;
 
 /** Jeux supportés, dans l'ordre de détection d'un dossier existant. */
@@ -52,31 +58,50 @@ export function getGameEnv(type: GameType): Record<string, string> {
   return cfg.env ?? {};
 }
 
-const ARGS: Record<GameType, (cfg: ServerConfig) => string[]> = {
-  palworld: (cfg) => palworldServerConfig.buildArgs(cfg.launchArgs),
-  valheim: (cfg) => valheimServerConfig.buildArgs(cfg.valheimConfig),
-  astroneer: (cfg) => astroneerServerConfig.buildArgs(cfg.astroneerConfig),
-  dragonwilds: (cfg) =>
-    dragonwildsServerConfig.buildArgs(cfg.dragonwildsConfig),
-  enshrouded: (cfg) => enshroudedServerConfig.buildArgs(cfg.enshroudedConfig),
+const ARGS: Record<
+  GameType,
+  (serverConfig: ServerConfig, serverPath: string) => string[]
+> = {
+  palworld: (serverConfig) =>
+    palworldServerConfig.buildArgs(serverConfig.launchArgs),
+  valheim: (serverConfig) =>
+    valheimServerConfig.buildArgs(serverConfig.valheimConfig),
+  astroneer: (serverConfig) =>
+    astroneerServerConfig.buildArgs(serverConfig.astroneerConfig),
+  dragonwilds: (serverConfig) =>
+    dragonwildsServerConfig.buildArgs(serverConfig.dragonwildsConfig),
+  enshrouded: (serverConfig) =>
+    enshroudedServerConfig.buildArgs(serverConfig.enshroudedConfig),
   ark: (serverConfig) => arkServerConfig.buildArgs(serverConfig.arkConfig),
+  armareforger: (serverConfig, serverPath) =>
+    armaReforgerServerConfig.buildArgs(
+      serverPath,
+      serverConfig.armaReforgerConfig,
+    ),
 };
 
-export function buildGameArgs(gameType: GameType, cfg: ServerConfig): string[] {
-  return ARGS[gameType](cfg);
+export function buildGameArgs(
+  gameType: GameType,
+  serverConfig: ServerConfig,
+  serverPath: string,
+): string[] {
+  return ARGS[gameType](serverConfig, serverPath);
 }
 
 // Fichier de log que le jeu écrit lui-même, suivi par Nexum à la place de
-// stdout quand celui-ci est incomplet (Dragonwilds).
-const LOG_FILES: Partial<Record<GameType, (serverPath: string) => string>> = {
+// stdout quand celui-ci est incomplet (Dragonwilds, Arma Reforger).
+const LOG_FILES: Partial<
+  Record<GameType, (serverPath: string) => LogFileSource>
+> = {
   dragonwilds: (p) => dragonwildsServerConfig.getLogFilePath(p),
   ark: (serverPath) => arkServerConfig.getLogFilePath(serverPath),
+  armareforger: (serverPath) => armaReforgerServerConfig.getLogFile(serverPath),
 };
 
 export function getGameLogFile(
   gameType: GameType,
   serverPath: string,
-): string | undefined {
+): LogFileSource | undefined {
   return LOG_FILES[gameType]?.(serverPath);
 }
 
@@ -84,6 +109,7 @@ export function getGameLogFile(
 const LOG_NOISE: Partial<Record<GameType, LogNoiseRules>> = {
   enshrouded: ENSHROUDED_LOG_NOISE,
   ark: ARK_LOG_NOISE,
+  armareforger: ARMA_REFORGER_LOG_NOISE,
 };
 
 export function getGameLogNoise(gameType: GameType): LogNoiseRules | undefined {
@@ -94,7 +120,12 @@ export interface LaunchSpec {
   exeName: string;
   args: string[];
   env: Record<string, string>;
-  logFile?: string;
+  logFile?: LogFileSource;
+  /**
+   * stderr déjà recopié dans `logFile` (Arma Reforger : avertissements et
+   * erreurs) : lu sans être affiché, sinon chaque ligne sortait deux fois.
+   */
+  stderrInLogFile?: boolean;
   logNoise?: LogNoiseRules;
   /**
    * Exécuté par ServerManager.start avant CHAQUE lancement, relance après
@@ -110,6 +141,11 @@ export interface LaunchSpec {
   exitCodeUnreliable?: boolean;
 }
 
+// Jeux dont le fichier de log suivi contient aussi tout stderr (vérifié).
+const STDERR_IN_LOG_FILE: Partial<Record<GameType, true>> = {
+  armareforger: true,
+};
+
 // Lanceur à utiliser à la place de `exeName` (null = l'exe du jeu).
 const LAUNCHERS: Partial<
   Record<GameType, (serverPath: string, config: ServerConfig) => string | null>
@@ -123,6 +159,7 @@ const LAUNCHERS: Partial<
 const READY_LINES: Partial<Record<GameType, RegExp>> = {
   ark: /Server has completed startup and is now advertising for join/,
   enshrouded: /\[Session\] 'HostOnline' \(up\)!/,
+  armareforger: /Entered online game state\./,
 };
 
 const PREPARE: Partial<
@@ -131,6 +168,7 @@ const PREPARE: Partial<
   dragonwilds: (p, cfg) => prepareDragonwildsStart(p, cfg.dragonwildsConfig),
   enshrouded: (p) => prepareEnshroudedStart(p),
   ark: (serverPath) => prepareArkStart(serverPath),
+  armareforger: (serverPath) => prepareArmaReforgerStart(serverPath),
 };
 
 /**
@@ -146,9 +184,10 @@ export function getLaunchSpec(
   return {
     exeName: launcher ?? GAME_SERVER_CONFIGS[gameType].exeName,
     exitCodeUnreliable: launcher !== null,
-    args: buildGameArgs(gameType, cfg),
+    args: buildGameArgs(gameType, cfg, serverPath),
     env: getGameEnv(gameType),
     logFile: getGameLogFile(gameType, serverPath),
+    stderrInLogFile: STDERR_IN_LOG_FILE[gameType] === true,
     logNoise: getGameLogNoise(gameType),
     prepare: PREPARE[gameType]
       ? () => PREPARE[gameType]!(serverPath, cfg)
@@ -168,6 +207,8 @@ const SAVE_PATHS: Record<
   enshrouded: (p) => enshroudedServerConfig.getSavePath(p),
   ark: (serverPath, serverConfig) =>
     arkServerConfig.getSavePath(serverPath, serverConfig.arkConfig),
+  armareforger: (serverPath) =>
+    armaReforgerServerConfig.getSavePath(serverPath),
 };
 
 /** Dossier de sauvegarde source pour le backup. */
@@ -194,6 +235,7 @@ const STOP_CONFIGS: Record<
   enshrouded: () => enshroudedServerConfig.getStopConfig(),
   ark: (serverPath, _palParser, serverConfig) =>
     arkServerConfig.getStopConfig(serverPath, serverConfig.arkConfig),
+  armareforger: () => armaReforgerServerConfig.getStopConfig(),
 };
 
 export function getGameStopConfig(
@@ -221,6 +263,7 @@ const PORTS: Record<
   enshrouded: (p) => enshroudedServerConfig.getPorts(p),
   ark: (_serverPath, serverConfig) =>
     arkServerConfig.getPorts(serverConfig.arkConfig),
+  armareforger: (serverPath) => armaReforgerServerConfig.getPorts(serverPath),
 };
 
 /** Ports ouverts par un serveur (conflits de ports, carte « Rejoindre »). */
@@ -247,6 +290,13 @@ const SEARCH_NAMES: Partial<Record<GameType, (serverPath: string) => string>> =
       }
     },
     ark: (serverPath) => readGameUserSettings(serverPath).SessionName,
+    armareforger: (serverPath) => {
+      try {
+        return readArmaReforgerSettings(serverPath).name;
+      } catch {
+        return "";
+      }
+    },
   };
 
 // Fichiers du dossier des mondes à mettre dans une sauvegarde (défaut : tous).
@@ -261,6 +311,16 @@ export function getGameBackupFilter(
 ): ((entryName: string) => boolean) | undefined {
   return BACKUP_FILTERS[gameType];
 }
+
+// Jeux qui écrivent un code de connexion directe dans leur log à chaque
+// démarrage (Arma Reforger : « Direct Join Code: … »), repris par la carte
+// Rejoindre.
+const DIRECT_JOIN_CODE: Partial<Record<GameType, true>> = {
+  armareforger: true,
+};
+
+export const hasDirectJoinCode = (gameType: GameType): boolean =>
+  DIRECT_JOIN_CODE[gameType] === true;
 
 export function getGameSearchName(
   gameType: GameType,

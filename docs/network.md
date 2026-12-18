@@ -89,6 +89,17 @@ A single UDP rule for the game port, with the port in its name so that several A
 
 The query port (UDP 27015) and the RCON port (TCP 27020) are not opened: players don't use them, and Nexum connects to RCON from this PC. Forward only the game port on your router. More in [ARK: Survival Ascended](ark.md).
 
+### Arma Reforger
+
+Two UDP rules, with the port in their name so that several Arma Reforger servers on the same PC each have their own:
+
+| Rule                                     | Port (default) | Protocol | Use                          |
+| ---------------------------------------- | -------------- | -------- | ---------------------------- |
+| **Arma Reforger Server - Game (2001)**   | 2001           | UDP      | Player connections           |
+| **Arma Reforger Server - Query (17777)** | 17777          | UDP      | Steam queries (server lists) |
+
+Ports come from **Configuration → Network**. After changing a port, remove the old rule (Windows Firewall) and apply the new one. Forward only the game port on your router: players don't need the query port to join. More in [Arma Reforger](arma-reforger.md).
+
 ## Available actions
 
 ### Toggle an individual rule

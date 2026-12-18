@@ -6,7 +6,7 @@ import {
   type GracefulShutdown,
 } from "./shutdownClient";
 import { sendConsoleSignal, type ConsoleSignal } from "./windowsCtrlC";
-import { LogFileTailer } from "../logs/LogFileTailer";
+import { LogFileTailer, type LogFileSource } from "../logs/LogFileTailer";
 import {
   createNoiseFilter,
   isBenignStderr,
@@ -165,7 +165,7 @@ export class ServerManager {
 
   /** Suivi du fichier de log du jeu (`LaunchSpec.logFile`), à la place de stdout. */
   private startTailer(
-    logFile: string | undefined,
+    logFile: LogFileSource | undefined,
     log: (line: string) => void,
   ): void {
     this.stopTailer();
@@ -210,7 +210,11 @@ export class ServerManager {
    * serveur) : avant, ce scan était refait ici sur le nom seul et adoptait le
    * premier processus venu (client du jeu, serveur d'un autre dossier).
    */
-  adopt(pid: number, onLog: (line: string) => void, logFile?: string): boolean {
+  adopt(
+    pid: number,
+    onLog: (line: string) => void,
+    logFile?: LogFileSource,
+  ): boolean {
     if (this.process || this.adoptedPid) return false;
     this.adoptedPid = pid;
     this.status = "running";
@@ -324,6 +328,7 @@ export class ServerManager {
       });
 
       this.process.stderr?.on("data", (data: Buffer) => {
+        if (logFile && spec.stderrInLogFile) return;
         const lines = data.toString().split("\n").filter(Boolean);
         // Messages connus que le jeu écrit sur stderr sans que ce soit une
         // erreur (Steam d'un serveur dédié) : sans [ERR], donc pas en rouge.

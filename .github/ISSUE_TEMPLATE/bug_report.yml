@@ -26,6 +26,7 @@ body:
         - "RuneScape: Dragonwilds"
         - "Enshrouded"
         - "ARK: Survival Ascended"
+        - "Arma Reforger"
         - Not game-specific
     validations:
       required: true

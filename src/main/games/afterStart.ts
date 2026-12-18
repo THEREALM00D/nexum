@@ -21,6 +21,7 @@ const AFTER_START: Record<GameType, AfterStartTask | null> = {
       reportServerApiPlugins(ctx, serverId),
     ]);
   },
+  armareforger: null,
 };
 
 /**

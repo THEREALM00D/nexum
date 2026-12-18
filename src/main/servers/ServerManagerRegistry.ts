@@ -19,6 +19,8 @@ export const PROCESS_NAME_PREFIXES: Record<GameType, string> = {
   enshrouded: "enshrouded_server",
   // ArkAscendedServer.exe ; le client s'appelle ArkAscended.exe.
   ark: "arkascendedserver",
+  // ArmaReforgerServer.exe ; le client s'appelle ArmaReforgerSteam.exe.
+  armareforger: "armareforgerserver",
 };
 
 /**

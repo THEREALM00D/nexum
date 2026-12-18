@@ -73,6 +73,18 @@ export const KNOWN_LAUNCH_ARGS: Record<GameType, KnownLaunchArg[]> = {
   dragonwilds: [],
   enshrouded: [],
   ark: [],
+  // `-config` et `-profile` sont toujours passés par Nexum (hors catalogue).
+  armareforger: [
+    { id: "maxFPS", option: option("-maxFPS", " ", "integer", "60") },
+    { id: "logStats", option: option("-logStats", " ", "integer", "60000") },
+    {
+      id: "freezeCheck",
+      option: option("-freezeCheck", " ", "integer", "300"),
+    },
+    { id: "aiLimit", option: option("-aiLimit", " ", "integer") },
+    { id: "aiPartialSim", flags: ["-aiPartialSim"] },
+    { id: "disableCrashReporter", flags: ["-disableCrashReporter"] },
+  ],
 };
 
 export const EMPTY_LAUNCH_ARGUMENTS: LaunchArguments = {

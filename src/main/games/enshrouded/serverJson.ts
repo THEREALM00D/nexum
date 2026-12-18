@@ -4,9 +4,14 @@ import type {
   EnshroudedSettings,
   EnshroudedUserGroup,
 } from "../../../shared/types";
-import { backupBeforeWrite } from "../../utils/ini";
-import { readIniText, writeIniText, type IniFormat } from "../../utils/iniText";
-import { AppError } from "../../utils/appError";
+import {
+  asJsonObject as asObject,
+  readJsonConfig,
+  writeJsonConfig,
+  type JsonConfigFile,
+  type JsonObject as Json,
+  type NewJsonFormat,
+} from "../../utils/jsonConfigFile";
 import {
   DEFAULT_GAME_SETTINGS,
   DEFAULT_SETTINGS,
@@ -19,68 +24,34 @@ export { DEFAULT_SETTINGS };
 
 export const SERVER_JSON = "enshrouded_server.json";
 
-type Json = Record<string, unknown>;
-
 // Format du fichier écrit par le serveur : UTF-8 sans BOM, LF, tabulations.
-const NEW_FORMAT: IniFormat = { encoding: "utf8", eol: "\n" };
-const NEW_INDENT = "\t";
+const NEW_FORMAT: NewJsonFormat = {
+  format: { encoding: "utf8", eol: "\n" },
+  indent: "\t",
+};
 
 const jsonPath = (serverPath: string) => join(serverPath, SERVER_JSON);
-
-interface ServerJson {
-  data: Json;
-  format: IniFormat;
-  indent: string;
-}
-
-/** Indentation du fichier (celle de la 1re ligne indentée), tabulation sinon. */
-function detectIndent(text: string): string {
-  return text.match(/^[ \t]+(?=\S)/m)?.[0] ?? NEW_INDENT;
-}
 
 /**
  * Contenu d'enshrouded_server.json, ou null s'il n'existe pas encore (le
  * serveur le crée à son premier lancement). Un JSON illisible lève
  * ENSHROUDED_CONFIG_INVALID : le serveur refuserait de démarrer.
  */
-export function readServerJson(serverPath: string): ServerJson | null {
-  const file = readIniText(jsonPath(serverPath));
-  if (!file) return null;
-  try {
-    const data = JSON.parse(file.text) as unknown;
-    if (!data || typeof data !== "object" || Array.isArray(data)) {
-      throw new Error("not an object");
-    }
-    return {
-      data: data as Json,
-      format: file,
-      indent: detectIndent(file.text),
-    };
-  } catch (err) {
-    throw new AppError("ENSHROUDED_CONFIG_INVALID", {
-      detail: (err as Error).message,
-    });
-  }
+export function readServerJson(serverPath: string): JsonConfigFile | null {
+  return readJsonConfig(
+    jsonPath(serverPath),
+    "ENSHROUDED_CONFIG_INVALID",
+    NEW_FORMAT,
+  );
 }
 
-/**
- * Réécrit le fichier à partir de l'objet lu puis modifié : les clés que
- * Nexum ne gère pas (ajoutées à chaque mise à jour du jeu) restent en place,
- * dans le même ordre. Sauvegarde `.backup` avant.
- */
 function writeServerJson(
   serverPath: string,
-  file: ServerJson | null,
+  file: JsonConfigFile | null,
   data: Json,
 ) {
-  const path = jsonPath(serverPath);
-  backupBeforeWrite(path);
-  const text = JSON.stringify(data, null, file?.indent ?? NEW_INDENT) + "\n";
-  writeIniText(path, text, file?.format ?? NEW_FORMAT);
+  writeJsonConfig(jsonPath(serverPath), file, data, NEW_FORMAT);
 }
-
-const asObject = (v: unknown): Json =>
-  v && typeof v === "object" && !Array.isArray(v) ? (v as Json) : {};
 
 /** Clés éditées par la page Config (durées en minutes). */
 export function readSettings(

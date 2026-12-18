@@ -1,4 +1,5 @@
 import type {
+  ArmaReforgerLaunchConfig,
   AstroneerLaunchConfig,
   BackupConfig,
   DragonwildsLaunchConfig,
@@ -26,6 +27,12 @@ export const DEFAULT_DRAGONWILDS_CONFIG: DragonwildsLaunchConfig = {
 
 export const DEFAULT_ENSHROUDED_CONFIG: EnshroudedLaunchConfig = {
   launchArguments: EMPTY_LAUNCH_ARGUMENTS,
+};
+
+// `-maxFPS 60` coché : valeur conseillée par Bohemia, sans limite le
+// serveur calcule autant d'images que le processeur le permet.
+export const DEFAULT_ARMA_REFORGER_CONFIG: ArmaReforgerLaunchConfig = {
+  launchArguments: { known: { maxFPS: "60" }, custom: [] },
 };
 
 export const DEFAULT_BACKUP: BackupConfig = {

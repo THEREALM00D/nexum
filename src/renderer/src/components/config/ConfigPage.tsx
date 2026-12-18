@@ -52,8 +52,9 @@ interface ConfigPageProps {
 }
 
 /**
- * Page de config .ini data-driven (groupes, recherche) de Palworld, Astroneer
- * et Dragonwilds : service de lecture/écriture, i18n et options par jeu.
+ * Page de config data-driven (groupes, recherche) de Palworld, Astroneer,
+ * Dragonwilds (.ini) et Arma Reforger (config.json) : service de
+ * lecture/écriture, i18n et options par jeu.
  */
 export default function ConfigPage({
   titleKey,

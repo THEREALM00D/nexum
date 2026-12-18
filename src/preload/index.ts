@@ -572,6 +572,12 @@ const api = {
     write: (settings: Record<string, unknown>) =>
       ipcRenderer.invoke("enshroudedconfig:write", settings),
   },
+  // config.json d'Arma Reforger (clés gérées) + arguments de Nexum
+  armareforgerconfig: {
+    read: () => ipcRenderer.invoke("armareforgerconfig:read"),
+    write: (settings: Record<string, unknown>) =>
+      ipcRenderer.invoke("armareforgerconfig:write", settings),
+  },
   // Changer de PC : export / import des réglages et d'un serveur
   transfer: {
     exportSettings: (includePasswords: boolean) =>

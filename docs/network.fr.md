@@ -89,6 +89,17 @@ Une seule règle UDP pour le port de jeu, avec le port dans son nom pour que plu
 
 Le port de requête (UDP 27015) et le port RCON (TCP 27020) ne sont pas ouverts : les joueurs ne s'en servent pas, et Nexum se connecte à RCON depuis ce PC. Redirigez seulement le port de jeu sur votre box. Plus de détails dans [ARK: Survival Ascended](ark.fr.md).
 
+### Arma Reforger
+
+Deux règles UDP, avec le port dans leur nom pour que plusieurs serveurs Arma Reforger sur le même PC aient chacun les leurs :
+
+| Règle                                    | Port (défaut) | Protocole | Usage                               |
+| ---------------------------------------- | ------------- | --------- | ----------------------------------- |
+| **Arma Reforger Server - Game (2001)**   | 2001          | UDP       | Connexions des joueurs              |
+| **Arma Reforger Server - Query (17777)** | 17777         | UDP       | Requêtes Steam (listes de serveurs) |
+
+Les ports viennent de **Configuration → Réseau**. Après un changement de port, supprimez l'ancienne règle (Pare-feu Windows) et appliquez la nouvelle. Redirigez seulement le port de jeu sur votre box : les joueurs n'ont pas besoin du port de requête pour rejoindre. Plus de détails dans [Arma Reforger](arma-reforger.fr.md).
+
 ## Actions disponibles
 
 ### Activer/désactiver une règle individuelle

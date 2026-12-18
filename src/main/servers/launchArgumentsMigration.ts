@@ -66,6 +66,7 @@ type GameConfigs = Pick<
   | "dragonwildsConfig"
   | "enshroudedConfig"
   | "arkConfig"
+  | "armaReforgerConfig"
 >;
 
 const GAME_OF_CONFIG: Record<keyof GameConfigs, GameType> = {
@@ -75,6 +76,7 @@ const GAME_OF_CONFIG: Record<keyof GameConfigs, GameType> = {
   dragonwildsConfig: "dragonwilds",
   enshroudedConfig: "enshrouded",
   arkConfig: "ark",
+  armaReforgerConfig: "armareforger",
 };
 
 /**

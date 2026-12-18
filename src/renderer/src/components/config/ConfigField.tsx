@@ -11,6 +11,8 @@ import {
 import { useTranslation } from "react-i18next";
 import type { FieldDef } from "./types";
 import ConfigFieldLabel from "./ConfigFieldLabel";
+import ComboInput from "./ComboInput";
+import { optionLabel } from "./optionLabel";
 import LaunchArgumentsField from "../launchArguments/LaunchArgumentsField";
 import {
   launchArgumentsFromJson,
@@ -32,7 +34,7 @@ export default function ConfigField({
   i18nPrefix,
 }: Props) {
   const { t } = useTranslation();
-  const { key, type, options, required, min, max, step } = field;
+  const { key, type, options, required, min, max, step, multiline } = field;
   const baseLabel = t(`${i18nPrefix}.${key}.label`, { defaultValue: key });
   const label = required ? `${baseLabel} *` : baseLabel;
   const missing = !!required && String(value ?? "").trim() === "";
@@ -87,13 +89,34 @@ export default function ConfigField({
             value={String(value ?? "")}
             onChange={(e) => onChange(e.target.value)}
           >
-            {options?.map((opt) => (
-              <MenuItem key={opt.value} value={opt.value}>
-                {t(opt.labelKey)}
+            {options?.map((option) => (
+              <MenuItem key={option.value} value={option.value}>
+                {optionLabel(t, option)}
               </MenuItem>
             ))}
           </Select>
         </FormControl>
+      </Stack>
+    );
+  }
+
+  if (type === "combo") {
+    return (
+      <Stack direction="row" sx={{ alignItems: "center", gap: 2 }}>
+        <ConfigFieldLabel
+          label={label}
+          description={description}
+          minWidth={200}
+        />
+        <ComboInput
+          options={options ?? []}
+          value={String(value ?? "")}
+          onChange={onChange}
+          ariaLabel={baseLabel}
+          error={missing}
+          helperText={missing ? t("configPage.required") : undefined}
+          sx={{ flex: 1 }}
+        />
       </Stack>
     );
   }
@@ -106,6 +129,8 @@ export default function ConfigField({
         minWidth={200}
       />
       <TextField
+        multiline={multiline}
+        minRows={multiline ? 2 : undefined}
         size="small"
         type={type === "number" ? "number" : "text"}
         slotProps={{
