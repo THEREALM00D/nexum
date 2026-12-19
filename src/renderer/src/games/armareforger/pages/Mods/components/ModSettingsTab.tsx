@@ -19,11 +19,35 @@ export default function ModSettingsTab() {
   const settings = useArmaReforgerModSettings();
   const [templateOpen, setTemplateOpen] = useState(false);
   const invalid = "error" in settings.parsed;
-  const busy = settings.loading || settings.saving || settings.readOnly;
+  const busy = settings.loading || settings.saving;
+
+  // Sinon l'éditeur vide affichait « Aucun réglage de mod ».
+  if (settings.failed) {
+    return (
+      <Alert
+        severity="error"
+        action={
+          <Button color="inherit" size="small" onClick={settings.retry}>
+            {t("armaReforgerMods.notices.retry")}
+          </Button>
+        }
+      >
+        {t("armaReforgerMods.settings.unreadable")}
+      </Alert>
+    );
+  }
 
   return (
     <Stack spacing={2}>
       <Alert severity="info">{t("armaReforgerMods.settings.notice")}</Alert>
+      {settings.fileDuplicate && (
+        <Alert severity="warning">
+          {t("armaReforgerMods.settings.fileDuplicate", {
+            key: settings.fileDuplicate.key,
+            line: settings.fileDuplicate.line,
+          })}
+        </Alert>
+      )}
       <Stack
         direction="row"
         useFlexGap
@@ -64,7 +88,8 @@ export default function ModSettingsTab() {
         <JsonEditor
           value={settings.text}
           onChange={settings.setText}
-          readOnly={settings.readOnly || settings.saving}
+          undoableValue={settings.templateText}
+          readOnly={settings.saving}
           placeholder={t("armaReforgerMods.settings.empty")}
           ariaLabel={t("armaReforgerMods.tabs.settings")}
         />

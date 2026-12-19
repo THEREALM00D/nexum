@@ -35,6 +35,12 @@ export interface CodeEditorProps {
   readOnly: boolean;
   ariaLabel: string;
   placeholder?: string;
+  /**
+   * Texte posé par la page à la demande de l'utilisateur (modèle ajouté) :
+   * quand `value` le prend, c'est une modification que Ctrl+Z annule, pas un
+   * nouveau document.
+   */
+  undoableValue?: string;
 }
 
 interface Props extends CodeEditorProps {
@@ -55,6 +61,7 @@ export default function CodeEditor({
   readOnly,
   ariaLabel,
   placeholder,
+  undoableValue,
 }: Props) {
   const theme = useTheme();
   const { t, i18n } = useTranslation();
@@ -129,6 +136,12 @@ export default function CodeEditor({
     eolRef.current = lineEnding(value);
     const view = viewRef.current;
     if (!view || textOf(view.state, eolRef.current) === value) return;
+    if (value === undoableValue) {
+      view.dispatch({
+        changes: { from: 0, to: view.state.doc.length, insert: value },
+      });
+      return;
+    }
     view.setState(EditorState.create({ doc: value, extensions: extensions() }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value]);

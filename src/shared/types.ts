@@ -1347,6 +1347,12 @@ export interface ArmaReforgerDownloadedMod {
  */
 export type ArmaReforgerModSettings = Record<string, unknown>;
 
+export interface ArmaReforgerModSettingsFile {
+  settings: ArmaReforgerModSettings;
+  /** config.json tel quel : une clé en double ne se voit que dans le texte. */
+  fileText: string;
+}
+
 export interface ArmaReforgerModsState {
   mods: ArmaReforgerListedMod[];
   /** Téléchargés mais ni dans la liste ni dépendance d'un mod de la liste. */

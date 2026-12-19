@@ -2,8 +2,11 @@ import { jsonLanguage } from "@codemirror/lang-json";
 import type { ArmaReforgerModSettings } from "@shared/types";
 
 export type ModSettingsError = {
-  /** `noHeader` : config.json collé en entier, sans bloc `missionHeader`. */
-  error: "syntax" | "duplicate" | "noHeader";
+  /**
+   * `wholeFile` : bloc `game` ou `gameProperties` de config.json dans
+   * l'éditeur ; `noHeader` : modèle pris d'un config.json sans `missionHeader`.
+   */
+  error: "syntax" | "duplicate" | "wholeFile" | "noHeader";
   /** Ligne à corriger, null si inconnue. */
   line: number | null;
   /** Clé écrite deux fois dans le même objet (`duplicate`). */
@@ -68,13 +71,12 @@ export function mergeModSettings(
   return merged;
 }
 
-/**
- * Contenu de `missionHeader` à partir d'un texte saisi ou copié de la doc
- * d'un mod : l'objet seul, `"missionHeader": { … }` avec ou sans accolades
- * autour, une suite de clés sans accolades, ou un config.json entier.
- */
-export function parseModSettings(text: string): ParsedModSettings {
-  if (!text.trim()) return { settings: {} };
+/** Clé en double dans config.json : une des valeurs est déjà ignorée. */
+export const findFileDuplicate = (fileText: string) =>
+  findError(fileText, "duplicate");
+
+/** Objet écrit dans le texte, accolades autour facultatives. */
+function parseObject(text: string): ParsedModSettings {
   // Virgule finale d'un extrait copié au milieu d'un fichier. Les accolades
   // sont ajoutées sans saut de ligne : les numéros de ligne restent justes.
   const extract = text.replace(/,\s*$/, "");
@@ -85,18 +87,24 @@ export function parseModSettings(text: string): ParsedModSettings {
   } catch {
     return findError(source, "syntax") ?? { error: "syntax", line: null };
   }
-  const duplicate = findError(source, "duplicate");
-  if (duplicate) return duplicate;
+  return findError(source, "duplicate") ?? { settings: parsed };
+}
 
-  const gameProperties = isObject(parsed.game)
-    ? parsed.game.gameProperties
-    : parsed.gameProperties;
-  if (isObject(parsed.game) || isObject(gameProperties)) {
-    const header = isObject(gameProperties) && gameProperties.missionHeader;
-    return isObject(header)
-      ? { settings: header }
-      : { error: "noHeader", line: null };
-  }
+const isWholeFile = (parsed: ArmaReforgerModSettings) =>
+  isObject(parsed.game) || isObject(parsed.gameProperties);
+
+/**
+ * Contenu de `missionHeader` saisi dans l'éditeur : l'objet, ou
+ * `"missionHeader": { … }` avec ou sans accolades autour.
+ */
+export function parseModSettings(text: string): ParsedModSettings {
+  if (!text.trim()) return { settings: {} };
+  const result = parseObject(text);
+  if ("error" in result) return result;
+  const parsed = result.settings;
+  // ⚠️ Refusé et pas déballé : les réglages écrits à côté seraient perdus à
+  // l'enregistrement. Un modèle (`parseTemplate`) est fusionné, lui.
+  if (isWholeFile(parsed)) return { error: "wholeFile", line: null };
   // `missionHeader` collé dans l'éditeur à côté d'autres réglages : remonté
   // d'un niveau, sans perdre les autres.
   const { missionHeader, ...others } = parsed;
@@ -105,6 +113,23 @@ export function parseModSettings(text: string): ParsedModSettings {
       ? mergeModSettings(others, missionHeader)
       : parsed,
   };
+}
+
+/**
+ * Modèle copié de la doc d'un mod, à fusionner : comme `parseModSettings`,
+ * ou un config.json (entier ou à partir de `game` / `gameProperties`) dont
+ * seul `missionHeader` est repris.
+ */
+export function parseTemplate(text: string): ParsedModSettings {
+  const result = parseObject(text);
+  if ("error" in result || !isWholeFile(result.settings))
+    return parseModSettings(text);
+  const { game, gameProperties } = result.settings;
+  const properties = isObject(game) ? game.gameProperties : gameProperties;
+  const header = isObject(properties) && properties.missionHeader;
+  return isObject(header)
+    ? { settings: header }
+    : { error: "noHeader", line: null };
 }
 
 /** Texte affiché dans l'éditeur ; vide sans réglage (texte d'aide affiché). */

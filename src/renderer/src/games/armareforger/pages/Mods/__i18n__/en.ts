@@ -34,6 +34,10 @@ export default {
       saved: "Mod settings saved",
       changedOnDisk:
         "The mod settings changed in config.json since they were read: nothing was written. Cancel your changes to read them again, then redo them.",
+      unreadable:
+        "config.json can't be read: the mod settings can't be shown. Fix the file, then retry.",
+      fileDuplicate:
+        "config.json contains “{{key}}” twice in the same block (line {{line}}): Nexum only reads the last value, and the other one will be lost on the next save. If you need it, copy it from the file first.",
       template: {
         open: "Add a template",
         title: "Add a settings template",
@@ -47,6 +51,8 @@ export default {
         syntaxUnknownLine: "Invalid JSON: check the commas, quotes and braces.",
         duplicate:
           "Line {{line}}: “{{key}}” is already in the same block, one of the two values would be lost. Merge them into one.",
+        wholeFile:
+          "This text contains a “game” or “gameProperties” block from config.json: keep only the content of missionHeader here. To take settings from that block, use “Add a template”.",
         noHeader:
           "This config.json has no missionHeader block: there are no mod settings to take from it.",
       },

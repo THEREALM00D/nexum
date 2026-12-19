@@ -1,4 +1,8 @@
-import type { ArmaReforgerModSettings } from "../../../shared/types";
+import type {
+  ArmaReforgerModSettings,
+  ArmaReforgerModSettingsFile,
+} from "../../../shared/types";
+import { readIniText } from "../../utils/iniText";
 import {
   asJsonObject,
   writeJsonConfig,
@@ -12,9 +16,14 @@ import { defaultConfigJson } from "./defaults";
 // pas le contenu : une clé inconnue ou d'un mauvais type est ignorée sans
 // rien écrire dans le log (vérifié).
 
-export function readMissionHeader(serverPath: string): ArmaReforgerModSettings {
+export function readMissionHeader(
+  serverPath: string,
+): ArmaReforgerModSettingsFile {
   const game = asJsonObject(readConfigJson(serverPath)?.data.game);
-  return asJsonObject(asJsonObject(game.gameProperties).missionHeader);
+  return {
+    settings: asJsonObject(asJsonObject(game.gameProperties).missionHeader),
+    fileText: readIniText(configJsonPath(serverPath))?.text ?? "",
+  };
 }
 
 /** Remplace `missionHeader` (retiré s'il est vide), le reste du fichier gardé. */

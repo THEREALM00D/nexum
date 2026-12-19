@@ -1,6 +1,9 @@
 import { ipcMain } from "electron/main";
 import type { IpcContext } from "../../../ipc/context";
-import type { ArmaReforgerModSettings } from "../../../../shared/types";
+import type {
+  ArmaReforgerModSettings,
+  ArmaReforgerModSettingsFile,
+} from "../../../../shared/types";
 import { appError } from "../../../utils/appError";
 import { readMissionHeader, writeMissionHeader } from "../missionHeader";
 
@@ -14,9 +17,11 @@ const failed = (error: string): Result => ({ success: false, error });
 export function registerArmaReforgerModSettingsHandlers(ctx: IpcContext): void {
   ipcMain.handle(
     "armareforgermods:readSettings",
-    (_, serverId: string): ArmaReforgerModSettings => {
+    (_, serverId: string): ArmaReforgerModSettingsFile => {
       const serverPath = ctx.getServerPath(serverId);
-      return serverPath ? readMissionHeader(serverPath) : {};
+      return serverPath
+        ? readMissionHeader(serverPath)
+        : { settings: {}, fileText: "" };
     },
   );
 

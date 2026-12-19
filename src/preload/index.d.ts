@@ -38,6 +38,7 @@ import type {
   ArmaReforgerModScenarioOption,
   ArmaReforgerModsState,
   ArmaReforgerModSettings,
+  ArmaReforgerModSettingsFile,
   ArmaReforgerModSearchParams,
   ArmaReforgerModSearchPage,
   ArmaReforgerModsCleanup,
@@ -532,7 +533,7 @@ interface API {
       serverId: string,
     ) => Promise<{ success: boolean; freed?: number; error?: string }>;
     /** Réglages des mods : `missionHeader` de config.json. */
-    readSettings: (serverId: string) => Promise<ArmaReforgerModSettings>;
+    readSettings: (serverId: string) => Promise<ArmaReforgerModSettingsFile>;
     writeSettings: (
       serverId: string,
       settings: ArmaReforgerModSettings,

@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { ArmaReforgerModSettings } from "@shared/types";
+import type {
+  ArmaReforgerModSettings,
+  ArmaReforgerModSettingsFile,
+} from "@shared/types";
 import { useServer } from "../../../../../context/ServerContext";
 import { useNotification } from "../../../../../context/NotificationContext";
 import { useConfigLoad } from "../../../../../components/config/useConfigLoad";
@@ -9,6 +12,7 @@ import {
   errorMessage,
 } from "../../../../../utils/appErrorMessage";
 import {
+  findFileDuplicate,
   formatModSettings,
   mergeModSettings,
   parseModSettings,
@@ -26,19 +30,35 @@ export function useArmaReforgerModSettings() {
   const [text, setText] = useState("");
   const [savedText, setSavedText] = useState("");
   const [saving, setSaving] = useState(false);
+  const [fileText, setFileText] = useState("");
+  const [templateText, setTemplateText] = useState<string>();
+  const [retryCount, setRetryCount] = useState(0);
 
   const show = useCallback((settings: ArmaReforgerModSettings) => {
     const content = formatModSettings(settings);
     setText(content);
     setSavedText(content);
   }, []);
+  const showFile = useCallback(
+    (file: ArmaReforgerModSettingsFile) => {
+      show(file.settings);
+      setFileText(file.fileText);
+    },
+    [show],
+  );
   const read = useCallback(
     () => window.api.armareforgermods.readSettings(serverId),
     [serverId],
   );
-  const { loading, failed, markDirty, markClean } = useConfigLoad(read, show);
+  const { loading, failed, markDirty, markClean } = useConfigLoad(
+    read,
+    showFile,
+    false,
+    retryCount,
+  );
 
   const parsed = useMemo(() => parseModSettings(text), [text]);
+  const fileDuplicate = useMemo(() => findFileDuplicate(fileText), [fileText]);
   const dirty = text !== savedText;
   useEffect(() => {
     if (dirty) markDirty();
@@ -48,7 +68,7 @@ export function useArmaReforgerModSettings() {
   /** Relit le fichier : il a pu changer depuis (modifié à la main). */
   const discard = async () => {
     try {
-      show(await read());
+      showFile(await read());
     } catch (error) {
       notify(errorMessage(t, error), "error");
     }
@@ -58,7 +78,8 @@ export function useArmaReforgerModSettings() {
     if ("error" in parsed) return;
     setSaving(true);
     try {
-      if (formatModSettings(await read()) !== savedText) {
+      const file = await read();
+      if (formatModSettings(file.settings) !== savedText) {
         notify(t("armaReforgerMods.settings.changedOnDisk"), "warning");
         return;
       }
@@ -70,7 +91,8 @@ export function useArmaReforgerModSettings() {
         notify(appErrorMessage(t, result.error), "error");
         return;
       }
-      show(parsed.settings);
+      // Relu : le fichier réécrit n'a plus de clé en double.
+      showFile(await read());
       notify(t("armaReforgerMods.settings.saved"), "success");
     } catch (error) {
       notify(errorMessage(t, error), "error");
@@ -82,7 +104,10 @@ export function useArmaReforgerModSettings() {
   /** Fusionne un modèle dans le texte affiché, sans enregistrer. */
   const addTemplate = (template: ArmaReforgerModSettings) => {
     if ("error" in parsed) return;
-    setText(formatModSettings(mergeModSettings(parsed.settings, template)));
+    const merged = mergeModSettings(parsed.settings, template);
+    const content = formatModSettings(merged);
+    setTemplateText(content);
+    setText(content);
   };
 
   return {
@@ -92,8 +117,13 @@ export function useArmaReforgerModSettings() {
     dirty,
     loading,
     saving,
-    // Lecture échouée : un enregistrement effacerait les réglages du fichier.
-    readOnly: failed,
+    /** Dernier modèle ajouté : Ctrl+Z l'annule dans l'éditeur. */
+    templateText,
+    /** Clé en double dans config.json, null sinon. */
+    fileDuplicate,
+    /** Lecture échouée : rien à afficher ni à enregistrer. */
+    failed,
+    retry: () => setRetryCount((count) => count + 1),
     save,
     discard,
     addTemplate,

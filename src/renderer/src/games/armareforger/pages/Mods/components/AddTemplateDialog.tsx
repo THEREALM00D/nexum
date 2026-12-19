@@ -10,7 +10,7 @@ import {
 } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import type { ArmaReforgerModSettings } from "@shared/types";
-import { parseModSettings } from "../utils/modSettingsJson";
+import { parseTemplate } from "../utils/modSettingsJson";
 import ModSettingsErrorText from "./ModSettingsErrorText";
 
 const PLACEHOLDER = `"missionHeader": {
@@ -27,7 +27,7 @@ interface Props {
 export default function AddTemplateDialog({ open, onClose, onAdd }: Props) {
   const { t } = useTranslation();
   const [text, setText] = useState("");
-  const parsed = parseModSettings(text);
+  const parsed = parseTemplate(text);
   const isEmpty =
     "settings" in parsed && Object.keys(parsed.settings).length === 0;
 
