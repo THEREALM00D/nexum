@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.31.0](https://github.com/THEREALM00D/nexum/compare/v0.30.1...v0.31.0) (2026-12-18)
+
+
+### Features
+
+* add Arma Reforger support ([#365](https://github.com/THEREALM00D/nexum/issues/365)) ([351e22a](https://github.com/THEREALM00D/nexum/commit/351e22afbb82bac285dbaa983b35ca668841bc00))
+* manage Arma Reforger mods from a Mods page ([#372](https://github.com/THEREALM00D/nexum/issues/372)) ([fe4444c](https://github.com/THEREALM00D/nexum/commit/fe4444c6d83ccefdcb3fc34c213632c10d65a19c))
+* show Arma Reforger players ([#378](https://github.com/THEREALM00D/nexum/issues/378)) ([1f60ca9](https://github.com/THEREALM00D/nexum/commit/1f60ca9448d9b3cd87f7f55f62a065f856ddf14e))
+
+
+### Bug Fixes
+
+* hide the Windows user name in exported logs ([#375](https://github.com/THEREALM00D/nexum/issues/375)) ([05c1487](https://github.com/THEREALM00D/nexum/commit/05c14878d0f3542f51786bf15a60a04f41145559))
+* keep checked launch arguments when importing a server ([#371](https://github.com/THEREALM00D/nexum/issues/371)) ([213ac22](https://github.com/THEREALM00D/nexum/commit/213ac22bc0260f9d0361337f23f35e60562c67ff))
+
 ## [0.30.1](https://github.com/THEREALM00D/nexum/compare/v0.30.0...v0.30.1) (2026-12-15)
 
 
