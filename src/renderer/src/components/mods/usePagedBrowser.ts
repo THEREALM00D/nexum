@@ -6,12 +6,20 @@ import { errorMessage } from "../../utils/appErrorMessage";
 export interface BrowsePage<Item> {
   mods: Item[];
   total: number;
+  /** À donner quand `total` peut ne jamais être atteint (pages qui se
+   * recoupent) ; sinon la fin se déduit du nombre de mods affichés. */
+  isLastPage?: boolean;
 }
 
 interface Options<Item, Params> {
   initialParams: Params;
-  /** Une page à partir de `offset` (nombre de mods déjà affichés). Stable. */
-  fetchPage: (params: Params, offset: number) => Promise<BrowsePage<Item>>;
+  /** Une page à partir de `offset` (nombre de mods déjà affichés) ou, pour un
+   * site paginé, la page `pageIndex` (à partir de 0). Stable. */
+  fetchPage: (
+    params: Params,
+    offset: number,
+    pageIndex: number,
+  ) => Promise<BrowsePage<Item>>;
   /** Identifiant unique d'un mod, pour ne pas l'afficher deux fois. Stable. */
   keyOf: (mod: Item) => string | number;
 }
@@ -31,6 +39,8 @@ export function usePagedBrowser<Item, Params>({
   const [params, setParams] = useState<Params>(initialParams);
   const [mods, setMods] = useState<Item[]>([]);
   const [total, setTotal] = useState(0);
+  const [pagesLoaded, setPagesLoaded] = useState(0);
+  const [isLastPage, setIsLastPage] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -49,10 +59,12 @@ export function usePagedBrowser<Item, Params>({
       setLoadingMore(false);
       setError(null);
       try {
-        const page = await fetchPage(next, 0);
+        const page = await fetchPage(next, 0, 0);
         if (requestId !== requestRef.current) return;
         setMods(page.mods);
         setTotal(page.total);
+        setPagesLoaded(1);
+        setIsLastPage(page.isLastPage ?? false);
       } catch (loadError) {
         if (requestId !== requestRef.current) return;
         setError(loadError ?? new Error());
@@ -73,7 +85,7 @@ export function usePagedBrowser<Item, Params>({
     const requestId = requestRef.current;
     setLoadingMore(true);
     try {
-      const page = await fetchPage(params, mods.length);
+      const page = await fetchPage(params, mods.length, pagesLoaded);
       if (requestId !== requestRef.current) return;
       // La liste distante peut bouger entre deux pages : pas de doublon.
       setMods((current) => {
@@ -84,6 +96,8 @@ export function usePagedBrowser<Item, Params>({
         ];
       });
       setTotal(page.total);
+      setPagesLoaded(pagesLoaded + 1);
+      setIsLastPage(page.isLastPage ?? false);
     } catch (loadError) {
       if (requestId === requestRef.current) {
         notify(errorMessage(t, loadError), "error");
@@ -91,12 +105,23 @@ export function usePagedBrowser<Item, Params>({
     } finally {
       if (requestId === requestRef.current) setLoadingMore(false);
     }
-  }, [loading, loadingMore, fetchPage, params, mods.length, keyOf, notify, t]);
+  }, [
+    loading,
+    loadingMore,
+    fetchPage,
+    params,
+    mods.length,
+    pagesLoaded,
+    keyOf,
+    notify,
+    t,
+  ]);
 
   return {
     params,
     mods,
     total,
+    hasMore: !isLastPage && mods.length < total,
     loading,
     loadingMore,
     /** Erreur du dernier chargement (pas de « Charger plus »), null sinon. */

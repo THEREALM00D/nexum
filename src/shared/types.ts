@@ -2,6 +2,7 @@
 // Tout ce qui transite via IPC doit avoir le même type des deux côtés.
 
 import type { ARK_COPY_PARTS } from "./arkCopy";
+import type { ARMA_REFORGER_MOD_CATEGORIES } from "./armaReforgerMods";
 
 // --- Serveurs ---
 export type GameType =
@@ -1349,11 +1350,15 @@ export interface ArmaReforgerModsState {
   missingScenario: string | null;
 }
 
-export type ArmaReforgerModSort = "popularity" | "newest";
+export type ArmaReforgerModSort = "subscribers" | "popularity" | "newest";
+export type ArmaReforgerModCategory =
+  (typeof ARMA_REFORGER_MOD_CATEGORIES)[number];
 
 export interface ArmaReforgerModSearchParams {
   search: string;
   sort: ArmaReforgerModSort;
+  /** null : toutes les catégories. */
+  category: ArmaReforgerModCategory | null;
 }
 
 /** Ligne de la recherche du Workshop (sans dépendances ni versions). */
@@ -1366,11 +1371,15 @@ export interface ArmaReforgerModSearchResult {
   size: number;
   previewUrl: string | null;
   subscribers: number;
+  /** Part d'avis positifs (0 à 1), sans valeur si `ratingCount` vaut 0. */
+  rating: number;
+  ratingCount: number;
 }
 
 export interface ArmaReforgerModSearchPage {
   mods: ArmaReforgerModSearchResult[];
   total: number;
+  isLastPage: boolean;
 }
 
 export interface ArmaReforgerModsCleanup {

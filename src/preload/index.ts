@@ -608,8 +608,8 @@ const api = {
         modId,
         version,
       ),
-    search: (params: unknown, offset: number) =>
-      ipcRenderer.invoke("armareforgermods:search", params, offset),
+    search: (params: unknown, pageIndex: number) =>
+      ipcRenderer.invoke("armareforgermods:search", params, pageIndex),
     cleanupPreview: (serverId: string) =>
       ipcRenderer.invoke("armareforgermods:cleanupPreview", serverId),
     cleanup: (serverId: string) =>

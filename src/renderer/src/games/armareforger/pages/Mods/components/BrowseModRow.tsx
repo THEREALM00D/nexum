@@ -29,6 +29,14 @@ export default function BrowseModRow({ mod, added, disabled, onAdd }: Props) {
       count: mod.subscribers,
       formatted: mod.subscribers.toLocaleString(i18n.resolvedLanguage),
     }),
+    mod.ratingCount > 0
+      ? t("armaReforgerMods.browse.rating", {
+          percent: mod.rating.toLocaleString(i18n.resolvedLanguage, {
+            style: "percent",
+          }),
+          ratings: mod.ratingCount.toLocaleString(i18n.resolvedLanguage),
+        })
+      : null,
   ].filter(Boolean);
 
   return (

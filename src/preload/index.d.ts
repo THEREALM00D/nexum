@@ -523,7 +523,7 @@ interface API {
     ) => Promise<{ success: boolean; error?: string }>;
     search: (
       params: ArmaReforgerModSearchParams,
-      offset: number,
+      pageIndex: number,
     ) => Promise<ArmaReforgerModSearchPage>;
     cleanupPreview: (serverId: string) => Promise<ArmaReforgerModsCleanup>;
     /** Serveur arrêté seulement ; `freed` en octets. */

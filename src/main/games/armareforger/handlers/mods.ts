@@ -144,7 +144,7 @@ export function registerArmaReforgerModsHandlers(ctx: IpcContext): void {
   // Onglet Parcourir : ne dépend d'aucun serveur.
   ipcMain.handle(
     "armareforgermods:search",
-    (_, params: ArmaReforgerModSearchParams, offset: number) =>
-      searchWorkshop(params, offset),
+    (_, params: ArmaReforgerModSearchParams, pageIndex: number) =>
+      searchWorkshop(params, pageIndex),
   );
 }

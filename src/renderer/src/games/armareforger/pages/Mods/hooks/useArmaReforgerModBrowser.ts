@@ -9,11 +9,17 @@ import { errorMessage } from "../../../../../utils/appErrorMessage";
 
 const DEFAULT_PARAMS: ArmaReforgerModSearchParams = {
   search: "",
-  sort: "popularity",
+  // Pas « popularity » : elle met les petits mods récents avant les mods
+  // connus dans une recherche.
+  sort: "subscribers",
+  category: null,
 };
 
-const fetchPage = (params: ArmaReforgerModSearchParams, offset: number) =>
-  window.api.armareforgermods.search(params, offset);
+const fetchPage = (
+  params: ArmaReforgerModSearchParams,
+  _offset: number,
+  pageIndex: number,
+) => window.api.armareforgermods.search(params, pageIndex);
 
 const modId = (mod: ArmaReforgerModSearchResult) => mod.id;
 
@@ -40,6 +46,7 @@ export function useArmaReforgerModBrowser(enabled: boolean) {
     params,
     mods: browser.mods,
     total: browser.total,
+    hasMore: browser.hasMore,
     loading: browser.loading,
     loadingMore: browser.loadingMore,
     error: error === null ? null : errorMessage(t, error),
