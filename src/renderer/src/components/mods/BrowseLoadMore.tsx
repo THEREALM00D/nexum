@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next";
 interface Props {
   shown: number;
   total: number;
+  /** Par défaut : tant que tout n'est pas affiché. */
+  hasMore?: boolean;
   /** Recherche : « N résultats » une fois tout affiché. */
   isSearch: boolean;
   loadingMore: boolean;
@@ -16,6 +18,7 @@ interface Props {
 export default function BrowseLoadMore({
   shown,
   total,
+  hasMore = shown < total,
   isSearch,
   loadingMore,
   onLoadMore,
@@ -28,12 +31,11 @@ export default function BrowseLoadMore({
       </Typography>
     ) : null;
   }
-  const hasMore = shown < total;
   const formatCount = (count: number) =>
     count.toLocaleString(i18n.resolvedLanguage);
 
   const counter =
-    isSearch && !hasMore
+    isSearch && shown >= total
       ? t("modBrowse.resultCount", {
           count: total,
           formatted: formatCount(total),

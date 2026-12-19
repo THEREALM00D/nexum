@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { MenuItem, Stack, TextField } from "@mui/material";
+import { Stack } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import type { ArkModCategory, ArkModSort } from "@shared/types";
 import type { BrowseFilters } from "../hooks/useArkModBrowser";
 import BrowseSearchField from "../../../../../components/mods/BrowseSearchField";
+import BrowseSelect from "../../../../../components/mods/BrowseSelect";
 
 const SORTS: ArkModSort[] = ["popular", "updated", "downloads", "name"];
 // Valeur du Select pour « toutes les catégories » (un Select n'accepte pas
@@ -46,46 +47,31 @@ export default function BrowseHeader({ filters, categories, onChange }: Props) {
         onSubmit={() => submit(search)}
         onClear={clear}
       />
-      <TextField
-        select
-        size="small"
+      <BrowseSelect
         label={t("arkMods.browse.sort")}
         value={filters.sort}
-        onChange={(event) =>
-          onChange({ sort: event.target.value as ArkModSort })
-        }
-        sx={{ minWidth: 190 }}
-      >
-        {SORTS.map((sort) => (
-          <MenuItem key={sort} value={sort}>
-            {t(`arkMods.browse.sorts.${sort}`)}
-          </MenuItem>
-        ))}
-      </TextField>
-      <TextField
-        select
-        size="small"
+        options={SORTS.map((sort) => ({
+          value: sort,
+          label: t(`arkMods.browse.sorts.${sort}`),
+        }))}
+        onChange={(sort) => onChange({ sort })}
+      />
+      <BrowseSelect
         label={t("arkMods.browse.category")}
-        value={filters.categoryId ?? ALL_CATEGORIES}
-        onChange={(event) =>
+        value={String(filters.categoryId ?? ALL_CATEGORIES)}
+        options={[
+          { value: ALL_CATEGORIES, label: t("arkMods.browse.allCategories") },
+          ...categories.map((category) => ({
+            value: String(category.id),
+            label: categoryLabel(category),
+          })),
+        ]}
+        onChange={(value) =>
           onChange({
-            categoryId:
-              event.target.value === ALL_CATEGORIES
-                ? null
-                : Number(event.target.value),
+            categoryId: value === ALL_CATEGORIES ? null : Number(value),
           })
         }
-        sx={{ minWidth: 190 }}
-      >
-        <MenuItem value={ALL_CATEGORIES}>
-          {t("arkMods.browse.allCategories")}
-        </MenuItem>
-        {categories.map((category) => (
-          <MenuItem key={category.id} value={category.id}>
-            {categoryLabel(category)}
-          </MenuItem>
-        ))}
-      </TextField>
+      />
     </Stack>
   );
 }

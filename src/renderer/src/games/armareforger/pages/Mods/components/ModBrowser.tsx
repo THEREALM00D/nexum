@@ -17,7 +17,9 @@ const PLACEHOLDER: ArmaReforgerModSearchResult = {
   version: "1.0.4",
   size: 204800,
   previewUrl: null,
-  subscribers: 1250000,
+  subscribers: 66691,
+  rating: 0.97,
+  ratingCount: 9665,
 };
 
 interface Props {
@@ -82,7 +84,10 @@ export default function ModBrowser({
             <BrowseLoadMore
               shown={browser.mods.length}
               total={browser.total}
-              isSearch={browser.params.search !== ""}
+              hasMore={browser.hasMore}
+              isSearch={
+                browser.params.search !== "" || browser.params.category !== null
+              }
               loadingMore={browser.loadingMore}
               onLoadMore={() => void browser.loadMore()}
             />

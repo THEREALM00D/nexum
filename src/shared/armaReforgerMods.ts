@@ -21,6 +21,34 @@ export function parseArmaReforgerModId(input: string): string | null {
   return isArmaReforgerModId(candidate) ? candidate : null;
 }
 
+/** Catégories du Workshop (paramètre `tags`), dans l'ordre du site. */
+export const ARMA_REFORGER_MOD_CATEGORIES = [
+  "VEHICLES",
+  "WEAPONS",
+  "STRUCTURES",
+  "CHARACTERS",
+  "ANIMALS",
+  "VEGETATION",
+  "PROPS",
+  "COMPOSITIONS",
+  "SCENARIOS_SP",
+  "SCENARIOS_MP",
+  "TERRAINS",
+  "SYSTEMS",
+  "EFFECTS",
+  "MISC",
+] as const;
+
+// Au-delà de 4 caractères, presque aucun ID ne correspond par hasard.
+const MOD_ID_FRAGMENT = /^[0-9A-Fa-f]{2,4}$/;
+
+/**
+ * Mot court qui peut être un morceau d'ID (« ace », « fad ») : le Workshop
+ * cherche aussi dans les ID et met ces mods-là, sans rapport, en premier.
+ */
+export const looksLikeModIdFragment = (search: string): boolean =>
+  MOD_ID_FRAGMENT.test(search.trim());
+
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
