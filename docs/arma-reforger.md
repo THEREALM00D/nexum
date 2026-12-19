@@ -51,6 +51,22 @@ The **Mods** page manages the server's mods from the [Arma Reforger Workshop](ht
 
 The server keeps the files of a mod removed from the list: it's listed under **Downloaded by the server, not in the list**, at the bottom of the list, where you can add it back. **Clean the mods folder** (server stopped) deletes them and shows the space freed. Mods in the list (even disabled), their dependencies and the mods of another Nexum server installed in the same folder are never touched, nor the saves. Nexum reads the dependencies in the downloaded mods, so the cleanup also works offline. If a download is incomplete, they can't be read: that section stays hidden until the server has finished downloading the mod (start it once).
 
+### Mod settings
+
+Some mods, such as [ACE](https://anvil.acemod.org) or WCS, read their server settings from the `missionHeader` block of `config.json`. The **Mod settings** tab edits that block only; the rest of the file is left untouched, and the previous file is kept as `config.json.backup`.
+
+1. In the mod's documentation, copy the `missionHeader` template (ACE gives one per module).
+2. Click **Add a template** and paste it as it is. Nexum adds it to the settings already there. For the same key, the template's value replaces the old one.
+3. Change the values in the editor, then click **Save**. The server applies them at its next start.
+
+For example, with ACE Compass and ACE Finger, both templates end up in the same `m_ACE_Settings` block. Nexum shows the line of a JSON error, and refuses a key written twice in the same block, because one of the two values would be lost.
+
+- ⚠️ **Keep every key of the template**, even those you don't change: a missing key may be 0 instead of its default value.
+- ⚠️ **The game doesn't report mistakes**: the server starts with a misspelled key or a wrong type of value, without any message in the logs (tested). If a setting has no effect, check its name in the mod's documentation.
+- Not every mod has settings: RHS - Status Quo has none. Others use their own file in the server's `profile\profile` folder, which this tab doesn't edit.
+- The settings of a mod removed from the list stay in this block and have no effect. Delete them in the editor if you no longer need them.
+- The scenario's own settings (`m_sName`, `m_iPlayerCount`…) are in the same block, so they appear here too.
+
 ## Joining the server
 
 The **Join the server** card on the Dashboard shows everything to give to your friends:

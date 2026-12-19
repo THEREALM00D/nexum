@@ -37,6 +37,17 @@ Vérifié sur le serveur de test (Where Am I `5965550F24A0C152`, Enfusion Persis
 - Pas de vérification des versions de mods au démarrage de Nexum (contrairement à Valheim) : le serveur met lui-même à jour les mods non épinglés.
 - Ordre de `mods` non vérifié comme significatif (le serveur résout les dépendances) : pas de boutons monter / descendre.
 
+### Réglages des mods (`missionHeader.ts`, `handlers/modSettings.ts`, onglet « Réglages des mods »)
+
+Vérifié avec ACE Medical Core 1.4.3, WCS_Core 9.1.3 et le serveur 1.9.
+
+- Réglages = `game.gameProperties.missionHeader`, où un mod ajoute son objet en étendant `SCR_MissionHeader` : `m_ACE_Settings` (un sous-objet par module), `m_WCS_Core_Settings`, `m_WCS_Armament_Settings`. Valeur bien appliquée (WCS crée sa liste blanche au chemin donné par `m_sFactionWhitelistConfigPath`). RHS - Status Quo n'en a aucun.
+- ⚠️ Seul endroit de `config.json` que le schéma ne valide pas : clé inconnue, mauvais type ou réglages d'un mod absent → « JSON is Valid », démarrage normal et **rien dans le log**. Nexum ne peut donc pas les signaler, d'où l'avertissement de l'onglet.
+- ⚠️ Modèle incomplet : le moteur n'applique pas les `defvalue` à un objet venu de `config.json` (commentaire dans le code de WCS, qui les remet lui-même dans son constructeur), et ACE remplace tout le bloc d'un module. Une clé absente vaudrait donc 0 chez ACE (déduit de son code, pas vu en jeu) → toujours conseiller le modèle entier, ne pas proposer d'exemple à une seule clé.
+- Aucune source ne liste les clés : pas de formulaire. La doc d'ACE donne un modèle `missionHeader` par module, tous sous `m_ACE_Settings` → fusion (`mergeModSettings`) et refus des clés en double, que `JSON.parse` perdrait sans rien dire.
+- `JSON.stringify` réécrit `1.0` en `1` : accepté au démarrage.
+- D'autres réglages sont dans des fichiers du mod, `$profile:` = `profile\profile\` (`WCS_Admin.json`, `WCS_FactionWhitelist.json`) : non gérés.
+
 ### Workshop (`mods/workshopPage.ts`, `mods/workshopSearch.ts`)
 
 - Pas d'API publiée : pages `https://reforger.armaplatform.com/workshop/<ID>` et `/workshop?search=&sort=&page=` (robots.txt `Allow: /`), JSON `<script id="__NEXT_DATA__">` → `props.pageProps`. Mod inconnu → HTTP 404. Si le site change, seule cette lecture casse (`ARMA_REFORGER_WORKSHOP_UNREADABLE`) : ajout par ID et liste locale restent.

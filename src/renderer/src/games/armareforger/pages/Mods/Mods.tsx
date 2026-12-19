@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Stack, Tab, Tabs } from "@mui/material";
+import { Box, Stack, Tab, Tabs } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import PageHeader from "../../../../components/common/PageHeader";
 import DismissibleHint from "../../../../components/common/DismissibleHint";
@@ -11,13 +11,15 @@ import { useArmaReforgerModBrowser } from "./hooks/useArmaReforgerModBrowser";
 import ModsNotices from "./components/ModsNotices";
 import ModListTab from "./components/ModListTab";
 import ModBrowser from "./components/ModBrowser";
+import ModSettingsTab from "./components/ModSettingsTab";
 
-type ModsTab = "list" | "browse";
+type ModsTab = "list" | "browse" | "settings";
 
 /**
  * Mods du Workshop du serveur : `game.mods` de config.json (plus les mods
  * désactivés, gardés par Nexum), téléchargés et mis à jour par le serveur
- * lui-même à chaque démarrage, et recherche du Workshop (onglet Parcourir).
+ * lui-même à chaque démarrage, recherche du Workshop (onglet Parcourir) et
+ * réglages des mods (`missionHeader`).
  */
 export default function ArmaReforgerMods() {
   const { t } = useTranslation();
@@ -26,6 +28,9 @@ export default function ArmaReforgerMods() {
   const [tab, setTab] = useState<ModsTab>("list");
   // Première recherche au premier affichage de Parcourir, pas avant.
   const [browseOpened, setBrowseOpened] = useState(false);
+  // Monté à la 1re visite puis gardé masqué : une saisie non enregistrée
+  // survit au changement d'onglet.
+  const [settingsOpened, setSettingsOpened] = useState(false);
   const browser = useArmaReforgerModBrowser(browseOpened);
   const listedIds = new Set((mods.data?.mods ?? []).map((mod) => mod.modId));
 
@@ -36,12 +41,15 @@ export default function ArmaReforgerMods() {
         subtitle={t("armaReforgerMods.subtitle")}
       />
 
-      <DismissibleHint
-        storageKey="armaReforgerMods.hintHidden"
-        text={t("armaReforgerMods.hint")}
-        showLabel={t("armaReforgerMods.hintShow")}
-        hideLabel={t("armaReforgerMods.hintHide")}
-      />
+      {/* Réglages des mods a sa propre aide. */}
+      {tab !== "settings" && (
+        <DismissibleHint
+          storageKey="armaReforgerMods.hintHidden"
+          text={t("armaReforgerMods.hint")}
+          showLabel={t("armaReforgerMods.hintShow")}
+          hideLabel={t("armaReforgerMods.hintHide")}
+        />
+      )}
 
       <ModsNotices
         running={!isStopped(state.status)}
@@ -56,6 +64,7 @@ export default function ArmaReforgerMods() {
         onChange={(_, value: ModsTab) => {
           setTab(value);
           if (value === "browse") setBrowseOpened(true);
+          if (value === "settings") setSettingsOpened(true);
         }}
         textColor="primary"
         indicatorColor="primary"
@@ -71,17 +80,22 @@ export default function ArmaReforgerMods() {
           }
         />
         <Tab value="browse" label={t("armaReforgerMods.tabs.browse")} />
+        <Tab value="settings" label={t("armaReforgerMods.tabs.settings")} />
       </Tabs>
 
-      {tab === "list" ? (
-        <ModListTab mods={mods} />
-      ) : (
+      {tab === "list" && <ModListTab mods={mods} />}
+      {tab === "browse" && (
         <ModBrowser
           browser={browser}
           listedIds={listedIds}
           disabled={mods.busy}
           onAdd={(id) => void mods.add(id)}
         />
+      )}
+      {settingsOpened && (
+        <Box sx={tab === "settings" ? undefined : { display: "none" }}>
+          <ModSettingsTab />
+        </Box>
       )}
     </Stack>
   );

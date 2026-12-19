@@ -206,6 +206,8 @@ export const APP_ERRORS_FR: Record<AppErrorCode, string> = {
     "Arrêtez le serveur avant d'activer RCON : il ne lit ce réglage qu'au démarrage.",
   ARMA_REFORGER_MODS_CLEAN_FAILED:
     "Impossible de supprimer {{path}} ({{detail}}).",
+  ARMA_REFORGER_MOD_SETTINGS_INVALID:
+    "Réglages de mods invalides : un objet JSON est attendu. Rien n'a été écrit.",
   TRANSFER_FILE_INVALID:
     "Ce fichier n'est pas un export Nexum valide, ou il a été modifié.",
   TRANSFER_FILE_TOO_NEW:

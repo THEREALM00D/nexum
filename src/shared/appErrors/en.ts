@@ -197,6 +197,8 @@ export const APP_ERRORS_EN: Record<AppErrorCode, string> = {
   ARMA_REFORGER_RCON_SERVER_RUNNING:
     "Stop the server before enabling RCON: it only reads this setting when it starts.",
   ARMA_REFORGER_MODS_CLEAN_FAILED: "Couldn't delete {{path}} ({{detail}}).",
+  ARMA_REFORGER_MOD_SETTINGS_INVALID:
+    "Invalid mod settings: a JSON object is expected. Nothing was written.",
   TRANSFER_FILE_INVALID:
     "This file isn't a valid Nexum export, or it has been edited.",
   TRANSFER_FILE_TOO_NEW:
