@@ -23,6 +23,39 @@ export default {
     tabs: {
       list: "Server list",
       browse: "Browse the Workshop",
+      settings: "Mod settings",
+    },
+    settings: {
+      notice:
+        "Settings that some mods, such as ACE or WCS, read from config.json (missionHeader block). Copy the template from the mod's documentation and keep all its keys: a missing key may be 0 instead of its default value. The game ignores a misspelled key without reporting it.",
+      empty:
+        "No mod settings. Add a template copied from a mod's documentation, or write the JSON here.",
+      save: "Save",
+      saved: "Mod settings saved",
+      changedOnDisk:
+        "The mod settings changed in config.json since they were read: nothing was written. Cancel your changes to read them again, then redo them.",
+      unreadable:
+        "config.json can't be read: the mod settings can't be shown. Fix the file, then retry.",
+      fileDuplicate:
+        "config.json contains “{{key}}” twice in the same block (line {{line}}): Nexum only reads the last value, and the other one will be lost on the next save. If you need it, copy it from the file first.",
+      template: {
+        open: "Add a template",
+        title: "Add a settings template",
+        help: "Paste the template as it is in the mod's documentation. Nexum adds it to the settings already there; for the same key, the template's value replaces the old one. Nothing is saved until you click Save.",
+        label: "Template (JSON)",
+        add: "Add",
+      },
+      errors: {
+        syntax:
+          "Line {{line}}: invalid JSON. Check this line and the end of the previous one (comma, quote or brace).",
+        syntaxUnknownLine: "Invalid JSON: check the commas, quotes and braces.",
+        duplicate:
+          "Line {{line}}: “{{key}}” is already in the same block, one of the two values would be lost. Merge them into one.",
+        wholeFile:
+          "This text contains a “game” or “gameProperties” block from config.json: keep only the content of missionHeader here. To take settings from that block, use “Add a template”.",
+        noHeader:
+          "This config.json has no missionHeader block: there are no mod settings to take from it.",
+      },
     },
     list: {
       empty: "No mod. Add a mod with its ID or link, or from the Browse tab.",

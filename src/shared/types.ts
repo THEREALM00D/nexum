@@ -713,6 +713,7 @@ export type AppErrorCode =
   | "ARMA_REFORGER_MODS_SERVER_RUNNING"
   | "ARMA_REFORGER_MODS_DEPENDENCIES_UNKNOWN"
   | "ARMA_REFORGER_MODS_CLEAN_FAILED"
+  | "ARMA_REFORGER_MOD_SETTINGS_INVALID"
   | "ARMA_REFORGER_RCON_INVALID"
   | "ARMA_REFORGER_RCON_SERVER_RUNNING"
   // Changer de PC
@@ -1337,6 +1338,19 @@ export interface ArmaReforgerDownloadedMod {
   name: string;
   version: string;
   size: number;
+}
+
+/**
+ * Réglages des mods d'un serveur Arma Reforger : contenu de
+ * `game.gameProperties.missionHeader` (clés propres à chaque mod, à côté des
+ * réglages de scénario du jeu).
+ */
+export type ArmaReforgerModSettings = Record<string, unknown>;
+
+export interface ArmaReforgerModSettingsFile {
+  settings: ArmaReforgerModSettings;
+  /** config.json tel quel : une clé en double ne se voit que dans le texte. */
+  fileText: string;
 }
 
 export interface ArmaReforgerModsState {

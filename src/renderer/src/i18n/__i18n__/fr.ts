@@ -1,7 +1,7 @@
 import { APP_ERRORS_FR } from "@shared/appErrors/fr";
 
 export default {
-  // Éditeur INI (components/common/IniEditor : textes de CodeMirror).
+  // Éditeurs INI et JSON (components/common/CodeEditor : textes de CodeMirror).
   iniEditor: {
     find: "Rechercher",
     replace: "Remplacer",

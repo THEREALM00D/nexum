@@ -2,33 +2,7 @@ import { alpha, type Theme } from "@mui/material/styles";
 import type { TFunction } from "i18next";
 import { EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
-import { HighlightStyle, foldService } from "@codemirror/language";
-import { tags } from "@lezer/highlight";
 import { FONT_MONO } from "../../theme";
-
-/**
- * Couleurs d'un INI (mode `properties` : `header` = [Section], `def` = clé,
- * `quote` = valeur, `comment` = ligne `;`). Couleurs du thème, pas de hex :
- * section en vert, clé en texte clair, valeur en gris, commentaire estompé.
- */
-export const iniHighlight = (theme: Theme) =>
-  HighlightStyle.define([
-    {
-      tag: tags.heading,
-      color: theme.palette.primary.main,
-      fontWeight: 600,
-    },
-    {
-      tag: tags.definition(tags.variableName),
-      color: theme.palette.text.primary,
-    },
-    { tag: tags.quote, color: theme.palette.text.secondary },
-    {
-      tag: tags.comment,
-      color: theme.palette.text.disabled,
-      fontStyle: "italic",
-    },
-  ]);
 
 /**
  * Thème de l'éditeur, déclaré **sombre** (`dark: true`) : sinon les règles
@@ -36,7 +10,7 @@ export const iniHighlight = (theme: Theme) =>
  * un texte clair, section repliée et panneau Ctrl+F sur fond blanc), avec
  * une spécificité plus forte qu'un `sx` posé autour.
  */
-export const iniEditorTheme = (theme: Theme) => {
+export const editorTheme = (theme: Theme) => {
   const { palette } = theme;
   const selection = alpha(palette.primary.main, 0.25);
   return EditorView.theme(
@@ -126,7 +100,7 @@ const PHRASE_KEYS: Record<string, string> = {
   "Control character": "controlCharacter",
 };
 
-export const iniPhrases = (t: TFunction) =>
+export const editorPhrases = (t: TFunction) =>
   EditorState.phrases.of(
     Object.fromEntries(
       Object.entries(PHRASE_KEYS).map(([phrase, key]) => [
@@ -135,22 +109,3 @@ export const iniPhrases = (t: TFunction) =>
       ]),
     ),
   );
-
-const SECTION_LINE = /^\s*\[[^\]]*\]/;
-
-/**
- * Une section se replie de sa ligne `[Section]` jusqu'avant la suivante
- * (lignes vides de fin comprises) : `Game.ini` peut faire des centaines de
- * lignes, surtout dans `[/Script/ShooterGame.ShooterGameMode]`.
- */
-export const iniFolding = foldService.of((state, lineStart) => {
-  const line = state.doc.lineAt(lineStart);
-  if (!SECTION_LINE.test(line.text)) return null;
-  let last = line;
-  for (let number = line.number + 1; number <= state.doc.lines; number++) {
-    const next = state.doc.line(number);
-    if (SECTION_LINE.test(next.text)) break;
-    if (next.text.trim() !== "") last = next;
-  }
-  return last.number > line.number ? { from: line.to, to: last.to } : null;
-});

@@ -23,6 +23,40 @@ export default {
     tabs: {
       list: "Liste du serveur",
       browse: "Parcourir le Workshop",
+      settings: "Réglages des mods",
+    },
+    settings: {
+      notice:
+        "Réglages que certains mods, comme ACE ou WCS, lisent dans config.json (bloc missionHeader). Copiez le modèle de la doc du mod et gardez toutes ses clés : une clé absente peut valoir 0 au lieu de sa valeur par défaut. Le jeu ignore une clé mal écrite sans le signaler.",
+      empty:
+        "Aucun réglage de mod. Ajoutez un modèle copié de la doc d'un mod, ou écrivez le JSON ici.",
+      save: "Enregistrer",
+      saved: "Réglages des mods enregistrés",
+      changedOnDisk:
+        "Les réglages des mods ont changé dans config.json depuis leur lecture : rien n'a été écrit. Annulez vos modifications pour les relire, puis refaites-les.",
+      unreadable:
+        "config.json est illisible : les réglages des mods ne peuvent pas être affichés. Corrigez le fichier, puis réessayez.",
+      fileDuplicate:
+        "config.json contient deux fois « {{key}} » dans le même bloc (ligne {{line}}) : seule la dernière valeur est lue par Nexum, et l'autre sera perdue au prochain enregistrement. Si vous en avez besoin, copiez-la d'abord depuis le fichier.",
+      template: {
+        open: "Ajouter un modèle",
+        title: "Ajouter un modèle de réglages",
+        help: "Collez le modèle tel qu'il est dans la doc du mod. Nexum l'ajoute aux réglages déjà présents ; pour une même clé, la valeur du modèle remplace l'ancienne. Rien n'est enregistré avant que vous ne cliquiez sur Enregistrer.",
+        label: "Modèle (JSON)",
+        add: "Ajouter",
+      },
+      errors: {
+        syntax:
+          "Ligne {{line}} : JSON invalide. Vérifiez cette ligne et la fin de la précédente (virgule, guillemet ou accolade).",
+        syntaxUnknownLine:
+          "JSON invalide : vérifiez les virgules, les guillemets et les accolades.",
+        duplicate:
+          "Ligne {{line}} : « {{key}} » est déjà présent dans le même bloc, une des deux valeurs serait perdue. Regroupez-les en un seul.",
+        wholeFile:
+          "Ce texte contient un bloc « game » ou « gameProperties » de config.json : ne gardez ici que le contenu de missionHeader. Pour reprendre ce bloc, passez par « Ajouter un modèle ».",
+        noHeader:
+          "Ce config.json ne contient pas de bloc missionHeader : aucun réglage de mod à reprendre.",
+      },
     },
     list: {
       empty:

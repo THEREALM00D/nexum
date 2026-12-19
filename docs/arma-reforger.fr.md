@@ -51,6 +51,22 @@ La page **Mods** gère les mods du serveur, venus du [Workshop d'Arma Reforger](
 
 Le serveur garde les fichiers d'un mod retiré de la liste : il apparaît sous **Téléchargés par le serveur, pas dans la liste**, en bas de la liste, d'où vous pouvez le rajouter. **Nettoyer le dossier des mods** (serveur arrêté) les supprime et affiche la place libérée. Les mods de la liste (même désactivés), leurs dépendances et les mods d'un autre serveur Nexum installé dans le même dossier ne sont jamais touchés, ni les sauvegardes. Nexum lit les dépendances dans les mods téléchargés : le nettoyage marche aussi hors ligne. Si un téléchargement est incomplet, elles sont illisibles : cette section reste masquée jusqu'à ce que le serveur ait fini de télécharger le mod (démarrez-le une fois).
 
+### Réglages des mods
+
+Certains mods, comme [ACE](https://anvil.acemod.org) ou WCS, lisent leurs réglages serveur dans le bloc `missionHeader` de `config.json`. L'onglet **Réglages des mods** modifie ce bloc seulement ; le reste du fichier n'est pas touché, et le fichier précédent est gardé sous `config.json.backup`.
+
+1. Dans la doc du mod, copiez le modèle `missionHeader` (ACE en donne un par module).
+2. Cliquez sur **Ajouter un modèle** et collez-le tel quel. Nexum l'ajoute aux réglages déjà présents. Pour une même clé, la valeur du modèle remplace l'ancienne.
+3. Changez les valeurs dans l'éditeur, puis cliquez sur **Enregistrer**. Le serveur les applique à son prochain démarrage.
+
+Par exemple, avec ACE Compass et ACE Finger, les deux modèles se retrouvent dans le même bloc `m_ACE_Settings`. Nexum indique la ligne d'une erreur de JSON, et refuse une clé écrite deux fois dans le même bloc, car une des deux valeurs serait perdue.
+
+- ⚠️ **Gardez toutes les clés du modèle**, même celles que vous ne changez pas : une clé absente peut valoir 0 au lieu de sa valeur par défaut.
+- ⚠️ **Le jeu ne signale pas les erreurs** : le serveur démarre avec une clé mal écrite ou une valeur du mauvais type, sans aucun message dans les logs (vérifié). Si un réglage n'a pas d'effet, vérifiez son nom dans la doc du mod.
+- Tous les mods n'ont pas de réglages : RHS - Status Quo n'en a pas. D'autres utilisent leur propre fichier dans le dossier `profile\profile` du serveur, que cet onglet ne modifie pas.
+- Les réglages d'un mod retiré de la liste restent dans ce bloc et n'ont aucun effet. Supprimez-les dans l'éditeur si vous n'en avez plus besoin.
+- Les réglages du scénario lui-même (`m_sName`, `m_iPlayerCount`…) sont dans le même bloc : ils apparaissent donc aussi ici.
+
 ## Rejoindre le serveur
 
 La carte **Rejoindre le serveur** du Dashboard affiche tout ce qu'il faut donner à vos amis :
