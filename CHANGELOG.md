@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.32.0](https://github.com/THEREALM00D/nexum/compare/v0.31.0...v0.32.0) (2026-12-19)
+
+
+### Features
+
+* improve Arma Reforger mod search ([#382](https://github.com/THEREALM00D/nexum/issues/382)) ([87a2ac5](https://github.com/THEREALM00D/nexum/commit/87a2ac51ef106d0d70fbe05dbd3a54edb0c7d9eb))
+
 ## [0.31.0](https://github.com/THEREALM00D/nexum/compare/v0.30.1...v0.31.0) (2026-12-18)
 
 
