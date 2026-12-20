@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.33.0](https://github.com/THEREALM00D/nexum/compare/v0.32.0...v0.33.0) (2026-12-20)
+
+
+### Features
+
+* detect and replace existing firewall rules ([#390](https://github.com/THEREALM00D/nexum/issues/390)) ([b8a3344](https://github.com/THEREALM00D/nexum/commit/b8a334431be57028aa6ff70e5704e3447bde582b))
+* edit Arma Reforger mod settings ([#386](https://github.com/THEREALM00D/nexum/issues/386)) ([9c6dda2](https://github.com/THEREALM00D/nexum/commit/9c6dda219985b8e2f3284cba5d66ca742ca91183))
+
+
+### Bug Fixes
+
+* show firewall rules disabled in Windows as inactive ([#396](https://github.com/THEREALM00D/nexum/issues/396)) ([bd6bbb0](https://github.com/THEREALM00D/nexum/commit/bd6bbb0212635b4cbe9767df12079933c42e3704))
+
 ## [0.32.0](https://github.com/THEREALM00D/nexum/compare/v0.31.0...v0.32.0) (2026-12-19)
 
 
