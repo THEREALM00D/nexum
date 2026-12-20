@@ -253,6 +253,8 @@ const api = {
     create: () => ipcRenderer.invoke("backup:create"),
     beforeUpdate: (serverId?: string) =>
       ipcRenderer.invoke("backup:beforeUpdate", serverId),
+    restoreInfo: (backupPath: string) =>
+      ipcRenderer.invoke("backup:restoreInfo", backupPath),
     restore: (backupPath: string) =>
       ipcRenderer.invoke("backup:restore", backupPath),
     delete: (backupPath: string) =>

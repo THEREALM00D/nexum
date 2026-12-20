@@ -100,7 +100,7 @@ Changez le port de jeu, le port public et le port de requête (par exemple 2002,
 
 L'arrêt est **propre** : Nexum envoie au serveur un signal CTRL+Pause, le serveur sauvegarde la partie et s'arrête en quelques secondes. Le [redémarrage planifié](scheduling.fr.md) fonctionne de la même façon, mais les joueurs ne peuvent pas être prévenus en jeu (le jeu n'a pas de commande pour leur écrire).
 
-Le jeu sauvegarde de lui-même environ toutes les 10 minutes et à l'arrêt, dans `profile\profile\.save\game` (un dossier par scénario), et reprend la partie tout seul au démarrage suivant. Les [sauvegardes](backups.fr.md) de Nexum zippent ce dossier. Une sauvegarde faite serveur lancé contient la dernière sauvegarde du jeu.
+Le jeu sauvegarde de lui-même environ toutes les 10 minutes et à l'arrêt, dans `profile\profile\.save\game` (un dossier par scénario), et reprend la partie tout seul au démarrage suivant. Les [sauvegardes](backups.fr.md) de Nexum zippent ce dossier, avec la base des mods de persistance comme Freedom Fighters (`profile\profile\.db` : personnages, villes, véhicules), que le jeu écrit en même temps. Restaurer une sauvegarde remet les deux, toujours accordés. Une sauvegarde faite serveur lancé contient la dernière sauvegarde du jeu.
 
 À savoir : un serveur lancé par Nexum s'arrête quand Nexum quitte. Nexum vous le demande d'abord et l'arrête proprement (voir [Quitter Nexum avec des serveurs en ligne](installation.fr.md#quitter-nexum-avec-des-serveurs-en-ligne)).
 

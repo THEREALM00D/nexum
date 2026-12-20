@@ -7,7 +7,7 @@ import {
 } from "fs";
 import { join } from "path";
 import type { IpcContext } from "../ipc/context";
-import { getGameSavePath } from "../games/registry";
+import { getGameExtraSaveFolders, getGameSavePath } from "../games/saveData";
 import {
   getGameTransferFiles,
   getGameTransferMods,
@@ -21,9 +21,13 @@ import {
   toServerEntry,
 } from "./transferFormat";
 
-/** Le ZIP lu à l'import : `manifest.json`, `world/`, `config/<key>`. */
+/**
+ * Le ZIP lu à l'import : `manifest.json`, `world/`, `world-extra/<key>/`
+ * (dossiers de données hors du monde, `saveData.ts`), `config/<key>`.
+ */
 export const MANIFEST = "manifest.json";
 export const WORLD_DIR = "world";
+export const WORLD_EXTRA_DIR = "world-extra";
 export const CONFIG_DIR = "config";
 
 /**
@@ -79,6 +83,20 @@ export async function writeServerArchive(
       if (entry.isDirectory()) archive.directory(src, name);
       else archive.file(src, { name });
     }
+  }
+  for (const folder of getGameExtraSaveFolders(
+    server.gameType,
+    server.path,
+    config,
+  )) {
+    const files = transferFolderFiles({
+      path: folder.path,
+      accepts: folder.exportAccepts,
+    });
+    for (const path of files)
+      archive.file(join(folder.path, path), {
+        name: `${WORLD_EXTRA_DIR}/${folder.key}/${path}`,
+      });
   }
   for (const file of getGameTransferFiles(
     server.gameType,

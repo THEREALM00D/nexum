@@ -143,11 +143,19 @@ export default {
       deleteTooltip: "Delete",
       restoreConfirm:
         "Restore {{name}}?\nThe current save will be overwritten.",
+      restoreMissing:
+        "This backup was made before these folders were backed up. They will stay as they are:\n{{folders}}",
       deleteConfirm: "Delete {{name}}?",
       beforeUpdate: "Before update",
       lockTooltip: "Lock (never deleted by rotation)",
       lockedTooltip: "Locked: edit the note or unlock",
       deleteLockedTooltip: "Unlock the backup to delete it",
+    },
+    // Data folders outside the world (`ExtraSaveFolderKey`)
+    extraFolders: {
+      enfusionDatabase: "Mod database",
+      arkModSaves: "Mod data",
+      valheimPlusData: "ValheimPlus shared map",
     },
     lockDialog: {
       title: "Lock the backup",

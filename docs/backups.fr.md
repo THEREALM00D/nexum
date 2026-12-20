@@ -21,7 +21,7 @@ Ce dossier contient :
 
 > Le fichier `PalWorldSettings.ini` n'est **pas** inclus dans la sauvegarde — il est dans `Pal/Saved/Config/WindowsServer/`.
 
-**Valheim** : Nexum zippe le dossier `worlds_local` (dans `%USERPROFILE%\AppData\LocalLow\IronGate\Valheim`, ou dans le **Dossier de sauvegardes** choisi dans **Configuration**).
+**Valheim** : Nexum zippe le dossier `worlds_local` (dans `%USERPROFILE%\AppData\LocalLow\IronGate\Valheim`, ou dans le **Dossier de sauvegardes** choisi dans **Configuration**), et la carte partagée du mod ValheimPlus (`BepInEx\vplus-data` dans le dossier du serveur) quand elle existe. Ce dossier contient la carte de chaque monde des serveurs installés dans le même dossier : restaurer une sauvegarde les ramène toutes à cette date.
 
 **Astroneer** : Nexum zippe `{serverPath}/Astro/Saved/SaveGames/`.
 
@@ -29,9 +29,11 @@ Ce dossier contient :
 
 **Enshrouded** : Nexum zippe le dossier des sauvegardes du serveur (`savegame` par défaut, ou le dossier choisi dans **Configuration → Avancé**) : le monde `world0.ksd` et les copies que le jeu garde dans `savegame/backup`. Voir [Enshrouded](enshrouded.fr.md).
 
-**ARK: Survival Ascended** : Nexum zippe le dossier du monde de la carte choisie (`ShooterGame\Saved\SavedArks\<carte>`, ou `ShooterGame\Saved\<dossier du monde>\<carte>` quand le champ **Dossier du monde** est rempli), sans les copies complètes que le jeu garde à côté (fichiers `.arkrbf` et `.bak`, environ 6 fois la taille du monde). Avec RCON activé, Nexum demande au serveur de sauvegarder (`SaveWorld`) juste avant de zipper un serveur lancé. Voir [ARK: Survival Ascended](ark.fr.md).
+**ARK: Survival Ascended** : Nexum zippe le dossier du monde de la carte choisie (`ShooterGame\Saved\SavedArks\<carte>`, ou `ShooterGame\Saved\<dossier du monde>\<carte>` quand le champ **Dossier du monde** est rempli), sans les copies complètes que le jeu garde à côté (fichiers `.arkrbf` et `.bak`, environ 6 fois la taille du monde). Avec RCON activé, Nexum demande au serveur de sauvegarder (`SaveWorld`) juste avant de zipper un serveur lancé. Nexum zippe aussi les données des mods (`ShooterGame\Saved\SaveGames` : panneau d'admin, structures, familiers…). Voir [ARK: Survival Ascended](ark.fr.md).
 
-**Arma Reforger** : Nexum zippe le dossier des sauvegardes du jeu `profile\profile\.save\game` (un dossier par scénario). Voir [Arma Reforger](arma-reforger.fr.md).
+**Arma Reforger** : Nexum zippe le dossier des sauvegardes du jeu `profile\profile\.save\game` (un dossier par scénario) et la base des mods de persistance comme Freedom Fighters (`profile\profile\.db` : personnages, villes, véhicules). Voir [Arma Reforger](arma-reforger.fr.md).
+
+> Les données des mods sont rangées dans le ZIP sous `nexum-extra\`, à côté du monde. Elles sont restaurées avec lui : les deux restent toujours accordés.
 
 ## Configuration
 
@@ -125,9 +127,10 @@ Dans la liste, chaque sauvegarde affiche sa date et sa taille ; survolez la date
 Bouton **Restaurer** sur chaque sauvegarde :
 
 1. Confirmation requise
-2. **Le serveur doit être arrêté** (le bouton est désactivé sinon)
-3. Le dossier des sauvegardes actuel est supprimé
-4. Le contenu du ZIP est extrait à sa place
+2. **Le serveur doit être arrêté** (le bouton est désactivé sinon). Quand des données de mods sont restaurées aussi, tous les autres serveurs installés dans le même dossier doivent l'être également.
+3. Le dossier des sauvegardes actuel, et les dossiers de données de mods que contient la sauvegarde, sont remplacés par le contenu du ZIP. Un dossier de données de mods qui n'existait pas au moment de la sauvegarde est retiré. Si un dossier ne peut pas être remplacé (fichier ouvert par un autre programme), rien ne change.
+
+Une sauvegarde faite avant que Nexum ne sauvegarde un dossier de données de mods ne restaure que le monde : la confirmation liste les dossiers qui resteront tels quels.
 
 > ⚠️ La restauration **écrase** la sauvegarde actuelle. Faites une sauvegarde manuelle avant de restaurer si vous voulez pouvoir revenir en arrière.
 

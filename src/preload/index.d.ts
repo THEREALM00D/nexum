@@ -4,6 +4,7 @@ import type {
   PalPlayer,
   PalMetrics,
   BackupEntry,
+  BackupRestoreInfo,
   BackupConfig,
   RestartConfig,
   BulkAction,
@@ -282,6 +283,8 @@ interface API {
      * null : option désactivée ou aucun monde à sauvegarder.
      */
     beforeUpdate: (serverId?: string) => Promise<BackupEntry | null>;
+    /** Avant de restaurer : dossiers que la sauvegarde ne couvre pas. */
+    restoreInfo: (backupPath: string) => Promise<BackupRestoreInfo>;
     restore: (backupPath: string) => Promise<void>;
     delete: (backupPath: string) => Promise<void>;
     /** Verrouille (avec une note facultative) ou déverrouille une sauvegarde. */

@@ -15,6 +15,8 @@ export const APP_ERRORS_EN: Record<AppErrorCode, string> = {
     "{{exe}} not found in {{path}}. Install the server from the Installation page, or check the server folder.",
   SERVER_STOP_TIMEOUT: "The server did not respond to the stop request.",
   STOP_BEFORE_RESTORE: "Stop the server before restoring a backup.",
+  RESTORE_FOLDER_IN_USE:
+    "Another server installed in the same folder is running. Stop it before restoring: this backup also replaces mod data it uses.",
   BACKUP_SOURCE_NOT_FOUND:
     "Nothing to back up: the world folder doesn't exist or is empty ({{path}}). Start the server once so it creates its world.",
   BACKUP_TIMEOUT:

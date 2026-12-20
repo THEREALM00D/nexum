@@ -1,4 +1,3 @@
-import { existsSync, readdirSync } from "fs";
 import { ipcMain } from "electron/main";
 import type { IpcContext } from "../../../ipc/context";
 import {
@@ -12,7 +11,8 @@ import {
   serverSavesDir,
 } from "../worlds";
 import { AppError } from "../../../utils/appError";
-import { rotateBackups } from "../../../backup/serverBackup";
+import { backupServer } from "../../../backup/serverBackup";
+import { hasSaveFiles } from "../../../backup/saveFiles";
 
 function requireStopped(ctx: IpcContext): string {
   const serverPath = ctx.getActiveServerPath();
@@ -54,20 +54,10 @@ export function registerDragonwildsWorldHandlers(ctx: IpcContext): void {
   // serveur d'abord, puis copie et sélection du monde importé.
   ipcMain.handle("dragonwilds:importWorld", async (_, sourcePath: string) => {
     const serverPath = requireStopped(ctx);
-    const savesDir = serverSavesDir(serverPath);
-    if (existsSync(savesDir) && readdirSync(savesDir).length > 0) {
-      const dir = ctx.getBackupDir();
-      await ctx.backup.create(serverPath, dir, savesDir);
-      const server = ctx.getActiveServer();
-      if (server) {
-        const manager = ctx.serverManagers.getOrCreate(server.id);
-        rotateBackups(
-          ctx,
-          dir,
-          ctx.getServerConfig().backup.backupKeep,
-          (line) => manager.log(line),
-        );
-      }
+    const server = ctx.getActiveServer();
+    // Même sauvegarde que le bouton (contenu, rotation, ligne de log)
+    if (server && hasSaveFiles(serverSavesDir(serverPath))) {
+      await backupServer(ctx, server.id);
     }
     const worldName = importWorldToServer(sourcePath, serverPath);
     writeDedicatedServerIni(serverPath, { DefaultWorldName: worldName });

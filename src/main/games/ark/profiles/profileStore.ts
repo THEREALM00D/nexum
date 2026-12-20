@@ -11,7 +11,7 @@ import {
 } from "fs";
 import type { IpcContext } from "../../../ipc/context";
 import type { ArkProfileVersion } from "../../../../shared/types";
-import { getGameSavePath } from "../../registry";
+import { getGameSavePath } from "../../saveData";
 import { EOS_ID } from "./profileFile";
 
 /** Dossier d'une version : heure UTC, comme les ZIP du monde. */

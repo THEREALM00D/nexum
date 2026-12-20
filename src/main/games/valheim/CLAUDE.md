@@ -9,6 +9,7 @@ Jeu le plus testé : **modèle principal** pour un nouveau jeu. Mods côté UI :
 - Validations dans `startServer` : mot de passe < 5 caractères, mot de passe contenu dans le nom du serveur → démarrage bloqué avec un message (Valheim quitterait en silence).
 - `logFile` rempli → Valheim n'écrit plus sur stdout : avertissement orange sur le champ.
 - Arrêt : CTRL+Pause (`gracefulSignal: "ctrlBreak"`, voir `src/main/server/CLAUDE.md`).
+- Données hors du monde : ValheimPlus écrit sa carte partagée dans `<dossier du serveur>/BepInEx/vplus-data/<monde>_mapSync.dat` (chemin et nom lus dans la DLL, dossier vide sur une vraie install), donc sur un autre disque que `worlds_local` possible : sauvegardée avec le monde (`src/main/games/saveData.ts`), export limité au monde du serveur. Restauration par copie, jamais par renommage d'un disque à l'autre. Sauvegarde et restauration prennent tout le dossier (comme `worlds_local`) : deux serveurs installés dans le même dossier avec des `savedir` séparés partagent ce dossier, restaurer l'un fait reculer la carte de l'autre (écrit dans `docs/backups.md`).
 
 ## Mondes
 
