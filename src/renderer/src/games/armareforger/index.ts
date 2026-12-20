@@ -13,6 +13,8 @@ import configFr from "./pages/Config/__i18n__/fr";
 import configEn from "./pages/Config/__i18n__/en";
 import networkFr from "./pages/Network/__i18n__/fr";
 import networkEn from "./pages/Network/__i18n__/en";
+import firewallFr from "../../components/firewall/__i18n__/fr";
+import firewallEn from "../../components/firewall/__i18n__/en";
 import backupFr from "./pages/Backup/__i18n__/fr";
 import backupEn from "./pages/Backup/__i18n__/en";
 import scheduleFr from "./pages/Schedule/__i18n__/fr";
@@ -65,6 +67,7 @@ export const armaReforgerPlugin: GamePlugin = {
       ...configPageFr,
       ...logsFr,
       ...networkFr,
+      ...firewallFr,
       ...backupFr,
       ...scheduleFr,
       ...modsFr,
@@ -77,6 +80,7 @@ export const armaReforgerPlugin: GamePlugin = {
       ...configPageEn,
       ...logsEn,
       ...networkEn,
+      ...firewallEn,
       ...backupEn,
       ...scheduleEn,
       ...modsEn,

@@ -121,6 +121,38 @@ Pour exposer d'autres ports (mods, services tiers) :
 
 > Une règle personnalisée garde le nom que vous lui avez donné dans le pare-feu Windows, ce qui permet de la retrouver facilement.
 
+## Règles déjà présentes
+
+Votre PC a peut-être déjà des règles pour le serveur : ajoutées à la main, par un autre outil, ou par l'invite que Windows affiche au premier démarrage d'un serveur. Nexum les lit sans droits administrateur.
+
+### État de chaque port
+
+| État            | Signification                                                                                             |
+| --------------- | --------------------------------------------------------------------------------------------------------- |
+| **Active**      | La règle de Nexum existe                                                                                  |
+| **Déjà ouvert** | Une autre règle ouvre le port (son nom s'affiche au survol) : celle de Nexum n'est pas nécessaire         |
+| **Bloqué**      | Une règle bloque le serveur. Elle l'emporte toujours, même si la règle de Nexum est active : supprimez-la |
+| **Inactive**    | Aucune règle n'ouvre le port à tout le monde sur les réseaux auxquels ce PC est connecté                  |
+
+### Garder ou remplacer
+
+La carte **Autres règles de ce PC** liste les règles que Nexum n'a pas créées et qui couvrent un port du serveur ou visent son programme.
+
+- **Les garder** : rien à faire.
+- **Les remplacer** : cochez les règles, puis cliquez sur **Remplacer par les règles de Nexum**. Nexum affiche la liste exacte, crée ses règles puis supprime celles qui sont cochées, avec une seule confirmation de Windows. Si ses règles ne peuvent pas être créées, rien n'est supprimé. Sur Palworld, les règles RCON et API REST ne sont créées que si ces ports étaient déjà ouverts.
+
+Ces règles ne sont jamais cochées d'office :
+
+- une règle qui **sert aussi à un autre serveur** de Nexum (une plage de ports, par exemple) : la supprimer peut fermer les ports de ce serveur ;
+- une règle qui **bloque quelque chose sans empêcher les joueurs de rejoindre** : une adresse bannie, ou RCON fermé exprès ;
+- la règle qui **autorise le programme du serveur**, en général créée par Windows. Si vous la supprimez, Windows peut reposer la question au prochain démarrage du serveur. Acceptez : un refus crée une règle qui bloque le serveur.
+
+Une règle marquée **À gérer dans Windows** a un identifiant que Nexum ne peut pas utiliser sans risque. Supprimez-la dans **Pare-feu Windows Defender avec fonctions avancées de sécurité**.
+
+### Autres copies du jeu
+
+Cette section, repliée par défaut, liste les règles du même jeu dans des dossiers qui ne sont pas des serveurs de Nexum : anciennes installations, ou serveurs gérés par un autre outil. Rien n'est coché. **Cocher les programmes introuvables** coche les règles dont le programme n'existe plus ; un programme sur un disque débranché ne compte pas comme introuvable.
+
 ## Exposer le serveur sur Internet
 
 Le firewall Windows ne suffit pas — vous devez aussi :

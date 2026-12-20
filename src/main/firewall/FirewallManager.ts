@@ -8,6 +8,7 @@ import {
   withRule,
   withoutRule,
 } from "./customRules";
+import { FW_ERROR, type FirewallResult as Result } from "./firewallErrors";
 import { checkNamedRules } from "./legacyRule";
 import {
   addCmd,
@@ -34,16 +35,6 @@ export interface FirewallPort {
 interface FWStore {
   customRules: FirewallNamedRule[];
 }
-
-type Result = { success: boolean; error?: string };
-
-// Codes d'erreur renvoyés au renderer (traduits côté UI, voir
-// components/firewall/firewallError.ts).
-export const FW_ERROR = {
-  uacCancelled: "UAC_CANCELLED",
-  invalidRule: "INVALID_RULE",
-  notApplied: "NOT_APPLIED",
-} as const;
 
 export class FirewallManager {
   // electron-store est en ESM pur depuis la v9 — chargé dynamiquement (seul

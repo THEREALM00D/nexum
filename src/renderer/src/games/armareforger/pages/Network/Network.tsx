@@ -1,9 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useArmaReforgerFirewall } from "./hooks/useArmaReforgerFirewall";
-import AdminBanner from "../../../../components/firewall/AdminBanner";
-import StandardRules from "../../../../components/firewall/StandardRules";
-import CustomRules from "../../../../components/firewall/CustomRules";
+import FirewallSections from "../../../../components/firewall/FirewallSections";
 import FormPage from "../../../../components/common/FormPage";
 import PageHeader from "../../../../components/common/PageHeader";
 import { armaReforgerConfigService } from "../../services/configService";
@@ -23,16 +21,7 @@ export default function ArmaReforgerNetwork() {
       .finally(() => setPortsReady(true));
   }, []);
 
-  const {
-    isAdmin,
-    rules,
-    customRules,
-    loading,
-    refresh,
-    onToggle,
-    onApplyAll,
-    onRemoveAll,
-  } = useArmaReforgerFirewall(ports.game, ports.query, portsReady);
+  const firewall = useArmaReforgerFirewall(ports.game, ports.query, portsReady);
 
   return (
     <FormPage>
@@ -41,18 +30,7 @@ export default function ArmaReforgerNetwork() {
         subtitle={t("armaReforgerNetwork.subtitle")}
       />
 
-      <AdminBanner isAdmin={isAdmin} />
-
-      <StandardRules
-        rules={rules}
-        loading={loading}
-        onRefresh={refresh}
-        onToggle={onToggle}
-        onApplyAll={onApplyAll}
-        onRemoveAll={onRemoveAll}
-      />
-
-      <CustomRules rules={customRules} loading={loading} onRefresh={refresh} />
+      <FirewallSections firewall={firewall} />
     </FormPage>
   );
 }

@@ -1,11 +1,16 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { useNotification } from "../../context/NotificationContext";
-import type { FirewallNamedRule, FirewallRuleStatus } from "@shared/types";
+import { useServer } from "../../context/ServerContext";
+import type {
+  ExistingFirewallScan,
+  FirewallNamedRule,
+  FirewallRuleStatus,
+} from "@shared/types";
 import { appErrorMessage, errorMessage } from "../../utils/appErrorMessage";
 
-// Traduit les codes d'erreur du FirewallManager (main/firewall/FirewallManager.ts,
+// Traduit les codes d'erreur du FirewallManager (main/firewall/firewallErrors.ts,
 // FW_ERROR). Tout autre texte est une erreur brute, affichée telle quelle.
 export function firewallErrorMessage(
   t: TFunction,
@@ -18,6 +23,12 @@ export function firewallErrorMessage(
       return t("network.errors.invalidRule");
     case "NOT_APPLIED":
       return t("network.errors.notApplied");
+    case "RULES_CHANGED":
+      return t("existingRules.rulesChanged");
+    case "TOO_MANY_RULES":
+      return t("existingRules.tooManyRules");
+    case "SCAN_FAILED":
+      return t("existingRules.scanFailed");
     default:
       return appErrorMessage(t, error);
   }
@@ -53,37 +64,53 @@ export function useNamedRulesFirewall(
 ) {
   const { t } = useTranslation();
   const { notify } = useNotification();
+  const serverId = useServer().state.activeServerId;
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   // Règles connues d'avance : affichées tout de suite (état en skeleton
   // pendant la vérification) plutôt qu'un tableau vide.
   const [statuses, setStatuses] = useState<FirewallRuleStatus[]>(() =>
     rules.map((rule) => ({ ...rule, active: false })),
   );
+  // Règles que Nexum n'a pas créées ; null : pas encore lues, ou illisibles
+  const [existing, setExisting] = useState<ExistingFirewallScan | null>(null);
   const [customRules, setCustomRules] = useState<FirewallRuleStatus[]>([]);
   const [loading, setLoading] = useState(true);
   // Clé stable : `rules` est recalculé à chaque rendu par l'appelant
   const rulesKey = JSON.stringify(rules);
+  const namedRules = useMemo<FirewallNamedRule[]>(
+    () => JSON.parse(rulesKey),
+    [rulesKey],
+  );
 
   const refresh = useCallback(async () => {
     setLoading(true);
     try {
-      const list: FirewallNamedRule[] = JSON.parse(rulesKey);
-      const [admin, custom, actives] = await Promise.all([
+      const [admin, custom, actives, scan] = await Promise.all([
         window.api.firewall.isAdmin(),
         window.api.firewall.listCustomRules(),
-        window.api.firewall.checkNamedRules(list),
+        window.api.firewall.checkNamedRules(namedRules),
+        // Facultatif : sans cette lecture, la page garde ses autres règles
+        serverId
+          ? window.api.firewall
+              .scanExistingRules(serverId, namedRules)
+              .catch((error) => {
+                console.error("[useNamedRulesFirewall] scan:", error);
+                return null;
+              })
+          : null,
       ]);
       setIsAdmin(admin);
       setStatuses(
-        list.map((rule, index) => ({ ...rule, active: actives[index] })),
+        namedRules.map((rule, index) => ({ ...rule, active: actives[index] })),
       );
       setCustomRules(custom);
+      setExisting(scan);
     } catch (error) {
       notify(errorMessage(t, error), "error");
     } finally {
       setLoading(false);
     }
-  }, [rulesKey, notify, t]);
+  }, [namedRules, serverId, notify, t]);
 
   useEffect(() => {
     if (ready) refresh();
@@ -124,26 +151,29 @@ export function useNamedRulesFirewall(
   const onApplyAll = useCallback(async () => {
     try {
       report(
-        await window.api.firewall.applyNamedRules(JSON.parse(rulesKey)),
+        await window.api.firewall.applyNamedRules(namedRules),
         t("network.standard.allApplied"),
       );
     } catch (error) {
       notify(errorMessage(t, error), "error");
     }
-  }, [rulesKey, notify, report, t]);
+  }, [namedRules, notify, report, t]);
 
   const onRemoveAll = useCallback(async () => {
     try {
       report(
-        await window.api.firewall.removeNamedRules(JSON.parse(rulesKey)),
+        await window.api.firewall.removeNamedRules(namedRules),
         t("network.standard.allRemoved"),
       );
     } catch (error) {
       notify(errorMessage(t, error), "error");
     }
-  }, [rulesKey, notify, report, t]);
+  }, [namedRules, notify, report, t]);
 
   return {
+    serverId,
+    namedRules,
+    existing,
     isAdmin,
     rules: statuses,
     customRules,
@@ -154,3 +184,5 @@ export function useNamedRulesFirewall(
     onRemoveAll,
   };
 }
+
+export type NamedRulesFirewall = ReturnType<typeof useNamedRulesFirewall>;
