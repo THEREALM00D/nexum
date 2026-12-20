@@ -8,7 +8,7 @@ argument-hint: [dev|packaged] [ce qu'il faut vérifier]
 
 Demande : $ARGUMENTS
 
-⚠️ **Règle absolue** : sans `NEXUM_USER_DATA_DIR`, `yarn dev` et `electron.exe` ouvrent `%APPDATA%\Nexum` (ou `%APPDATA%\server-forge` si l'app installée ne l'a pas encore déplacé), les **vraies** données de l'app installée (ses serveurs, leur config, leurs logs). Ne jamais lancer Nexum sans cette variable, et ne jamais lancer `dist/win-unpacked/nexum.exe` (vraies données + démarrage auto des serveurs).
+⚠️ **Règle absolue** : sans `NEXUM_USER_DATA_DIR`, `yarn dev` et `electron.exe` ouvrent `%APPDATA%\Nexum-Dev`, le dossier de dev de l'utilisateur (jamais celui de l'app installée, mais pas un dossier de test non plus). Toujours lancer avec cette variable vers le scratchpad, ne jamais la pointer vers `%APPDATA%\Nexum` ou `server-forge`, et ne jamais lancer `dist/win-unpacked/nexum.exe` (packagé : vraies données + démarrage auto des serveurs).
 
 ## 1. Choisir le mode
 
@@ -37,7 +37,7 @@ env -u ELECTRON_RUN_AS_NODE NEXUM_USER_DATA_DIR="<dossier>" yarn dev --remoteDeb
 env -u ELECTRON_RUN_AS_NODE NEXUM_USER_DATA_DIR="<dossier>" node_modules/electron/dist/electron.exe dist/win-unpacked/resources/app.asar --remote-debugging-port=9333
 ```
 
-Options de dev utiles (à ne jamais laisser dans le code) : `NEXUM_DEV_AUTOSTART=1` (tester le démarrage auto), `NEXUM_DEV_ADOPT=1` (adoption sur le dossier partagé : à éviter), `NEXUM_DEV_INSTALL_DIR=<dossier>` (avertissement « dossier d'installation »).
+Options de dev utiles (à ne jamais laisser dans le code) : `NEXUM_DEV_AUTOSTART=1` (tester le démarrage auto), `NEXUM_DEV_ADOPT=1` (adoption même sur le dossier de l'app installée : à éviter), `NEXUM_DEV_INSTALL_DIR=<dossier>` (avertissement « dossier d'installation »).
 
 ## 4. Piloter et vérifier
 

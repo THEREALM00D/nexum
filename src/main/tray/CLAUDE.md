@@ -21,7 +21,7 @@ Un serveur à processus unique lancé par Nexum meurt avec lui, sans sauvegarde 
 
 ## Instance unique
 
-`app.requestSingleInstanceLock()` (`src/main/index.ts`), app installée et build QA (verrou sur son propre dossier) : relancer Nexum ramène la fenêtre existante (`second-instance`). Pas en dev : le dossier de données est partagé avec l'app installée, qui bloquerait `yarn dev`. App installée et build QA ne tournent jamais ensemble : voir « Build QA » dans `src/main/CLAUDE.md`.
+`app.requestSingleInstanceLock()` (`src/main/index.ts`), app installée et build QA (verrou sur son propre dossier) : relancer Nexum ramène la fenêtre existante (`second-instance`). Pas en dev : `NEXUM_USER_DATA_DIR` peut désigner le dossier de l'app installée, qui bloquerait `yarn dev` (par défaut le dev a son dossier, `%APPDATA%\Nexum-Dev`). App installée et build QA ne tournent jamais ensemble : voir « Build QA » dans `src/main/CLAUDE.md`.
 
 ## Lancer Nexum avec Windows (`src/main/startup/launchAtLogin.ts`)
 

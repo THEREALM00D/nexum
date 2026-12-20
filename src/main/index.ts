@@ -23,11 +23,11 @@ resolveUserDataDir();
 
 // Une seule instance : avec l'icône de la zone de notification, rouvrir le
 // raccourci doit ramener la fenêtre existante, pas lancer un 2e Nexum qui
-// piloterait les mêmes serveurs. Pas en dev : le dossier de données est
-// partagé avec l'app installée, qui bloquerait `yarn dev`. Build QA et app
-// installée ne tournent jamais ensemble (`startup/qaData.ts`) : la QA
-// refuse si l'app installée tourne (puis copie ses données), l'app installée
-// refuse si une QA tourne.
+// piloterait les mêmes serveurs. Pas en dev : NEXUM_USER_DATA_DIR peut
+// désigner le dossier de l'app installée, qui bloquerait `yarn dev`. Build
+// QA et app installée ne tournent jamais ensemble (`startup/qaData.ts`) : la
+// QA refuse si l'app installée tourne (puis copie ses données), l'app
+// installée refuse si une QA tourne.
 const gotLock =
   (!app.isPackaged || app.requestSingleInstanceLock()) &&
   (isQaBuild ? qaBuildCanStart() : !app.isPackaged || installedAppCanStart());
