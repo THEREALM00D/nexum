@@ -13,6 +13,7 @@ import {
   getGameTransferMods,
   getGameWorldFilter,
 } from "../games/transferFiles";
+import { transferFolderFiles } from "../games/transferFolder";
 import { AppError } from "../utils/appError";
 import {
   SERVER_FORMAT,
@@ -86,8 +87,10 @@ export async function writeServerArchive(
   )) {
     if (!existsSync(file.path)) continue;
     const name = `${CONFIG_DIR}/${file.key}`;
-    if (file.isDirectory) archive.directory(file.path, name);
-    else archive.file(file.path, { name });
+    if (!file.isDirectory) archive.file(file.path, { name });
+    else
+      for (const path of transferFolderFiles(file))
+        archive.file(join(file.path, path), { name: `${name}/${path}` });
   }
 
   // .tmp puis renommage : jamais de ZIP à moitié écrit sous le nom choisi

@@ -1,14 +1,17 @@
 import { join, relative, sep } from "path";
 import { existsSync, readdirSync, readFileSync, statSync } from "fs";
 import type { IpcContext } from "../../ipc/context";
-import { getGameTransferFiles } from "../../games/transferFiles";
+import {
+  getGameTransferFiles,
+  type TransferFile,
+} from "../../games/transferFiles";
+import {
+  MAX_CONFIG_FILE_BYTES,
+  transferFolderFiles,
+} from "../../games/transferFolder";
 
 /** Fichiers de config d'un serveur, par nom dans une copie (`key` ou `key/chemin`). */
 export type ConfigSnapshot = Map<string, Buffer>;
-
-// Garde-fou : un dossier de config de mods anormalement gros n'est pas
-// recopié à chaque sauvegarde (BepInEx/config fait quelques Ko d'habitude).
-const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
 /** Les fichiers de config du jeu (mêmes que « Changer de PC »). */
 export function configTargets(ctx: IpcContext, serverId: string) {
@@ -22,24 +25,15 @@ export function configTargets(ctx: IpcContext, serverId: string) {
   );
 }
 
-function readFolder(
-  root: string,
-  folder: string,
-  key: string,
-  snapshot: ConfigSnapshot,
-): void {
-  for (const entry of readdirSync(folder, { withFileTypes: true })) {
-    const path = join(folder, entry.name);
-    if (entry.isDirectory()) readFolder(root, path, key, snapshot);
+function readFolder(target: TransferFile, snapshot: ConfigSnapshot): void {
+  for (const name of transferFolderFiles(target)) {
+    const path = join(target.path, name);
     // `.backup` : copie laissée par backupBeforeWrite, pas de la config.
-    else if (
-      entry.isFile() &&
-      !entry.name.endsWith(".backup") &&
-      statSync(path).size <= MAX_FILE_BYTES
-    ) {
-      const name = relative(root, path).split(sep).join("/");
-      snapshot.set(`${key}/${name}`, readFileSync(path));
-    }
+    if (
+      !name.endsWith(".backup") &&
+      statSync(path).size <= MAX_CONFIG_FILE_BYTES
+    )
+      snapshot.set(`${target.key}/${name}`, readFileSync(path));
   }
 }
 
@@ -51,9 +45,8 @@ export function readCurrentConfig(
   const snapshot: ConfigSnapshot = new Map();
   for (const target of configTargets(ctx, serverId)) {
     if (!existsSync(target.path)) continue;
-    if (target.isDirectory)
-      readFolder(target.path, target.path, target.key, snapshot);
-    else if (statSync(target.path).size <= MAX_FILE_BYTES)
+    if (target.isDirectory) readFolder(target, snapshot);
+    else if (statSync(target.path).size <= MAX_CONFIG_FILE_BYTES)
       snapshot.set(target.key, readFileSync(target.path));
   }
   return snapshot;
@@ -140,5 +133,6 @@ export function targetPathOf(
   if (!target.isDirectory) return rest.length === 0 ? target.path : null;
   if (rest.length === 0 || rest.some((part) => part === ".." || part === ""))
     return null;
+  if (target.accepts && !target.accepts(rest.join("/"), false)) return null;
   return join(target.path, ...rest);
 }

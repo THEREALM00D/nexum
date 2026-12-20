@@ -63,9 +63,23 @@ Par exemple, avec ACE Compass et ACE Finger, les deux modèles se retrouvent dan
 
 - ⚠️ **Gardez toutes les clés du modèle**, même celles que vous ne changez pas : une clé absente peut valoir 0 au lieu de sa valeur par défaut.
 - ⚠️ **Le jeu ne signale pas les erreurs** : le serveur démarre avec une clé mal écrite ou une valeur du mauvais type, sans aucun message dans les logs (vérifié). Si un réglage n'a pas d'effet, vérifiez son nom dans la doc du mod.
-- Tous les mods n'ont pas de réglages : RHS - Status Quo n'en a pas. D'autres utilisent leur propre fichier dans le dossier `profile\profile` du serveur, que cet onglet ne modifie pas.
+- Tous les mods n'ont pas de réglages : RHS - Status Quo n'en a pas. D'autres utilisent leur propre fichier : voir [Fichiers des mods](#fichiers-des-mods).
 - Les réglages d'un mod retiré de la liste restent dans ce bloc et n'ont aucun effet. Supprimez-les dans l'éditeur si vous n'en avez plus besoin.
 - Les réglages du scénario lui-même (`m_sName`, `m_iPlayerCount`…) sont dans le même bloc : ils apparaissent donc aussi ici.
+
+### Fichiers des mods
+
+D'autres mods, comme Freedom Fighters ou Server Admin Tools, gardent leurs réglages dans leur propre fichier, dans le dossier `profile\profile` du serveur. L'onglet **Fichiers des mods** liste les fichiers JSON de ce dossier et de ses sous-dossiers, et permet de les modifier.
+
+1. Démarrez le serveur une fois avec le mod : c'est en général à ce moment que le mod crée son fichier. Puis arrêtez le serveur.
+2. Ouvrez le fichier depuis la liste. S'il tient sur une seule ligne, cliquez sur **Mettre en forme** pour avoir un réglage par ligne. Les valeurs ne changent pas.
+3. Changez les valeurs, puis cliquez sur **Enregistrer**. Le mod les lit au prochain démarrage.
+
+- **L'enregistrement demande un serveur arrêté**, car un mod peut réécrire son fichier pendant que le serveur tourne. Vous pouvez quand même ouvrir un fichier pour le lire.
+- Nexum indique la ligne d'une erreur de JSON et n'enregistre pas le fichier tant qu'elle n'est pas corrigée. Il ne connaît pas les réglages de chaque mod : pour leurs noms et leurs valeurs, voyez la doc du mod.
+- La version précédente est gardée à côté du fichier, en `.backup`. Ces fichiers font aussi partie des [sauvegardes de la configuration](backups.fr.md#fichiers-de-configuration) et de l'[export d'un serveur](moving.fr.md).
+- Les sauvegardes de partie, les bases de données des mods (dossiers dont le nom commence par un point), les fichiers de plus de 5 Mo et `ServerAdminTools_Stats.json` (statistiques réécrites en continu) ne sont pas listés. Pour un fichier d'un autre format, cliquez sur **Ouvrir le dossier**.
+- ⚠️ Ces fichiers peuvent contenir des secrets, comme l'adresse d'un webhook Discord. Vérifiez-les avant de les partager.
 
 ## Rejoindre le serveur
 

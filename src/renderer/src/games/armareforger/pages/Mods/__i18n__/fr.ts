@@ -24,6 +24,7 @@ export default {
       list: "Liste du serveur",
       browse: "Parcourir le Workshop",
       settings: "Réglages des mods",
+      files: "Fichiers des mods",
     },
     settings: {
       notice:
@@ -57,6 +58,25 @@ export default {
         noHeader:
           "Ce config.json ne contient pas de bloc missionHeader : aucun réglage de mod à reprendre.",
       },
+    },
+    files: {
+      hint: "Certains mods gardent leurs réglages dans leur propre fichier, dans le dossier profile\\profile du serveur. Nexum liste les fichiers JSON qui s'y trouvent, sauf les sauvegardes de partie. Arrêtez le serveur pour les modifier.",
+      hintShow: "Rappel : d'où viennent ces fichiers",
+      hintHide: "Masquer le rappel",
+      empty:
+        "Aucun fichier de réglages pour l'instant. Les mods qui en utilisent un le créent en général au premier démarrage du serveur avec eux.",
+      search: "Rechercher un fichier…",
+      noMatch: "Aucun fichier ne correspond à cette recherche.",
+      refresh: "Actualiser la liste",
+      openFolder: "Ouvrir le dossier",
+      edit: "Éditer",
+      format: "Mettre en forme",
+      formatHint: "Un réglage par ligne. Les valeurs ne changent pas.",
+      locked:
+        "Le serveur est lancé : vous pouvez lire ce fichier, pas l'enregistrer. Un mod peut réécrire son fichier pendant que le serveur tourne. Arrêtez le serveur pour le modifier.",
+      close: "Fermer",
+      save: "Enregistrer",
+      saved: "{{name}} enregistré",
     },
     list: {
       empty:

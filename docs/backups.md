@@ -157,7 +157,7 @@ The **Configuration** tab of the Backups page (every game) keeps copies of the g
 | Astroneer              | `AstroServerSettings.ini`, `Engine.ini`                    |
 | RuneScape: Dragonwilds | `DedicatedServer.ini`                                      |
 | Enshrouded             | `enshrouded_server.json`                                   |
-| Arma Reforger          | `config.json`                                              |
+| Arma Reforger          | `config.json`, [mod files](arma-reforger.md#mod-files)     |
 | Valheim                | admin, banned and permitted lists, `BepInEx/config` folder |
 
 A copy is made only when a file changed since the last one, so the copies stay small and each one is a real change. On by default:

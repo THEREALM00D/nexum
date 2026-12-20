@@ -42,7 +42,7 @@ Le ZIP contient :
 
 - les réglages Nexum du serveur ;
 - son monde (dossier de sauvegarde du jeu). Pour Valheim, seulement le monde du serveur : ni les autres mondes du même dossier, ni les sauvegardes automatiques de Valheim ;
-- les fichiers de config du jeu : `PalWorldSettings.ini` et `GameUserSettings.ini` (Palworld, ce dernier dit au serveur quel monde charger), `AstroServerSettings.ini` et `Engine.ini` (Astroneer), `DedicatedServer.ini` (RuneScape: Dragonwilds), `enshrouded_server.json` (Enshrouded), `GameUserSettings.ini` et `Game.ini` (ARK: Survival Ascended), `config.json` (Arma Reforger), les listes d'admins / bannis / autorisés et les réglages des mods (`BepInEx/config`) pour Valheim ;
+- les fichiers de config du jeu : `PalWorldSettings.ini` et `GameUserSettings.ini` (Palworld, ce dernier dit au serveur quel monde charger), `AstroServerSettings.ini` et `Engine.ini` (Astroneer), `DedicatedServer.ini` (RuneScape: Dragonwilds), `enshrouded_server.json` (Enshrouded), `GameUserSettings.ini` et `Game.ini` (ARK: Survival Ascended), `config.json` et les [fichiers des mods](arma-reforger.fr.md#fichiers-des-mods) (Arma Reforger), les listes d'admins / bannis / autorisés et les réglages des mods (`BepInEx/config`) pour Valheim ;
 - pour Valheim, la liste des mods installés depuis Thunderstore ou Hexium (les mods installés à la main n'y sont pas) ;
 - pour ARK: Survival Ascended, la liste des mods CurseForge (elle fait partie des réglages Nexum du serveur) : le serveur retélécharge les mods à son premier démarrage sur le nouveau PC.
 
@@ -62,4 +62,4 @@ Ordre conseillé sur le nouveau PC : importer le serveur, installer le jeu depui
 
 Par défaut, les mots de passe enregistrés par Nexum (mot de passe du serveur Valheim, mot de passe admin Dragonwilds) ne sont **pas** exportés : ressaisissez-les dans la page Configuration du serveur après l'import. Cochez **Inclure les mots de passe** pour les exporter : le fichier les contient alors en clair, ne le partagez pas et supprimez-le après l'import.
 
-Les fichiers de config du jeu d'un export de serveur sont copiés tels quels, avec les mots de passe qu'ils contiennent (mot de passe admin Palworld, mots de passe des groupes Enshrouded, mots de passe du serveur et admin d'ARK et d'Arma Reforger…).
+Les fichiers de config du jeu d'un export de serveur sont copiés tels quels, avec les mots de passe qu'ils contiennent (mot de passe admin Palworld, mots de passe des groupes Enshrouded, mots de passe du serveur et admin d'ARK et d'Arma Reforger…). Même chose pour les fichiers de réglages des mods (Valheim, Arma Reforger), qui peuvent contenir l'adresse d'un webhook Discord ou une clé.

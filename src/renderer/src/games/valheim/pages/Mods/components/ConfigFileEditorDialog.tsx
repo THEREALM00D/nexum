@@ -5,12 +5,12 @@ import {
   Dialog,
   DialogActions,
   DialogContent,
-  DialogContentText,
   DialogTitle,
 } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import type { CfgEntry } from "../utils/cfgParser";
 import SearchField from "../../../../../components/common/SearchField";
+import UnsavedChangesDialog from "../../../../../components/common/UnsavedChangesDialog";
 import CfgStructuredEditor from "./CfgStructuredEditor";
 import { FONT_MONO } from "../../../../../theme";
 
@@ -91,38 +91,21 @@ export default function ConfigFileEditorDialog({
         </DialogActions>
       </Dialog>
 
-      <Dialog open={confirmClose} onClose={() => setConfirmClose(false)}>
-        <DialogTitle>{t("valheimMods.configs.unsaved.title")}</DialogTitle>
-        <DialogContent>
-          <DialogContentText>
-            {t("valheimMods.configs.unsaved.message", { name: fileName })}
-          </DialogContentText>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setConfirmClose(false)}>
-            {t("valheimMods.configs.unsaved.keepEditing")}
-          </Button>
-          <Button
-            color="error"
-            onClick={() => {
-              setConfirmClose(false);
-              onClose();
-            }}
-          >
-            {t("valheimMods.configs.unsaved.discard")}
-          </Button>
-          <Button
-            variant="contained"
-            disabled={saving}
-            onClick={() => {
-              setConfirmClose(false);
-              onSave();
-            }}
-          >
-            {t("valheimMods.configs.save")}
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <UnsavedChangesDialog
+        open={confirmClose}
+        name={fileName ?? ""}
+        saveLabel={t("valheimMods.configs.save")}
+        saveDisabled={saving}
+        onKeepEditing={() => setConfirmClose(false)}
+        onDiscard={() => {
+          setConfirmClose(false);
+          onClose();
+        }}
+        onSave={() => {
+          setConfirmClose(false);
+          onSave();
+        }}
+      />
     </>
   );
 }

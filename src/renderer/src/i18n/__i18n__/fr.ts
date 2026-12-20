@@ -44,6 +44,13 @@ export default {
     clearSearch: "Effacer la recherche",
     unsavedChanges_one: "{{count}} modification non enregistrée",
     unsavedChanges_other: "{{count}} modifications non enregistrées",
+    unsavedDialog: {
+      title: "Modifications non enregistrées",
+      message:
+        "Vous avez modifié {{name}} sans enregistrer. Quitter quand même ?",
+      keepEditing: "Continuer l'édition",
+      discard: "Quitter sans enregistrer",
+    },
     minimize: "Réduire",
     maximize: "Agrandir",
     restore: "Restaurer",

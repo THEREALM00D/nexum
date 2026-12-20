@@ -63,9 +63,23 @@ For example, with ACE Compass and ACE Finger, both templates end up in the same 
 
 - ⚠️ **Keep every key of the template**, even those you don't change: a missing key may be 0 instead of its default value.
 - ⚠️ **The game doesn't report mistakes**: the server starts with a misspelled key or a wrong type of value, without any message in the logs (tested). If a setting has no effect, check its name in the mod's documentation.
-- Not every mod has settings: RHS - Status Quo has none. Others use their own file in the server's `profile\profile` folder, which this tab doesn't edit.
+- Not every mod has settings: RHS - Status Quo has none. Others use their own file: see [Mod files](#mod-files).
 - The settings of a mod removed from the list stay in this block and have no effect. Delete them in the editor if you no longer need them.
 - The scenario's own settings (`m_sName`, `m_iPlayerCount`…) are in the same block, so they appear here too.
+
+### Mod files
+
+Other mods, such as Freedom Fighters or Server Admin Tools, keep their settings in their own file, in the server's `profile\profile` folder. The **Mod files** tab lists the JSON files of that folder and its subfolders, and edits them.
+
+1. Start the server once with the mod: mods usually create their file at that moment. Then stop the server.
+2. Open the file from the list. If it's written on a single line, click **Format** to get one setting per line. The values don't change.
+3. Change the values, then click **Save**. The mod reads them at the next start.
+
+- **Saving requires a stopped server**, because a mod can rewrite its file while the server runs. You can still open a file to read it.
+- Nexum shows the line of a JSON error and doesn't save the file until it's fixed. It doesn't know the settings of each mod: for their names and values, see the mod's documentation.
+- The previous version is kept next to the file, as `.backup`. These files are also part of the [configuration backups](backups.md#configuration-files) and of the [server export](moving.md).
+- Game saves, mod databases (folders starting with a dot), files over 5 MB and `ServerAdminTools_Stats.json` (statistics rewritten all the time) aren't listed. For a file in another format, click **Open the folder**.
+- ⚠️ These files may contain secrets, such as the address of a Discord webhook. Check them before sharing them.
 
 ## Joining the server
 

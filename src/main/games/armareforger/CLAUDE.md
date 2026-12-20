@@ -47,7 +47,17 @@ Vérifié avec ACE Medical Core 1.4.3, WCS_Core 9.1.3 et le serveur 1.9.
 - Aucune source ne liste les clés : pas de formulaire. La doc d'ACE donne un modèle `missionHeader` par module, tous sous `m_ACE_Settings` → fusion (`mergeModSettings`) et refus des clés en double, que `JSON.parse` perdrait sans rien dire ; un doublon déjà dans `config.json` est signalé (d'où `fileText` renvoyé avec les réglages).
 - ⚠️ Un bloc `game` ou `gameProperties` n'est déballé que dans « Ajouter un modèle » (`parseTemplate`, fusionné ensuite) ; dans l'éditeur, il est refusé : le déballer supprimait les réglages écrits à côté.
 - `JSON.stringify` réécrit `1.0` en `1` : accepté au démarrage.
-- D'autres réglages sont dans des fichiers du mod, `$profile:` = `profile\profile\` (`WCS_Admin.json`, `WCS_FactionWhitelist.json`) : non gérés.
+- D'autres réglages sont dans des fichiers du mod : section suivante.
+
+### Fichiers des mods (`mods/modFiles.ts`, `handlers/modFiles.ts`, onglet « Fichiers des mods »)
+
+Vérifié sur de vrais serveurs avec Freedom Fighters, DarcMods et Server Admin Tools.
+
+- `$profile:` des scripts = `profile\profile\`. Les mods y créent leurs fichiers au démarrage s'ils manquent (`FreedomFighters_ServerConfig.json`, `ServerAdminTools_Config.json`, `DarcMods\**`, `WCS_Admin.json`), en JSON UTF-8 sans BOM, souvent **sur une seule ligne**. Ni Freedom Fighters, ni Server Admin Tools, ni DarcMods ne réécrivent un fichier existant au démarrage ou à l'arrêt.
+- `isModFilePath` est la **seule** règle de ce qui est un fichier de réglages : liste, copies de config, export et import (en plus : 5 Mo au plus pour la liste et les copies). Le même dossier contient la partie (`.save`), la base de Freedom Fighters (`.db`, en JSON aussi), sa télémétrie (`FFCD\*.csv`, plus de 1 Go) et le jeton du serveur (`ownerToken.bin`).
+- ⚠️ `ServerAdminTools_Stats.json` est réécrit toutes les 30 s (`statsFileUpdateIntervalSeconds`) → `STATE_FILES` l'exclut, sinon une copie de config par heure chassait les vraies versions. Un autre mod du même genre s'ajoute là. Un nom changé dans `statsFileName` n'est pas suivi.
+- Écriture serveur arrêté seulement (`folderInUse`, lecture toujours possible) : un mod peut réécrire son fichier en cours de partie, et la modification serait perdue sans un mot. Refusée aussi si le fichier a changé depuis son ouverture.
+- Texte écrit tel quel, jamais `JSON.stringify` (voir `src/renderer/src/games/armareforger/CLAUDE.md`).
 
 ### Workshop (`mods/workshopPage.ts`, `mods/workshopSearch.ts`)
 

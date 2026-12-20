@@ -208,6 +208,16 @@ export const APP_ERRORS_FR: Record<AppErrorCode, string> = {
     "Impossible de supprimer {{path}} ({{detail}}).",
   ARMA_REFORGER_MOD_SETTINGS_INVALID:
     "Réglages de mods invalides : un objet JSON est attendu. Rien n'a été écrit.",
+  ARMA_REFORGER_MOD_FILE_NOT_FOUND:
+    "{{path}} n'est plus dans le dossier de profil du serveur. Actualisez la liste.",
+  ARMA_REFORGER_MOD_FILE_CHANGED:
+    "Le fichier a changé depuis son ouverture : rien n'a été écrit. Copiez vos modifications, puis fermez-le et ouvrez-le à nouveau.",
+  ARMA_REFORGER_MOD_FILE_INVALID:
+    "JSON invalide, rien n'a été écrit : {{detail}}",
+  ARMA_REFORGER_MOD_FILE_LOCKED:
+    "Arrêtez le serveur avant d'enregistrer : un mod peut réécrire son fichier pendant que le serveur tourne.",
+  ARMA_REFORGER_MOD_FILE_FAILED:
+    "Impossible de lire ou d'écrire {{path}} ({{detail}}).",
   TRANSFER_FILE_INVALID:
     "Ce fichier n'est pas un export Nexum valide, ou il a été modifié.",
   TRANSFER_FILE_TOO_NEW:

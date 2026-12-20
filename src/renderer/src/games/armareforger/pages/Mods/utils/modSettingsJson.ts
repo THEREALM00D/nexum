@@ -1,59 +1,18 @@
-import { jsonLanguage } from "@codemirror/lang-json";
 import type { ArmaReforgerModSettings } from "@shared/types";
+import { findJsonError, type JsonError } from "./jsonErrors";
 
-export type ModSettingsError = {
+export type ModSettingsError = Omit<JsonError, "error"> & {
   /**
    * `wholeFile` : bloc `game` ou `gameProperties` de config.json dans
    * l'éditeur ; `noHeader` : modèle pris d'un config.json sans `missionHeader`.
    */
-  error: "syntax" | "duplicate" | "wholeFile" | "noHeader";
-  /** Ligne à corriger, null si inconnue. */
-  line: number | null;
-  /** Clé écrite deux fois dans le même objet (`duplicate`). */
-  key?: string;
+  error: JsonError["error"] | "wholeFile" | "noHeader";
 };
 export type ParsedModSettings =
   { settings: ArmaReforgerModSettings } | ModSettingsError;
 
 const isObject = (value: unknown): value is ArmaReforgerModSettings =>
   !!value && typeof value === "object" && !Array.isArray(value);
-
-const lineAt = (text: string, position: number) =>
-  text.slice(0, position).split("\n").length;
-
-/**
- * Première erreur vue par l'analyseur de l'éditeur. `JSON.parse` ne donne pas
- * toujours de position, et garde sans rien dire la dernière valeur d'une clé
- * en double : deux modèles d'ACE collés à la suite (chacun avec son
- * `m_ACE_Settings`) perdaient le premier.
- */
-function findError(text: string, kind: "syntax" | "duplicate") {
-  let found: ModSettingsError | null = null;
-  jsonLanguage.parser.parse(text).iterate({
-    enter: (nodeRef) => {
-      if (found) return false;
-      if (kind === "syntax") {
-        if (nodeRef.type.isError)
-          found = { error: "syntax", line: lineAt(text, nodeRef.from) };
-        return undefined;
-      }
-      if (nodeRef.name !== "Object") return undefined;
-      const keys = new Set<string>();
-      for (const property of nodeRef.node.getChildren("Property")) {
-        const name = property.getChild("PropertyName");
-        if (!name) continue;
-        const key = JSON.parse(text.slice(name.from, name.to)) as string;
-        if (keys.has(key)) {
-          found = { error: "duplicate", line: lineAt(text, name.from), key };
-          return false;
-        }
-        keys.add(key);
-      }
-      return undefined;
-    },
-  });
-  return found as ModSettingsError | null;
-}
 
 /** Fusion en profondeur : pour une même clé, la valeur de `added` l'emporte. */
 export function mergeModSettings(
@@ -73,7 +32,7 @@ export function mergeModSettings(
 
 /** Clé en double dans config.json : une des valeurs est déjà ignorée. */
 export const findFileDuplicate = (fileText: string) =>
-  findError(fileText, "duplicate");
+  findJsonError(fileText, "duplicate");
 
 /** Objet écrit dans le texte, accolades autour facultatives. */
 function parseObject(text: string): ParsedModSettings {
@@ -85,9 +44,9 @@ function parseObject(text: string): ParsedModSettings {
   try {
     parsed = JSON.parse(source) as ArmaReforgerModSettings;
   } catch {
-    return findError(source, "syntax") ?? { error: "syntax", line: null };
+    return findJsonError(source, "syntax") ?? { error: "syntax", line: null };
   }
-  return findError(source, "duplicate") ?? { settings: parsed };
+  return findJsonError(source, "duplicate") ?? { settings: parsed };
 }
 
 const isWholeFile = (parsed: ArmaReforgerModSettings) =>
