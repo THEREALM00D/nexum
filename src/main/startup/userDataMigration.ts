@@ -19,6 +19,8 @@ import { isQaBuild, QA_USER_DATA_DIR } from "./qaBuild";
 // package.json : `server-forge`. `ServerForge` reste en repli par sécurité.
 export const LEGACY_USER_DATA_DIRS = ["server-forge", "ServerForge"];
 export const USER_DATA_DIR = "Nexum";
+// Dev (non packagé) : son propre dossier, jamais celui de l'app installée.
+export const DEV_USER_DATA_DIR = "Nexum-Dev";
 // Écrit dans l'ancien dossier juste avant le renommage (il voyage avec lui) :
 // tant qu'il existe, la réécriture des chemins n'est pas terminée.
 const MIGRATION_MARKER = ".migrated-from";
@@ -57,11 +59,13 @@ export function resolveUserDataDir(): void {
     return;
   }
   if (!app.isPackaged) {
-    // Dev : le même dossier que l'app installée (migrée ou non), jamais de
-    // migration. NEXUM_USER_DATA_DIR : dossier isolé (tests).
+    // Dev : `%APPDATA%\Nexum-Dev`, jamais le dossier de l'app installée (ses
+    // vrais serveurs), jamais de migration. NEXUM_USER_DATA_DIR : autre
+    // dossier (tests) ; s'il désigne celui de l'app installée, les protections
+    // de `usesInstalledAppData()` s'appliquent.
     app.setPath(
       "userData",
-      process.env.NEXUM_USER_DATA_DIR || installedDataDir(appData),
+      process.env.NEXUM_USER_DATA_DIR || join(appData, DEV_USER_DATA_DIR),
     );
     return;
   }

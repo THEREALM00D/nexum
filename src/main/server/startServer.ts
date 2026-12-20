@@ -176,10 +176,13 @@ export async function autoStartServers(
   ctx: IpcContext,
   broadcastLog: (serverId: string, line: string) => void,
 ): Promise<void> {
-  // Pas en dev : `yarn dev` (et les tests automatisés) partagent le dossier
+  // Pas en dev : `yarn dev` (et les tests automatisés) partageaient le dossier
   // de données de l'app installée, donc ses VRAIS serveurs — chaque lancement
-  // les démarrait, puis les coupait net à la fermeture. NEXUM_DEV_AUTOSTART=1
-  // pour tester la fonction elle-même. Même chose pour un build QA.
+  // les démarrait, puis les coupait net à la fermeture. Le dev a maintenant
+  // son dossier, mais NEXUM_USER_DATA_DIR peut encore désigner le vrai, et
+  // les serveurs du dev peuvent pointer vers les mêmes dossiers de jeu.
+  // NEXUM_DEV_AUTOSTART=1 pour tester la fonction elle-même. Même chose pour
+  // un build QA.
   if (runsBesideInstalledApp() && process.env.NEXUM_DEV_AUTOSTART !== "1")
     return;
 

@@ -357,12 +357,13 @@ export async function registerIpcHandlers(): Promise<IpcContext> {
   }, 5000);
 
   // Reprend les serveurs déjà lancés (processus associé à chaque serveur par
-  // son nom et son dossier). Pas en dev sur le dossier de données partagé
-  // avec l'app installée (`usesInstalledAppData`) : sans verrou d'instance,
-  // le dev adoptait les VRAIS serveurs de l'app installée, deux Nexum
-  // pilotaient alors le même processus (issue #144). NEXUM_DEV_ADOPT=1 pour
-  // tester l'adoption elle-même. Build QA : ses serveurs sont ceux de l'app
-  // installée (données copiées), jamais d'adoption non plus.
+  // son nom et son dossier). Pas en dev sur le dossier de données de l'app
+  // installée (NEXUM_USER_DATA_DIR qui le désigne, `usesInstalledAppData`) :
+  // sans verrou d'instance, le dev adoptait les VRAIS serveurs de l'app
+  // installée, deux Nexum pilotaient alors le même processus (issue #144).
+  // NEXUM_DEV_ADOPT=1 pour tester l'adoption elle-même. Build QA : ses
+  // serveurs sont ceux de l'app installée (données copiées), jamais
+  // d'adoption non plus.
   const skipAdoption =
     (isQaBuild || (!app.isPackaged && usesInstalledAppData())) &&
     process.env.NEXUM_DEV_ADOPT !== "1";
