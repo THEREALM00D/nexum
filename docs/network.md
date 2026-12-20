@@ -127,12 +127,12 @@ Your PC may already have rules for the server: added by hand, by another tool, o
 
 ### State of each port
 
-| State            | Meaning                                                                             |
-| ---------------- | ----------------------------------------------------------------------------------- |
-| **Active**       | Nexum's rule exists                                                                 |
-| **Already open** | Another rule opens the port (hover to see which one): Nexum's rule isn't needed     |
-| **Blocked**      | A rule blocks the server. It always wins, even if Nexum's rule is active: remove it |
-| **Inactive**     | No rule opens the port to everyone on the networks this PC is connected to          |
+| State            | Meaning                                                                                                            |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------ |
+| **Active**       | Nexum's rule opens the port. A rule disabled in Windows shows as **Inactive**: click **Enable** to create it again |
+| **Already open** | Another rule opens the port (hover to see which one): Nexum's rule isn't needed                                    |
+| **Blocked**      | A rule blocks the server. It always wins, even if Nexum's rule is active: remove it                                |
+| **Inactive**     | No rule opens the port to everyone on the networks this PC is connected to                                         |
 
 ### Keep or replace
 

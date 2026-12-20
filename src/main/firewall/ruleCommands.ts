@@ -1,5 +1,3 @@
-import type { FirewallNamedRule } from "../../shared/types";
-
 /** Règle à supprimer : nom seul (règle perso) ou règle complète d'un jeu. */
 export type RuleToRemove = {
   name: string;
@@ -51,12 +49,3 @@ export const legacyDeleteCmds = (rule: RuleToRemove): string[] =>
   rule.legacyName && rule.protocol && rule.port
     ? [deleteCmd(rule.legacyName, rule.protocol, rule.port)]
     : [];
-
-/** Règle d'un jeu (port et protocole connus), sans les autres champs. */
-export const gameRuleOf = ({
-  name,
-  port,
-  protocol,
-  legacyName,
-}: RuleToRemove): FirewallNamedRule[] =>
-  protocol && port ? [{ name, port, protocol, legacyName }] : [];

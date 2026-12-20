@@ -127,12 +127,12 @@ Votre PC a peut-être déjà des règles pour le serveur : ajoutées à la main,
 
 ### État de chaque port
 
-| État            | Signification                                                                                             |
-| --------------- | --------------------------------------------------------------------------------------------------------- |
-| **Active**      | La règle de Nexum existe                                                                                  |
-| **Déjà ouvert** | Une autre règle ouvre le port (son nom s'affiche au survol) : celle de Nexum n'est pas nécessaire         |
-| **Bloqué**      | Une règle bloque le serveur. Elle l'emporte toujours, même si la règle de Nexum est active : supprimez-la |
-| **Inactive**    | Aucune règle n'ouvre le port à tout le monde sur les réseaux auxquels ce PC est connecté                  |
+| État            | Signification                                                                                                                       |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| **Active**      | La règle de Nexum ouvre le port. Une règle désactivée dans Windows s'affiche **Inactive** : cliquez sur **Activer** pour la recréer |
+| **Déjà ouvert** | Une autre règle ouvre le port (son nom s'affiche au survol) : celle de Nexum n'est pas nécessaire                                   |
+| **Bloqué**      | Une règle bloque le serveur. Elle l'emporte toujours, même si la règle de Nexum est active : supprimez-la                           |
+| **Inactive**    | Aucune règle n'ouvre le port à tout le monde sur les réseaux auxquels ce PC est connecté                                            |
 
 ### Garder ou remplacer
 

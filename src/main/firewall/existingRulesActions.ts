@@ -4,6 +4,7 @@ import type {
 } from "../../shared/types";
 import { findExistingRules, type ScanRequest } from "./existingRules";
 import { FW_ERROR, type FirewallResult } from "./firewallErrors";
+import { readFirewallShared } from "./namedRules";
 import { readFirewall } from "./registryRules";
 import {
   areValidIds,
@@ -14,11 +15,18 @@ import {
 } from "./replaceRules";
 import { isValidNamedRule } from "./ruleCommands";
 
-/** Règles que Nexum n'a pas créées et état réel des ports d'un serveur. */
+/**
+ * Règles que Nexum n'a pas créées et état réel des ports d'un serveur. Lecture
+ * partagée avec l'état des règles de la page, sauf `fresh`.
+ */
 export const scanExistingRules = async (
   request: ScanRequest,
+  fresh = false,
 ): Promise<ExistingFirewallScan> =>
-  findExistingRules(request, await readFirewall());
+  findExistingRules(
+    request,
+    await (fresh ? readFirewall() : readFirewallShared()),
+  );
 
 const failure = (error: string): FirewallResult => ({ success: false, error });
 
@@ -36,7 +44,7 @@ export async function replaceExistingRules(
   if (!areValidIds(ids) || !rulesToCreate.every(isValidNamedRule))
     return failure(FW_ERROR.invalidRule);
 
-  const scan = await scanExistingRules(request).catch((error) => {
+  const scan = await scanExistingRules(request, true).catch((error) => {
     console.error("[replaceExistingRules] scan:", error);
     return null;
   });
