@@ -1,9 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useArkFirewall } from "./hooks/useArkFirewall";
-import AdminBanner from "../../../../components/firewall/AdminBanner";
-import StandardRules from "../../../../components/firewall/StandardRules";
-import CustomRules from "../../../../components/firewall/CustomRules";
+import FirewallSections from "../../../../components/firewall/FirewallSections";
 import FormPage from "../../../../components/common/FormPage";
 import PageHeader from "../../../../components/common/PageHeader";
 import { arkConfigService } from "../../services/configService";
@@ -21,16 +19,7 @@ export default function ArkNetwork() {
       .finally(() => setPortReady(true));
   }, []);
 
-  const {
-    isAdmin,
-    rules,
-    customRules,
-    loading,
-    refresh,
-    onToggle,
-    onApplyAll,
-    onRemoveAll,
-  } = useArkFirewall(port, portReady);
+  const firewall = useArkFirewall(port, portReady);
 
   return (
     <FormPage>
@@ -39,18 +28,7 @@ export default function ArkNetwork() {
         subtitle={t("arkNetwork.subtitle")}
       />
 
-      <AdminBanner isAdmin={isAdmin} />
-
-      <StandardRules
-        rules={rules}
-        loading={loading}
-        onRefresh={refresh}
-        onToggle={onToggle}
-        onApplyAll={onApplyAll}
-        onRemoveAll={onRemoveAll}
-      />
-
-      <CustomRules rules={customRules} loading={loading} onRefresh={refresh} />
+      <FirewallSections firewall={firewall} />
     </FormPage>
   );
 }

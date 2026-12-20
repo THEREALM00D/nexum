@@ -121,6 +121,38 @@ To expose other ports (mods, third-party services):
 
 > A custom rule keeps the name you gave it in the Windows firewall, which makes it easy to find.
 
+## Rules that already exist
+
+Your PC may already have rules for the server: added by hand, by another tool, or by the Windows prompt shown the first time a server starts. Nexum reads them without administrator rights.
+
+### State of each port
+
+| State            | Meaning                                                                             |
+| ---------------- | ----------------------------------------------------------------------------------- |
+| **Active**       | Nexum's rule exists                                                                 |
+| **Already open** | Another rule opens the port (hover to see which one): Nexum's rule isn't needed     |
+| **Blocked**      | A rule blocks the server. It always wins, even if Nexum's rule is active: remove it |
+| **Inactive**     | No rule opens the port to everyone on the networks this PC is connected to          |
+
+### Keep or replace
+
+The **Other rules on this PC** card lists the rules Nexum did not create that cover one of the server's ports or target its program.
+
+- **Keep them**: nothing to do.
+- **Replace them**: check the rules, then click **Replace with Nexum's rules**. Nexum shows the exact list, then creates its own rules and deletes the checked ones, with a single Windows confirmation. If its rules can't be created, nothing is deleted. On Palworld, the RCON and REST API rules are only created if those ports were already open.
+
+These rules are never checked for you:
+
+- a rule **also used by another server** in Nexum (a port range, for example): deleting it may close that server's ports;
+- a rule that **blocks something without keeping players out**: a banned address, or RCON closed on purpose;
+- the rule that **allows the server's program**, usually created by Windows. If you delete it, Windows may ask again the next time the server starts. Accept: declining creates a rule that blocks the server.
+
+A rule marked **Manage in Windows** has an identifier Nexum can't use safely. Delete it in **Windows Defender Firewall with Advanced Security**.
+
+### Other copies of the game
+
+This section, closed by default, lists the rules for the same game in folders that aren't Nexum servers: old installations, or servers managed by another tool. Nothing is checked. **Select missing programs** checks the rules whose program no longer exists; a program on an unplugged drive doesn't count as missing.
+
 ## Exposing the server to the Internet
 
 The Windows firewall alone isn't enough — you also need to:

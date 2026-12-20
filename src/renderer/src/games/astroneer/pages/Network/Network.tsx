@@ -2,9 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { astroConfigService } from "../../services/configService";
 import { useAstroneerFirewall } from "./hooks/useAstroneerFirewall";
-import AdminBanner from "../../../../components/firewall/AdminBanner";
-import StandardRules from "../../../../components/firewall/StandardRules";
-import CustomRules from "../../../../components/firewall/CustomRules";
+import FirewallSections from "../../../../components/firewall/FirewallSections";
 import FormPage from "../../../../components/common/FormPage";
 import PageHeader from "../../../../components/common/PageHeader";
 
@@ -21,16 +19,7 @@ export default function AstroneerNetwork() {
       .finally(() => setPortReady(true));
   }, []);
 
-  const {
-    isAdmin,
-    rules,
-    customRules,
-    loading,
-    refresh,
-    onToggle,
-    onApplyAll,
-    onRemoveAll,
-  } = useAstroneerFirewall(gamePort, portReady);
+  const firewall = useAstroneerFirewall(gamePort, portReady);
 
   return (
     <FormPage>
@@ -39,18 +28,7 @@ export default function AstroneerNetwork() {
         subtitle={t("astroneerNetwork.subtitle")}
       />
 
-      <AdminBanner isAdmin={isAdmin} />
-
-      <StandardRules
-        rules={rules}
-        loading={loading}
-        onRefresh={refresh}
-        onToggle={onToggle}
-        onApplyAll={onApplyAll}
-        onRemoveAll={onRemoveAll}
-      />
-
-      <CustomRules rules={customRules} loading={loading} onRefresh={refresh} />
+      <FirewallSections firewall={firewall} />
     </FormPage>
   );
 }

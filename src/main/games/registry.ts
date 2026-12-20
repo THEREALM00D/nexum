@@ -45,6 +45,33 @@ export const GAME_TYPES = Object.keys(GAME_SERVER_CONFIGS) as GameType[];
 export const getGameServerConfig = (type: GameType) =>
   GAME_SERVER_CONFIGS[type];
 
+// Jeux dont `exeName` n'est qu'un lanceur : le programme qui ouvre les ports,
+// donc celui que visent les règles de pare-feu créées par Windows (vérifié).
+const NETWORK_EXES: Partial<Record<GameType, string>> = {
+  palworld: join(
+    "Pal",
+    "Binaries",
+    "Win64",
+    "PalServer-Win64-Shipping-Cmd.exe",
+  ),
+  astroneer: join(
+    "Astro",
+    "Binaries",
+    "Win64",
+    "AstroServer-Win64-Shipping.exe",
+  ),
+  dragonwilds: join(
+    "RSDragonwilds",
+    "Binaries",
+    "Win64",
+    "RSDragonwildsServer-Win64-Shipping.exe",
+  ),
+};
+
+/** Programme qui ouvre les ports du serveur, relatif à son dossier. */
+export const getGameNetworkExe = (type: GameType): string =>
+  NETWORK_EXES[type] ?? GAME_SERVER_CONFIGS[type].exeName;
+
 /** Parseurs de config dont dépendent les ports / l'arrêt de certains jeux. */
 export interface GameConfigReaders {
   palworld: PalConfigParser;

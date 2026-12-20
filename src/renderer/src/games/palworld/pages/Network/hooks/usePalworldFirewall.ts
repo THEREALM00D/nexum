@@ -36,12 +36,14 @@ function palworldRules(ports: PalworldPorts): FirewallNamedRule[] {
       legacyName: "Palworld Server - RCON",
       port: ports.rcon,
       protocol: "TCP",
+      adminOnly: true,
     },
     {
       name: `Palworld Server - REST API (${ports.restApi})`,
       legacyName: "Palworld Server - REST API",
       port: ports.restApi,
       protocol: "TCP",
+      adminOnly: true,
     },
   ];
 }

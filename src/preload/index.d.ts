@@ -13,6 +13,7 @@ import type {
   OnlinePlayers,
   FirewallRuleStatus,
   FirewallNamedRule,
+  ExistingFirewallScan,
   LaunchAtLoginState,
   CloseToTrayState,
   DevInstance,
@@ -231,6 +232,18 @@ interface API {
     ) => Promise<{ success: boolean; error?: string }>;
     removeNamedRules: (
       rules: FirewallNamedRule[],
+    ) => Promise<{ success: boolean; error?: string }>;
+    /** Règles que Nexum n'a pas créées et état réel des ports affichés. */
+    scanExistingRules: (
+      serverId: string,
+      shownRules: FirewallNamedRule[],
+    ) => Promise<ExistingFirewallScan>;
+    /** Crée `rulesToCreate`, puis supprime les règles `ids` (une invite UAC). */
+    replaceExistingRules: (
+      serverId: string,
+      shownRules: FirewallNamedRule[],
+      ids: string[],
+      rulesToCreate: FirewallNamedRule[],
     ) => Promise<{ success: boolean; error?: string }>;
     listCustomRules: () => Promise<FirewallRuleStatus[]>;
     createCustomRule: (

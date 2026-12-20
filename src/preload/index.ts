@@ -201,6 +201,21 @@ const api = {
       ipcRenderer.invoke("firewall:applyNamedRules", rules),
     removeNamedRules: (rules: FirewallNamedRule[]) =>
       ipcRenderer.invoke("firewall:removeNamedRules", rules),
+    scanExistingRules: (serverId: string, shownRules: FirewallNamedRule[]) =>
+      ipcRenderer.invoke("firewall:scanExistingRules", serverId, shownRules),
+    replaceExistingRules: (
+      serverId: string,
+      shownRules: FirewallNamedRule[],
+      ids: string[],
+      rulesToCreate: FirewallNamedRule[],
+    ) =>
+      ipcRenderer.invoke(
+        "firewall:replaceExistingRules",
+        serverId,
+        shownRules,
+        ids,
+        rulesToCreate,
+      ),
     listCustomRules: () => ipcRenderer.invoke("firewall:listCustomRules"),
     createCustomRule: (name: string, port: number, protocol: "TCP" | "UDP") =>
       ipcRenderer.invoke("firewall:createCustomRule", name, port, protocol),

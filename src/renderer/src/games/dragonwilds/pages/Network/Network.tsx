@@ -1,9 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDragonwildsFirewall } from "./hooks/useDragonwildsFirewall";
-import AdminBanner from "../../../../components/firewall/AdminBanner";
-import StandardRules from "../../../../components/firewall/StandardRules";
-import CustomRules from "../../../../components/firewall/CustomRules";
+import FirewallSections from "../../../../components/firewall/FirewallSections";
 import FormPage from "../../../../components/common/FormPage";
 import PageHeader from "../../../../components/common/PageHeader";
 
@@ -20,16 +18,7 @@ export default function DragonwildsNetwork() {
       .finally(() => setPortsReady(true));
   }, []);
 
-  const {
-    isAdmin,
-    rules,
-    customRules,
-    loading,
-    refresh,
-    onToggle,
-    onApplyAll,
-    onRemoveAll,
-  } = useDragonwildsFirewall(ports.game, ports.beacon, portsReady);
+  const firewall = useDragonwildsFirewall(ports.game, ports.beacon, portsReady);
 
   return (
     <FormPage>
@@ -38,18 +27,7 @@ export default function DragonwildsNetwork() {
         subtitle={t("dragonwildsNetwork.subtitle")}
       />
 
-      <AdminBanner isAdmin={isAdmin} />
-
-      <StandardRules
-        rules={rules}
-        loading={loading}
-        onRefresh={refresh}
-        onToggle={onToggle}
-        onApplyAll={onApplyAll}
-        onRemoveAll={onRemoveAll}
-      />
-
-      <CustomRules rules={customRules} loading={loading} onRefresh={refresh} />
+      <FirewallSections firewall={firewall} />
     </FormPage>
   );
 }

@@ -1,6 +1,5 @@
 import {
   Button,
-  Chip,
   CircularProgress,
   Paper,
   Stack,
@@ -11,16 +10,13 @@ import {
   TableHead,
   TableRow,
   Tooltip,
-  Typography,
 } from "@mui/material";
 import SyncIcon from "@mui/icons-material/Sync";
 import DeleteSweepIcon from "@mui/icons-material/DeleteSweep";
 import { useTranslation } from "react-i18next";
-import type { FirewallRuleStatus } from "@shared/types";
+import type { FirewallPortState, FirewallRuleStatus } from "@shared/types";
 import { useState } from "react";
-import RuleStatus from "./RuleStatus";
-import LoadingSkeleton from "../common/LoadingSkeleton";
-import { FONT_MONO } from "../../theme";
+import StandardRuleRow from "./StandardRuleRow";
 import SectionTitle from "../common/SectionTitle";
 
 const HEAD_SX = {
@@ -30,6 +26,8 @@ const HEAD_SX = {
 
 interface Props {
   rules: FirewallRuleStatus[];
+  /** État réel de chaque port, même ordre ; absent : non lu. */
+  ports?: FirewallPortState[];
   loading: boolean;
   onRefresh: () => Promise<void>;
   onToggle: (rule: FirewallRuleStatus) => Promise<void>;
@@ -39,6 +37,7 @@ interface Props {
 
 export default function StandardRules({
   rules,
+  ports,
   loading,
   onRefresh,
   onToggle,
@@ -142,59 +141,16 @@ export default function StandardRules({
             </TableRow>
           </TableHead>
           <TableBody>
-            {rules.map((rule) => (
-              <TableRow
+            {rules.map((rule, index) => (
+              <StandardRuleRow
                 key={rule.name}
-                sx={{ "&:last-child td": { border: 0 } }}
-              >
-                <TableCell>
-                  <LoadingSkeleton loading={loading}>
-                    <Typography variant="body2">{rule.name}</Typography>
-                  </LoadingSkeleton>
-                </TableCell>
-                <TableCell>
-                  <LoadingSkeleton loading={loading}>
-                    <Typography variant="body2" sx={{ fontFamily: FONT_MONO }}>
-                      {rule.port}
-                    </Typography>
-                  </LoadingSkeleton>
-                </TableCell>
-                <TableCell>
-                  <LoadingSkeleton loading={loading}>
-                    <Chip
-                      label={rule.protocol}
-                      size="small"
-                      variant="outlined"
-                      sx={{ typography: "micro" }}
-                    />
-                  </LoadingSkeleton>
-                </TableCell>
-                <TableCell>
-                  <LoadingSkeleton loading={loading}>
-                    <RuleStatus active={rule.active} />
-                  </LoadingSkeleton>
-                </TableCell>
-                <TableCell align="right">
-                  <LoadingSkeleton loading={loading} sx={{ ml: "auto" }}>
-                    <Button
-                      size="small"
-                      variant={rule.active ? "outlined" : "contained"}
-                      color={rule.active ? "error" : "success"}
-                      disabled={busy !== null}
-                      onClick={() => handleToggle(rule)}
-                      sx={{ minWidth: 90 }}
-                    >
-                      {busy === rule.name ? (
-                        <CircularProgress size={14} color="inherit" />
-                      ) : rule.active ? (
-                        t("network.standard.disable")
-                      ) : (
-                        t("network.standard.enable")
-                      )}
-                    </Button>
-                  </LoadingSkeleton>
-                </TableCell>
-              </TableRow>
+                rule={rule}
+                port={ports?.[index]}
+                loading={loading}
+                busy={busy === rule.name}
+                disabled={busy !== null}
+                onToggle={() => handleToggle(rule)}
+              />
             ))}
           </TableBody>
         </Table>

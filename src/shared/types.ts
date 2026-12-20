@@ -361,10 +361,64 @@ export interface FirewallNamedRule {
    * ne compte que si elle ouvre ce port, et l'application la remplace.
    */
   legacyName?: string;
+  /**
+   * Port d'administration (RCON, REST) : le bloquer n'empêche pas les joueurs
+   * de rejoindre, et peut être voulu.
+   */
+  adminOnly?: boolean;
 }
 
 export interface FirewallRuleStatus extends FirewallNamedRule {
   active: boolean;
+}
+
+export type FirewallProfile = "domain" | "private" | "public";
+
+/**
+ * Port d'une règle de Nexum d'après TOUTES les règles du pare-feu :
+ * `ruleName` = celle qui l'ouvre ou le bloque.
+ */
+export interface FirewallPortState {
+  state: "open" | "blocked" | "closed";
+  ruleName?: string;
+}
+
+/** Règle entrante que Nexum n'a pas créée (doublons et paire TCP + UDP réunis). */
+export interface ExistingFirewallRule {
+  /**
+   * GUID des règles Windows de la ligne : c'est par lui qu'on supprime. Vide :
+   * règle nommée par un script, à supprimer dans Windows.
+   */
+  ids: string[];
+  name: string;
+  action: "allow" | "block";
+  enabled: boolean;
+  protocols: ("TCP" | "UDP")[];
+  /** « 7777-7816 », « 8211, 27015 » ; vide : tous les ports. */
+  ports: string;
+  program: string | null;
+  /** Le programme n'existe plus (faux si son disque est absent). */
+  programMissing: boolean;
+  /** Profils de la règle s'ils ne couvrent pas le réseau actuel, sinon null. */
+  limitedProfiles: FirewallProfile[] | null;
+  /** Limitée à certaines adresses, interfaces ou utilisateurs. */
+  addressLimited: boolean;
+  /** Bloque un port dont les joueurs ont besoin, sur le réseau actuel. */
+  blocksServer: boolean;
+  /** Ouvre aussi des ports que les règles de Nexum n'ouvriront pas. */
+  opensOtherPorts: boolean;
+  /** Noms des autres serveurs de Nexum que la règle concerne aussi. */
+  otherServers: string[];
+  /** Cochée d'office pour « Remplacer ». */
+  preselected: boolean;
+}
+
+export interface ExistingFirewallScan {
+  /** Même ordre que les règles reçues. */
+  ports: FirewallPortState[];
+  serverRules: ExistingFirewallRule[];
+  /** Règles visant une autre copie de l'exécutable du jeu, hors de Nexum. */
+  otherCopies: ExistingFirewallRule[];
 }
 
 // --- Update check ---

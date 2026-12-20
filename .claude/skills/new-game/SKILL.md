@@ -30,7 +30,7 @@ Noter les résultats : ils deviennent le `CLAUDE.md` du jeu. Si quelque chose ne
 
 ## 3. Main
 
-- `src/main/games/<jeu>/serverConfig.ts` : `exeName`, `buildArgs`, `getSavePath`, `getStopConfig` (`gracefulSignal: "ctrlBreak"` si le test l'a validé), `getPorts` (`forward: true` pour les ports à rediriger), `env?`, `getLogFilePath?`.
+- `src/main/games/<jeu>/serverConfig.ts` : `exeName`, `buildArgs`, `getSavePath`, `getStopConfig` (`gracefulSignal: "ctrlBreak"` si le test l'a validé), `getPorts` (`forward: true` pour les ports à rediriger), `env?`, `getLogFilePath?`. `exeName` n'est qu'un lanceur (`…-Win64-Shipping.exe` derrière) → ajouter le vrai programme à `NETWORK_EXES` (`registry.ts`), sinon la page Réseau ne reconnaît pas les règles de pare-feu que Windows crée pour lui (le typecheck ne le dit pas).
 - Parser de config (`.backup` avant écriture, encodage et fins de ligne gardés via `readIniText` / `writeIniText`, clés inconnues préservées), `handlers/` pour l'IPC du jeu.
 - Préparation avant chaque démarrage (validations, fichiers à réécrire) → `PREPARE` dans `registry.ts`, pas dans `startServer`. Lignes techniques à masquer → `LOG_NOISE`. Nom à chercher dans le jeu → `SEARCH_NAMES`. Ligne « serveur prêt » **vérifiée sur un vrai serveur** → `READY_LINES` (+ `startupReadyHintKey` dans le manifest) : sans elle, pas de relance d'un démarrage bloqué.
 - `src/main/servers/ServerConfigStore.ts` : valeurs par défaut + fusion dans `get` / `update` / `migrateLegacy`.
