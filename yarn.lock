@@ -4801,10 +4801,10 @@ synckit@^0.11.12:
   dependencies:
     "@pkgr/core" "^0.2.9"
 
-systeminformation@^5.33.34:
-  version "5.33.34"
-  resolved "https://registry.yarnpkg.com/systeminformation/-/systeminformation-5.33.34.tgz#a669cf98955637d295265b168c11b5fe4789feab"
-  integrity sha512-BZiyKcaViToXdvv29HerUu0KMaT1oCv4Z4pX93W6ev3SRDvLEVYnVWVH7FIEb720lypG6fes7jElG1Wyfyk8QA==
+systeminformation@^6.0.2:
+  version "6.0.2"
+  resolved "https://registry.yarnpkg.com/systeminformation/-/systeminformation-6.0.2.tgz#d17038d05f6280ed323e2f030531d30ee7aca7ad"
+  integrity sha512-Gf4gIen6xdwP+fQ+zCszeEGl36TJOa0TsxkjGL4VO4yzMnwI2OJnPLiiux2E4As4ZxrvbVKSy60Cq0uvDS1naQ==
 
 tagged-tag@^1.0.0:
   version "1.0.0"
