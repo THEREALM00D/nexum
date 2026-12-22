@@ -18,15 +18,34 @@ Les guides officiels se trompent souvent (Dragonwilds : 5 erreurs). Installer le
 - [ ] Ports réellement ouverts : `Get-NetUDPEndpoint -OwningProcess <pid>` / `Get-NetTCPConnection` (fixes ou éphémères, lesquels rediriger)
 - [ ] Fichier de config : chemin, format, encodage, fins de ligne, **qui le réécrit et quand** (démarrage, arrêt, en cours d'exécution)
 - [ ] Sauvegardes : dossier, fréquence de l'autosauvegarde, sauvegarde à chaud sur commande (API, RCON, console) ?
+- [ ] **Inventaire des données** : où le jeu **et ses mods** écrivent, dans le dossier du serveur et hors de lui (voir ci-dessous)
 - [ ] Secrets écrits dans les logs (mots de passe, IP publique, identifiants) → masquage à l'export
 - [ ] RAM au repos, place disque, joueurs max, comment on rejoint (nom cherché dans le jeu, IP:port)
 - [ ] Un serveur lancé par Nexum meurt-il avec lui (processus unique) ?
+
+### Inventaire des données (obligatoire)
+
+Ce que le serveur écrit vraiment, mods compris, et pas seulement ce que disent la doc officielle ou le code : c'est ce qui décide du contenu des sauvegardes et de « Changer de PC » (règle : `src/main/games/CLAUDE.md`).
+
+1. Partir d'une **install neuve** (un fichier créé une seule fois au premier démarrage, liste d'admins ou INI, n'apparaîtrait pas ensuite). Noter l'heure, démarrer le serveur, attendre une sauvegarde auto (ou la forcer), l'arrêter proprement.
+2. Lister ce qui a été écrit dans le dossier du serveur **et** dans tout le profil Windows (le jeu peut y écrire sous le nom de son studio : `LocalLow/IronGate/Valheim`) :
+
+   ```bash
+   node .claude/scripts/written-files.mjs "<dossier du serveur>" "%LOCALAPPDATA%" "%APPDATA%" "%USERPROFILE%/AppData/LocalLow" "%USERPROFILE%/Documents" "%USERPROFILE%/Saved Games" --since 21:30 --depth 2
+   ```
+
+   `--since` : l'heure notée (`21:30`, ou `2026-12-22T21:30`, ou une durée `45m`). Augmenter `--depth` sur un dossier pour le détailler. Lire aussi les listes « Liens et jonctions non suivis » et « Illisibles » de la sortie : un dossier du jeu peut s'y trouver. Un fichier supprimé n'y apparaît pas : comparer aussi la liste des fichiers avant / après si le jeu fait tourner ses sauvegardes.
+
+3. Recommencer **avec des mods qui gardent des données** (persistance, économie, carte partagée…), si le jeu a des mods : jouer un peu (construire, déplacer un véhicule) avant l'arrêt.
+4. Classer **chaque** dossier listé : monde (`getSavePath`), dossier supplémentaire de la partie (`extraFolders` de `GAME_SAVES`, `savedWithWorld` s'il est écrit à la même seconde que le monde), config emportée (fichiers nommés dans `GAME_TRANSFERS`), mods, ou ignoré **avec la raison** (journaux, cache reconstruit, fichiers retéléchargés). Un doute → l'écrire avec ⚠️, le vérifier par une restauration, sinon ouvrir une issue de suivi.
+
+Le classement devient la ligne « Données écrites » du `CLAUDE.md` du jeu.
 
 Noter les résultats : ils deviennent le `CLAUDE.md` du jeu. Si quelque chose ne peut pas être testé (pas de connexion d'un joueur…), le dire et ouvrir une issue de suivi.
 
 ## 2. Types partagés
 
-`src/shared/types.ts` : le jeu dans `GameType`, sa config de lancement dans `ServerConfig` (+ types qui traversent l'IPC, codes `AppErrorCode`). Puis **`yarn typecheck`** : il liste tous les `Record<GameType, …>` à compléter (`GAME_SERVER_CONFIGS` et les dispatchs de `src/main/games/registry.ts`, `SAVE_REQUESTS`, `GAME_TRANSFERS` (fichiers de config qui suivent « déplacer un serveur »), `STEAM_APP_IDS`, `PROCESS_NAME_PREFIXES`, `DEFAULT_INSTALL_PATHS`…).
+`src/shared/types.ts` : le jeu dans `GameType`, sa config de lancement dans `ServerConfig` (+ types qui traversent l'IPC, codes `AppErrorCode`). Puis **`yarn typecheck`** : il liste tous les `Record<GameType, …>` à compléter (`GAME_SERVER_CONFIGS` et les dispatchs de `src/main/games/registry.ts`, `GAME_SAVES` (`saveData.ts` : monde **et** `extraFolders` de l'inventaire, `[]` seulement si l'inventaire n'a rien trouvé), `SAVE_REQUESTS`, `GAME_TRANSFERS` (fichiers de config qui suivent « déplacer un serveur »), `STEAM_APP_IDS`, `PROCESS_NAME_PREFIXES`, `DEFAULT_INSTALL_PATHS`…).
 
 ## 3. Main
 
@@ -52,11 +71,16 @@ Noter les résultats : ils deviennent le `CLAUDE.md` du jeu. Si quelque chose ne
 
 `yarn typecheck`, `yarn lint:check`, puis `/test-app` avec le serveur de test : installation, détection d'un dossier existant, config (écriture relue par le serveur), démarrage, logs, arrêt propre (monde sauvegardé), sauvegarde serveur lancé, pare-feu, carte Rejoindre, redémarrage planifié.
 
+**Aller-retour complet des données**, avec les mods de l'inventaire :
+
+- [ ] Sauvegarder, changer la partie (construire, déplacer, gagner un niveau), restaurer, puis comparer les dossiers de l'inventaire à leur état sauvegardé et redémarrer : le changement a disparu, en jeu comme dans les fichiers des mods.
+- [ ] « Changer de PC » : exporter le serveur, l'importer dans un autre dossier de données isolé, démarrer : même monde, mêmes données des mods.
+
 ## 7. Docs et listes de jeux
 
 - [ ] `docs/<jeu>.md` + `docs/<jeu>.fr.md` (mêmes contenus)
 - [ ] Listes de jeux : `README.md`, `README.fr.md`, `docs/installation*.md`, champ « Game » de `.github/ISSUE_TEMPLATE/*.yml`, phrase d'intro du `CLAUDE.md` racine
 - [ ] Label `game:<jeu>` sur GitHub (`gh label create game:<jeu> --color 1d76db`)
 - [ ] Liens de doc officielle dans `.claude/CLAUDE.md` (« Doc officielle »)
-- [ ] `src/main/games/<jeu>/CLAUDE.md` (résultats du test réel, ⚠️ pour chaque écart avec la doc officielle) + renvoi d'une ligne dans `src/renderer/src/games/<jeu>/CLAUDE.md`
+- [ ] `src/main/games/<jeu>/CLAUDE.md` (résultats du test réel, ⚠️ pour chaque écart avec la doc officielle, ligne « Données écrites » de l'inventaire) + renvoi d'une ligne dans `src/renderer/src/games/<jeu>/CLAUDE.md`
 - [ ] Nouvel appel réseau éventuel → `docs/code-signing*.md`
