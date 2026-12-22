@@ -19,6 +19,8 @@ export const APP_ERRORS_FR: Record<AppErrorCode, string> = {
     "{{exe}} introuvable dans {{path}}. Installez le serveur depuis la page Installation, ou vérifiez le dossier du serveur.",
   SERVER_STOP_TIMEOUT: "Le serveur n'a pas répondu à la demande d'arrêt.",
   STOP_BEFORE_RESTORE: "Arrêtez le serveur avant de restaurer une sauvegarde.",
+  RESTORE_FOLDER_IN_USE:
+    "Un autre serveur installé dans le même dossier est lancé. Arrêtez-le avant de restaurer : cette sauvegarde remplace aussi des données de mods qu'il utilise.",
   BACKUP_SOURCE_NOT_FOUND:
     "Rien à sauvegarder : le dossier du monde n'existe pas ou est vide ({{path}}). Démarrez le serveur une fois pour qu'il crée son monde.",
   BACKUP_TIMEOUT:

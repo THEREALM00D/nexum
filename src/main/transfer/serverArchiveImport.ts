@@ -10,7 +10,7 @@ import type {
   TransferServerPaths,
 } from "../../shared/types";
 import type { IpcContext } from "../ipc/context";
-import { getGameSavePath } from "../games/registry";
+import { getGameExtraSaveFolders, getGameSavePath } from "../games/saveData";
 import {
   getGameTransferFiles,
   parseGameTransferMods,
@@ -20,7 +20,12 @@ import { transferFolderFiles } from "../games/transferFolder";
 import { AppError } from "../utils/appError";
 import { CONFIG_DIR, MANIFEST, WORLD_DIR } from "./serverArchive";
 import { existingConfigFiles, runningServerUsing } from "./importTargets";
-import { copyWithBackup, copyWorld, writeFailed } from "./importFiles";
+import {
+  copyWithBackup,
+  copyWorld,
+  worldConflict,
+  writeFailed,
+} from "./importFiles";
 import {
   SERVER_FORMAT,
   checkHeader,
@@ -116,8 +121,10 @@ export function serverImportConflicts(
   const config = configWithPaths(entry.config, paths);
   const savePath = getGameSavePath(gameType, serverPath, config);
   return {
-    world: entries(join(extractDir, WORLD_DIR)).some((name) =>
-      existsSync(join(savePath, name)),
+    world: worldConflict(
+      extractDir,
+      savePath,
+      getGameExtraSaveFolders(gameType, serverPath, config),
     ),
     configFiles: existingConfigFiles(extractDir, gameType, serverPath, config),
     runningServer: runningServerUsing(ctx, gameType, serverPath, config),
@@ -155,7 +162,12 @@ export function importServerArchive(
           copyWithBackup(join(source, path), join(file.path, path));
     }
     const savePath = getGameSavePath(gameType, serverPath, config);
-    world = copyWorld(extractDir, savePath, choice.replaceWorld);
+    world = copyWorld(
+      extractDir,
+      savePath,
+      getGameExtraSaveFolders(gameType, serverPath, config),
+      choice.replaceWorld,
+    );
   } catch (error) {
     throw writeFailed(error);
   }

@@ -144,11 +144,19 @@ export default {
       deleteTooltip: "Supprimer",
       restoreConfirm:
         "Restaurer {{name}} ?\nLa sauvegarde actuelle sera écrasée.",
+      restoreMissing:
+        "Cette sauvegarde date d'avant la prise en charge de ces dossiers, qui resteront tels quels :\n{{folders}}",
       deleteConfirm: "Supprimer {{name}} ?",
       beforeUpdate: "Avant mise à jour",
       lockTooltip: "Verrouiller (jamais supprimée par la rotation)",
       lockedTooltip: "Verrouillée : modifier la note ou déverrouiller",
       deleteLockedTooltip: "Déverrouillez la sauvegarde pour la supprimer",
+    },
+    // Dossiers de données hors du monde (`ExtraSaveFolderKey`)
+    extraFolders: {
+      enfusionDatabase: "Base de données des mods",
+      arkModSaves: "Données des mods",
+      valheimPlusData: "Carte partagée de ValheimPlus",
     },
     lockDialog: {
       title: "Verrouiller la sauvegarde",

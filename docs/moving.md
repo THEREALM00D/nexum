@@ -42,6 +42,7 @@ The ZIP contains:
 
 - the server's Nexum settings;
 - its world (the game's save folder). For Valheim, only the server's world: not the other worlds of the same folder, nor Valheim's automatic backups;
+- the mods' data saved with the world, as in [backups](backups.md#what-gets-backed-up): the Freedom Fighters database (Arma Reforger), the mods' data (ARK: Survival Ascended), the ValheimPlus shared map of the server's world;
 - the game's config files: `PalWorldSettings.ini` and `GameUserSettings.ini` (Palworld, the latter tells the server which world to load), `AstroServerSettings.ini` and `Engine.ini` (Astroneer), `DedicatedServer.ini` (RuneScape: Dragonwilds), `enshrouded_server.json` (Enshrouded), `GameUserSettings.ini` and `Game.ini` (ARK: Survival Ascended), `config.json` and the [mod files](arma-reforger.md#mod-files) (Arma Reforger), the admin / banned / permitted lists and the mod settings (`BepInEx/config`) for Valheim;
 - for Valheim, the list of mods installed from Thunderstore or Hexium (manually installed mods are left out);
 - for ARK: Survival Ascended, the list of CurseForge mods (it's part of the server's Nexum settings): the server downloads the mods again at its first start on the new PC.
@@ -51,7 +52,7 @@ The ZIP contains:
 **Servers → Import a server**, then pick the ZIP.
 
 1. Check the name and the folders (server folder, and Valheim game data folder if it was set).
-2. If a world with the same name is already in the worlds folder, Nexum doesn't overwrite it unless you check **Replace the world already there**.
+2. If a world with the same name is already in the worlds folder, or the mods' data is already there (for Valheim, the ValheimPlus map of the same world), Nexum copies neither the world nor the mods' data unless you check **Replace the world already there**: a world without its mods' data wouldn't match. When replaced, the Arma Reforger and ARK mods' data is replaced as a whole, never merged with the data already there.
 3. Existing game config files are listed in the dialog before the import, and kept next to the new ones as `.backup` copies.
 4. If a running server uses these folders (same server folder, or for Valheim the same game data folder), the import is refused: stop that server or choose other folders.
 5. If a file can't be written (folder without write permission, missing drive), the import stops and no server is added: fix the folder and import again.

@@ -2,7 +2,7 @@ import { existsSync } from "fs";
 import { basename, join, relative, resolve } from "path";
 import type { GameType, ServerConfig } from "../../shared/types";
 import type { IpcContext } from "../ipc/context";
-import { getGameSavePath } from "../games/registry";
+import { getGameExtraSaveFolders, getGameSavePath } from "../games/saveData";
 import { getGameTransferFiles } from "../games/transferFiles";
 import { transferFolderFiles } from "../games/transferFolder";
 import { CONFIG_DIR } from "./serverArchive";
@@ -10,7 +10,10 @@ import { CONFIG_DIR } from "./serverArchive";
 // Chemins Windows : insensibles à la casse, séparateurs et `\` final normalisés
 const pathKey = (path: string) => resolve(path.trim()).toLowerCase();
 
-/** Ce qu'un serveur lit et écrit : son dossier, son monde, ses fichiers de config. */
+/**
+ * Ce qu'un serveur lit et écrit : son dossier, son monde et ses dossiers de
+ * données, ses fichiers de config.
+ */
 function serverTargets(
   gameType: GameType,
   serverPath: string,
@@ -19,6 +22,9 @@ function serverTargets(
   return [
     serverPath,
     getGameSavePath(gameType, serverPath, config),
+    ...getGameExtraSaveFolders(gameType, serverPath, config).map(
+      (folder) => folder.path,
+    ),
     ...getGameTransferFiles(gameType, serverPath, config).map(
       (file) => file.path,
     ),

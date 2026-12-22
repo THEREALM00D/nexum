@@ -21,7 +21,7 @@ This folder contains:
 
 > The `PalWorldSettings.ini` file is **not** included in the backup — it lives in `Pal/Saved/Config/WindowsServer/`.
 
-**Valheim**: Nexum zips the `worlds_local` folder (in `%USERPROFILE%\AppData\LocalLow\IronGate\Valheim`, or in the **Saves folder** set in **Configuration**).
+**Valheim**: Nexum zips the `worlds_local` folder (in `%USERPROFILE%\AppData\LocalLow\IronGate\Valheim`, or in the **Saves folder** set in **Configuration**), plus the shared map of the ValheimPlus mod (`BepInEx\vplus-data` in the server folder) when it exists. This folder holds the map of every world of the servers installed in the same folder: restoring a backup brings all of them back to that date.
 
 **Astroneer**: Nexum zips `{serverPath}/Astro/Saved/SaveGames/`.
 
@@ -29,9 +29,11 @@ This folder contains:
 
 **Enshrouded**: Nexum zips the server's save folder (`savegame` by default, or the folder set in **Configuration → Advanced**): the world `world0.ksd` and the copies the game keeps in `savegame/backup`. See [Enshrouded](enshrouded.md).
 
-**ARK: Survival Ascended**: Nexum zips the world folder of the chosen map (`ShooterGame\Saved\SavedArks\<map>`, or `ShooterGame\Saved\<world folder>\<map>` when the **World folder** field is set), without the full copies the game keeps next to it (`.arkrbf` and `.bak` files, about 6 times the size of the world). With RCON on, Nexum asks the server to save (`SaveWorld`) right before zipping a running server. See [ARK: Survival Ascended](ark.md).
+**ARK: Survival Ascended**: Nexum zips the world folder of the chosen map (`ShooterGame\Saved\SavedArks\<map>`, or `ShooterGame\Saved\<world folder>\<map>` when the **World folder** field is set), without the full copies the game keeps next to it (`.arkrbf` and `.bak` files, about 6 times the size of the world). With RCON on, Nexum asks the server to save (`SaveWorld`) right before zipping a running server. Nexum also zips the mods' data (`ShooterGame\Saved\SaveGames`: admin panel, structures, pets…). See [ARK: Survival Ascended](ark.md).
 
-**Arma Reforger**: Nexum zips the game's save folder `profile\profile\.save\game` (one folder per scenario). See [Arma Reforger](arma-reforger.md).
+**Arma Reforger**: Nexum zips the game's save folder `profile\profile\.save\game` (one folder per scenario) and the database of persistence mods such as Freedom Fighters (`profile\profile\.db`: characters, towns, vehicles). See [Arma Reforger](arma-reforger.md).
+
+> Mod data is stored in the ZIP under `nexum-extra\`, next to the world. It is restored with the world, so the two always match.
 
 ## Configuration
 
@@ -125,9 +127,10 @@ In the list, each backup shows its date and size; hover the date to see the file
 **Restore** button on each backup:
 
 1. Confirmation required
-2. **The server must be stopped** (the button is disabled otherwise)
-3. The current save folder is deleted
-4. The ZIP's contents are extracted in its place
+2. **The server must be stopped** (the button is disabled otherwise). When mod data is restored too, every other server installed in the same folder must be stopped as well.
+3. The current save folder, and the mod data folders the backup contains, are replaced by the ZIP's contents. A mod data folder that didn't exist when the backup was made is removed. If one folder can't be replaced (a file open in another program), nothing changes.
+
+A backup made before Nexum saved a mod data folder restores the world only: the confirmation lists the folders that will stay as they are.
 
 > ⚠️ Restoring **overwrites** the current save. Make a manual backup before restoring if you want to be able to roll back.
 

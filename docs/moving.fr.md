@@ -42,6 +42,7 @@ Le ZIP contient :
 
 - les réglages Nexum du serveur ;
 - son monde (dossier de sauvegarde du jeu). Pour Valheim, seulement le monde du serveur : ni les autres mondes du même dossier, ni les sauvegardes automatiques de Valheim ;
+- les données des mods sauvegardées avec le monde, comme dans les [sauvegardes](backups.fr.md#que-sauvegarde-t-on-) : la base de Freedom Fighters (Arma Reforger), les données des mods (ARK: Survival Ascended), la carte partagée ValheimPlus du monde du serveur ;
 - les fichiers de config du jeu : `PalWorldSettings.ini` et `GameUserSettings.ini` (Palworld, ce dernier dit au serveur quel monde charger), `AstroServerSettings.ini` et `Engine.ini` (Astroneer), `DedicatedServer.ini` (RuneScape: Dragonwilds), `enshrouded_server.json` (Enshrouded), `GameUserSettings.ini` et `Game.ini` (ARK: Survival Ascended), `config.json` et les [fichiers des mods](arma-reforger.fr.md#fichiers-des-mods) (Arma Reforger), les listes d'admins / bannis / autorisés et les réglages des mods (`BepInEx/config`) pour Valheim ;
 - pour Valheim, la liste des mods installés depuis Thunderstore ou Hexium (les mods installés à la main n'y sont pas) ;
 - pour ARK: Survival Ascended, la liste des mods CurseForge (elle fait partie des réglages Nexum du serveur) : le serveur retélécharge les mods à son premier démarrage sur le nouveau PC.
@@ -51,7 +52,7 @@ Le ZIP contient :
 **Serveurs → Importer un serveur**, puis choisissez le ZIP.
 
 1. Vérifiez le nom et les dossiers (dossier du serveur, et dossier des données du jeu Valheim s'il était renseigné).
-2. Si un monde du même nom est déjà dans le dossier des mondes, Nexum ne l'écrase pas, sauf si vous cochez **Remplacer le monde déjà présent**.
+2. Si un monde du même nom est déjà dans le dossier des mondes, ou que les données des mods sont déjà là (pour Valheim, la carte ValheimPlus du même monde), Nexum ne copie ni le monde ni les données des mods, sauf si vous cochez **Remplacer le monde déjà présent** : un monde sans les données de ses mods ne serait plus accordé. En cas de remplacement, les données des mods d'Arma Reforger et d'ARK sont remplacées en entier, jamais mélangées avec celles déjà présentes.
 3. Les fichiers de config du jeu déjà présents sont listés dans le dialogue avant l'import, et gardés à côté des nouveaux en copie `.backup`.
 4. Si un serveur lancé utilise ces dossiers (même dossier du serveur, ou pour Valheim même dossier des données du jeu), l'import est refusé : arrêtez ce serveur ou choisissez d'autres dossiers.
 5. Si un fichier ne peut pas être écrit (dossier sans droit d'écriture, lecteur absent), l'import s'arrête et aucun serveur n'est ajouté : corrigez le dossier et relancez l'import.

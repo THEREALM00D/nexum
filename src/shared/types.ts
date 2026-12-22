@@ -161,6 +161,27 @@ export interface BackupEntry {
   note: string;
 }
 
+/**
+ * Dossier de données hors du monde, sauvegardé avec lui
+ * (`src/main/games/saveData.ts`). Sert aussi de nom dans le ZIP.
+ */
+export type ExtraSaveFolderKey =
+  "enfusionDatabase" | "arkModSaves" | "valheimPlusData";
+
+export interface ExtraSaveFolderInfo {
+  key: ExtraSaveFolderKey;
+  path: string;
+}
+
+/** Avant de restaurer : ce qu'une sauvegarde ne remettra pas en état. */
+export interface BackupRestoreInfo {
+  /**
+   * Dossiers présents sur le disque mais absents de la sauvegarde (faite
+   * avant leur prise en charge) : laissés tels quels.
+   */
+  missing: ExtraSaveFolderInfo[];
+}
+
 export interface BackupConfig {
   backupDir: string;
   backupKeep: number;
@@ -654,6 +675,7 @@ export type AppErrorCode =
   | "REMOTE_ADMIN_UNAVAILABLE"
   // Sauvegardes
   | "STOP_BEFORE_RESTORE"
+  | "RESTORE_FOLDER_IN_USE"
   | "BACKUP_SOURCE_NOT_FOUND"
   | "BACKUP_TIMEOUT"
   | "BACKUP_FILE_NOT_FOUND"

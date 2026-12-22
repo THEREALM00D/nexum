@@ -62,15 +62,36 @@ export function useBackup() {
     }
   };
 
+  // Confirmation : ce que la sauvegarde ne remettra pas en état (faite avant
+  // qu'un dossier de données de mods ne soit sauvegardé avec le monde).
+  const restoreQuestion = async (entry: BackupEntry): Promise<string> => {
+    const question = t("backup.list.restoreConfirm", { name: entry.name });
+    const { missing } = await window.api.backup.restoreInfo(entry.path);
+    if (missing.length === 0) return question;
+    const folders = missing
+      .map(
+        (folder) =>
+          `• ${t(`backup.extraFolders.${folder.key}`)} (${folder.path})`,
+      )
+      .join("\n");
+    return `${question}\n\n${t("backup.list.restoreMissing", { folders })}`;
+  };
+
   const handleRestore = async (entry: BackupEntry) => {
-    if (!window.confirm(t("backup.list.restoreConfirm", { name: entry.name })))
+    let question: string;
+    try {
+      question = await restoreQuestion(entry);
+    } catch (error) {
+      notify(errorMessage(t, error, t("backup.notify.restoreFailed")));
       return;
+    }
+    if (!window.confirm(question)) return;
     setRestoring(entry.path);
     try {
       await window.api.backup.restore(entry.path);
       notify(t("backup.notify.restored", { name: entry.name }), "success");
-    } catch (e) {
-      notify(errorMessage(t, e, t("backup.notify.restoreFailed")));
+    } catch (error) {
+      notify(errorMessage(t, error, t("backup.notify.restoreFailed")));
     } finally {
       setRestoring(null);
     }

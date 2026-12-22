@@ -2,30 +2,41 @@ import { existsSync, readdirSync, statSync } from "fs";
 import { join } from "path";
 
 /** Date de modification (ms) du fichier le plus récent du dossier, ou null. */
-export function newestMtime(dir: string): number | null {
-  if (!existsSync(dir)) return null;
+function newestMtimeIn(folder: string): number | null {
+  if (!existsSync(folder)) return null;
   let newest: number | null = null;
-  const walk = (d: string): void => {
+  const walk = (current: string): void => {
     let names: string[];
     try {
-      names = readdirSync(d);
+      names = readdirSync(current);
     } catch {
       return;
     }
     for (const name of names) {
-      const full = join(d, name);
+      const full = join(current, name);
       try {
-        const s = statSync(full);
-        if (s.isDirectory()) walk(full);
-        else if (newest === null || s.mtimeMs > newest) newest = s.mtimeMs;
+        const stats = statSync(full);
+        if (stats.isDirectory()) walk(full);
+        else if (newest === null || stats.mtimeMs > newest)
+          newest = stats.mtimeMs;
       } catch {
         // Fichier supprimé entre la lecture du dossier et stat : le jeu
         // écrit, la prochaine sonde le verra.
       }
     }
   };
-  walk(dir);
+  walk(folder);
   return newest;
+}
+
+/** Fichier le plus récent de tous ces dossiers (monde et données écrites avec lui). */
+export function newestMtime(folders: string[]): number | null {
+  return folders.reduce<number | null>((newest, folder) => {
+    const inFolder = newestMtimeIn(folder);
+    return inFolder !== null && (newest === null || inFolder > newest)
+      ? inFolder
+      : newest;
+  }, null);
 }
 
 /**
@@ -57,11 +68,11 @@ export interface StableSave {
   stable: boolean;
 }
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
- * Attend que le jeu ait fini d'écrire sa sauvegarde : aucun fichier du
- * dossier modifié depuis `quietMs`. Évite de zipper un fichier à moitié
+ * Attend que le jeu ait fini d'écrire sa sauvegarde : aucun fichier des
+ * dossiers modifié depuis `quietMs`. Évite de zipper un fichier à moitié
  * écrit (autosauvegarde du jeu ou sauvegarde qu'on vient de demander).
  *
  * `changedAfter` : après une sauvegarde demandée au jeu, on attend en plus
@@ -69,7 +80,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * d'avoir commencé à écrire).
  */
 export async function waitForStableSave(
-  dir: string,
+  folders: string[],
   {
     quietMs = 5000,
     maxMs = 30000,
@@ -84,7 +95,7 @@ export async function waitForStableSave(
 ): Promise<StableSave> {
   const deadline = Date.now() + maxMs;
   for (;;) {
-    const newest = newestMtime(dir);
+    const newest = newestMtime(folders);
     const written =
       changedAfter === undefined || (newest !== null && newest >= changedAfter);
     if (newest === null || (written && Date.now() - newest >= quietMs)) {

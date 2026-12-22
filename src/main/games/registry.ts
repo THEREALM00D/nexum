@@ -223,30 +223,6 @@ export function getLaunchSpec(
   };
 }
 
-const SAVE_PATHS: Record<
-  GameType,
-  (serverPath: string, cfg: ServerConfig) => string
-> = {
-  palworld: (p) => join(p, "Pal", "Saved", "SaveGames"),
-  valheim: (_, cfg) => valheimServerConfig.getSavePath(cfg.valheimConfig),
-  astroneer: (p) => astroneerServerConfig.getSavePath(p),
-  dragonwilds: (p) => dragonwildsServerConfig.getSavePath(p),
-  enshrouded: (p) => enshroudedServerConfig.getSavePath(p),
-  ark: (serverPath, serverConfig) =>
-    arkServerConfig.getSavePath(serverPath, serverConfig.arkConfig),
-  armareforger: (serverPath) =>
-    armaReforgerServerConfig.getSavePath(serverPath),
-};
-
-/** Dossier de sauvegarde source pour le backup. */
-export function getGameSavePath(
-  gameType: GameType,
-  serverPath: string,
-  cfg: ServerConfig,
-): string {
-  return SAVE_PATHS[gameType](serverPath, cfg);
-}
-
 const STOP_CONFIGS: Record<
   GameType,
   (

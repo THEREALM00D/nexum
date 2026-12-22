@@ -100,7 +100,7 @@ Change the game port, the public port and the query port (for example 2002, 2002
 
 Stopping is **clean**: Nexum sends the server a CTRL+Break signal, the server saves the game and shuts down within a few seconds. The [scheduled restart](scheduling.md) works the same way, but players can't be warned in game (the game has no command to message them).
 
-The game saves itself about every 10 minutes and on shutdown, in `profile\profile\.save\game` (one folder per scenario), and resumes the game on its own at the next start. Nexum's [backups](backups.md) zip this folder. A backup made while the server runs contains the game's last save.
+The game saves itself about every 10 minutes and on shutdown, in `profile\profile\.save\game` (one folder per scenario), and resumes the game on its own at the next start. Nexum's [backups](backups.md) zip this folder, together with the database of persistence mods such as Freedom Fighters (`profile\profile\.db`: characters, towns, vehicles), which the game writes at the same time. Restoring a backup puts both back, so they always match. A backup made while the server runs contains the game's last save.
 
 Good to know: a server started by Nexum stops when Nexum quits. Nexum asks first and stops it cleanly (see [Quitting Nexum with servers online](installation.md#quitting-nexum-with-servers-online)).
 
