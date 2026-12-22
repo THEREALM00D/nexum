@@ -633,6 +633,23 @@ const api = {
       ipcRenderer.invoke("armareforgermods:readSettings", serverId),
     writeSettings: (serverId: string, settings: Record<string, unknown>) =>
       ipcRenderer.invoke("armareforgermods:writeSettings", serverId, settings),
+    listFiles: (serverId: string) =>
+      ipcRenderer.invoke("armareforgermods:listFiles", serverId),
+    readFile: (serverId: string, path: string) =>
+      ipcRenderer.invoke("armareforgermods:readFile", serverId, path),
+    writeFile: (
+      serverId: string,
+      path: string,
+      text: string,
+      openedText: string,
+    ) =>
+      ipcRenderer.invoke(
+        "armareforgermods:writeFile",
+        serverId,
+        path,
+        text,
+        openedText,
+      ),
   },
   // Changer de PC : export / import des réglages et d'un serveur
   transfer: {

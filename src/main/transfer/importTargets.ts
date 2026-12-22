@@ -1,9 +1,10 @@
-import { existsSync, readdirSync } from "fs";
+import { existsSync } from "fs";
 import { basename, join, relative, resolve } from "path";
 import type { GameType, ServerConfig } from "../../shared/types";
 import type { IpcContext } from "../ipc/context";
 import { getGameSavePath } from "../games/registry";
 import { getGameTransferFiles } from "../games/transferFiles";
+import { transferFolderFiles } from "../games/transferFolder";
 import { CONFIG_DIR } from "./serverArchive";
 
 // Chemins Windows : insensibles à la casse, séparateurs et `\` final normalisés
@@ -67,7 +68,7 @@ export function existingConfigFiles(
         !existsSync(file.path)
       )
         return false;
-      return !file.isDirectory || readdirSync(file.path).length > 0;
+      return !file.isDirectory || transferFolderFiles(file).length > 0;
     })
     .map((file) =>
       file.isDirectory ? relative(serverPath, file.path) : basename(file.path),

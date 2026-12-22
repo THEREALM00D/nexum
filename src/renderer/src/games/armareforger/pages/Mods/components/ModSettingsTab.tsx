@@ -63,7 +63,9 @@ export default function ModSettingsTab() {
         </Button>
         {/* Dans la barre : l'éditeur ne bouge pas à chaque frappe. */}
         <Box sx={{ flex: "1 1 240px" }}>
-          <ModSettingsErrorText parsed={settings.parsed} />
+          <ModSettingsErrorText
+            error={"error" in settings.parsed ? settings.parsed : null}
+          />
         </Box>
         <Stack direction="row" sx={{ gap: 1 }}>
           {settings.dirty && (

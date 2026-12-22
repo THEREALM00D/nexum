@@ -199,6 +199,15 @@ export const APP_ERRORS_EN: Record<AppErrorCode, string> = {
   ARMA_REFORGER_MODS_CLEAN_FAILED: "Couldn't delete {{path}} ({{detail}}).",
   ARMA_REFORGER_MOD_SETTINGS_INVALID:
     "Invalid mod settings: a JSON object is expected. Nothing was written.",
+  ARMA_REFORGER_MOD_FILE_NOT_FOUND:
+    "{{path}} is no longer in the server's profile folder. Refresh the list.",
+  ARMA_REFORGER_MOD_FILE_CHANGED:
+    "The file changed since you opened it: nothing was written. Copy your changes, then close it and open it again.",
+  ARMA_REFORGER_MOD_FILE_INVALID:
+    "Invalid JSON, nothing was written: {{detail}}",
+  ARMA_REFORGER_MOD_FILE_LOCKED:
+    "Stop the server before saving: a mod can rewrite its file while the server runs.",
+  ARMA_REFORGER_MOD_FILE_FAILED: "Can't read or write {{path}} ({{detail}}).",
   TRANSFER_FILE_INVALID:
     "This file isn't a valid Nexum export, or it has been edited.",
   TRANSFER_FILE_TOO_NEW:

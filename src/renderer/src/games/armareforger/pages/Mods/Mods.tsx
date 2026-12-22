@@ -12,14 +12,15 @@ import ModsNotices from "./components/ModsNotices";
 import ModListTab from "./components/ModListTab";
 import ModBrowser from "./components/ModBrowser";
 import ModSettingsTab from "./components/ModSettingsTab";
+import ModFilesTab from "./components/ModFilesTab";
 
-type ModsTab = "list" | "browse" | "settings";
+type ModsTab = "list" | "browse" | "settings" | "files";
 
 /**
  * Mods du Workshop du serveur : `game.mods` de config.json (plus les mods
  * désactivés, gardés par Nexum), téléchargés et mis à jour par le serveur
- * lui-même à chaque démarrage, recherche du Workshop (onglet Parcourir) et
- * réglages des mods (`missionHeader`).
+ * lui-même à chaque démarrage, recherche du Workshop (onglet Parcourir),
+ * réglages des mods (`missionHeader`) et fichiers que les mods créent.
  */
 export default function ArmaReforgerMods() {
   const { t } = useTranslation();
@@ -41,8 +42,8 @@ export default function ArmaReforgerMods() {
         subtitle={t("armaReforgerMods.subtitle")}
       />
 
-      {/* Réglages des mods a sa propre aide. */}
-      {tab !== "settings" && (
+      {/* Les deux onglets de réglages ont leur propre aide. */}
+      {tab !== "settings" && tab !== "files" && (
         <DismissibleHint
           storageKey="armaReforgerMods.hintHidden"
           text={t("armaReforgerMods.hint")}
@@ -52,7 +53,8 @@ export default function ArmaReforgerMods() {
       )}
 
       <ModsNotices
-        running={!isStopped(state.status)}
+        // Les fichiers des mods, eux, ne changent que serveur arrêté.
+        running={!isStopped(state.status) && tab !== "files"}
         workshopIncomplete={mods.data?.workshopIncomplete === true}
         missingScenario={mods.data?.missingScenario ?? null}
         disabled={mods.busy}
@@ -81,6 +83,7 @@ export default function ArmaReforgerMods() {
         />
         <Tab value="browse" label={t("armaReforgerMods.tabs.browse")} />
         <Tab value="settings" label={t("armaReforgerMods.tabs.settings")} />
+        <Tab value="files" label={t("armaReforgerMods.tabs.files")} />
       </Tabs>
 
       {tab === "list" && <ModListTab mods={mods} />}
@@ -92,6 +95,7 @@ export default function ArmaReforgerMods() {
           onAdd={(id) => void mods.add(id)}
         />
       )}
+      {tab === "files" && <ModFilesTab />}
       {settingsOpened && (
         <Box sx={tab === "settings" ? undefined : { display: "none" }}>
           <ModSettingsTab />

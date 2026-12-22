@@ -16,6 +16,7 @@ import {
   parseGameTransferMods,
   restoreGameTransferMods,
 } from "../games/transferFiles";
+import { transferFolderFiles } from "../games/transferFolder";
 import { AppError } from "../utils/appError";
 import { CONFIG_DIR, MANIFEST, WORLD_DIR } from "./serverArchive";
 import { existingConfigFiles, runningServerUsing } from "./importTargets";
@@ -147,7 +148,11 @@ export function importServerArchive(
     // Avant le monde : le dossier des mondes d'Enshrouded se lit dans son JSON.
     for (const file of getGameTransferFiles(gameType, serverPath, config)) {
       const source = join(extractDir, CONFIG_DIR, file.key);
-      if (existsSync(source)) copyWithBackup(source, file.path);
+      if (!existsSync(source)) continue;
+      if (!file.isDirectory) copyWithBackup(source, file.path);
+      else
+        for (const path of transferFolderFiles(file, source))
+          copyWithBackup(join(source, path), join(file.path, path));
     }
     const savePath = getGameSavePath(gameType, serverPath, config);
     world = copyWorld(extractDir, savePath, choice.replaceWorld);

@@ -24,6 +24,7 @@ export default {
       list: "Server list",
       browse: "Browse the Workshop",
       settings: "Mod settings",
+      files: "Mod files",
     },
     settings: {
       notice:
@@ -56,6 +57,25 @@ export default {
         noHeader:
           "This config.json has no missionHeader block: there are no mod settings to take from it.",
       },
+    },
+    files: {
+      hint: "Some mods keep their settings in their own file, in the server's profile\\profile folder. Nexum lists the JSON files it contains, except game saves. Stop the server to change them.",
+      hintShow: "Reminder: where these files come from",
+      hintHide: "Hide the reminder",
+      empty:
+        "No settings file yet. Mods that use one usually create it the first time the server starts with them.",
+      search: "Search a file…",
+      noMatch: "No file matches this search.",
+      refresh: "Refresh the list",
+      openFolder: "Open the folder",
+      edit: "Edit",
+      format: "Format",
+      formatHint: "One setting per line. The values don't change.",
+      locked:
+        "The server is running: you can read this file, but not save it. A mod can rewrite its file while the server runs. Stop the server to make changes.",
+      close: "Close",
+      save: "Save",
+      saved: "{{name}} saved",
     },
     list: {
       empty: "No mod. Add a mod with its ID or link, or from the Browse tab.",

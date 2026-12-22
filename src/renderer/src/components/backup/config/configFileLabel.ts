@@ -8,17 +8,16 @@ const LIST_FILES: Record<string, string> = {
   "bannedlist.txt": "configBackup.files.bannedlist",
   "permittedlist.txt": "configBackup.files.permittedlist",
 };
-const MOD_CONFIG_PREFIX = "BepInEx-config/";
+// Valheim et Arma Reforger.
+const MOD_CONFIG_PREFIXES = ["BepInEx-config/", "mod-files/"];
 
 /** Nom affiché d'un fichier d'une copie de config. */
 export function configFileLabel(t: TFunction, file: string): string {
   const listKey = LIST_FILES[file];
   if (listKey) return t(listKey);
+  const prefix = MOD_CONFIG_PREFIXES.find((start) => file.startsWith(start));
+  if (!prefix) return file;
   // `configBackup:files` renvoie le dossier lui-même (`BepInEx-config/`).
-  if (file === MOD_CONFIG_PREFIX) return t("configBackup.files.modsFolder");
-  if (file.startsWith(MOD_CONFIG_PREFIX))
-    return t("configBackup.files.modConfig", {
-      file: file.slice(MOD_CONFIG_PREFIX.length),
-    });
-  return file;
+  if (file === prefix) return t("configBackup.files.modsFolder");
+  return t("configBackup.files.modConfig", { file: file.slice(prefix.length) });
 }

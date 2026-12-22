@@ -150,15 +150,15 @@ Bouton **Supprimer** sur chaque sauvegarde — confirmation requise. Une sauvega
 
 L'onglet **Configuration** de la page Sauvegardes (tous les jeux) garde des copies des fichiers de config du jeu, à part du monde :
 
-| Jeu                    | Fichiers                                                    |
-| ---------------------- | ----------------------------------------------------------- |
-| Palworld               | `PalWorldSettings.ini`, `GameUserSettings.ini`              |
-| ARK                    | `GameUserSettings.ini`, `Game.ini`                          |
-| Astroneer              | `AstroServerSettings.ini`, `Engine.ini`                     |
-| RuneScape: Dragonwilds | `DedicatedServer.ini`                                       |
-| Enshrouded             | `enshrouded_server.json`                                    |
-| Arma Reforger          | `config.json`                                               |
-| Valheim                | listes admin, bannis et autorisés, dossier `BepInEx/config` |
+| Jeu                    | Fichiers                                                                  |
+| ---------------------- | ------------------------------------------------------------------------- |
+| Palworld               | `PalWorldSettings.ini`, `GameUserSettings.ini`                            |
+| ARK                    | `GameUserSettings.ini`, `Game.ini`                                        |
+| Astroneer              | `AstroServerSettings.ini`, `Engine.ini`                                   |
+| RuneScape: Dragonwilds | `DedicatedServer.ini`                                                     |
+| Enshrouded             | `enshrouded_server.json`                                                  |
+| Arma Reforger          | `config.json`, [fichiers des mods](arma-reforger.fr.md#fichiers-des-mods) |
+| Valheim                | listes admin, bannis et autorisés, dossier `BepInEx/config`               |
 
 Une copie n'est faite que si un fichier a changé depuis la dernière : les copies restent petites et chacune correspond à un vrai changement. Activé par défaut :
 

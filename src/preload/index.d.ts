@@ -38,6 +38,7 @@ import type {
   ArmaReforgerConfigView,
   ArmaReforgerModScenarioOption,
   ArmaReforgerModsState,
+  ArmaReforgerModFiles,
   ArmaReforgerModSettings,
   ArmaReforgerModSettingsFile,
   ArmaReforgerModSearchParams,
@@ -550,6 +551,16 @@ interface API {
     writeSettings: (
       serverId: string,
       settings: ArmaReforgerModSettings,
+    ) => Promise<{ success: boolean; error?: string }>;
+    /** Fichiers de réglages créés par les mods dans le profil du serveur. */
+    listFiles: (serverId: string) => Promise<ArmaReforgerModFiles>;
+    readFile: (serverId: string, path: string) => Promise<string>;
+    /** Serveur arrêté seulement ; `openedText` : texte lu à l'ouverture. */
+    writeFile: (
+      serverId: string,
+      path: string,
+      text: string,
+      openedText: string,
     ) => Promise<{ success: boolean; error?: string }>;
   };
   arkconfig: {

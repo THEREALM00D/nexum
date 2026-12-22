@@ -44,6 +44,12 @@ export default {
     clearSearch: "Clear search",
     unsavedChanges_one: "{{count}} unsaved change",
     unsavedChanges_other: "{{count}} unsaved changes",
+    unsavedDialog: {
+      title: "Unsaved changes",
+      message: "You changed {{name}} without saving. Close anyway?",
+      keepEditing: "Keep editing",
+      discard: "Discard changes",
+    },
     minimize: "Minimize",
     maximize: "Maximize",
     restore: "Restore",

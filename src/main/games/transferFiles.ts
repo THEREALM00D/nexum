@@ -8,6 +8,7 @@ import {
 import { INI_REL_PATH as DW_INI } from "./dragonwilds/dedicatedServerIni";
 import { SERVER_JSON } from "./enshrouded/serverJson";
 import { CONFIG_JSON as ARMA_REFORGER_JSON } from "./armareforger/configJson";
+import { isModFilePath, modFilesDir } from "./armareforger/mods/modFiles";
 import {
   GAME_INI_REL_PATH,
   GAME_USER_SETTINGS_REL_PATH,
@@ -30,6 +31,12 @@ export interface TransferFile {
   key: string;
   path: string;
   isDirectory?: boolean;
+  /**
+   * Dossier : ce qui est pris (défaut : tout), chemin relatif avec « / »,
+   * sous-dossiers compris. Vaut pour les copies de config, l'export et
+   * l'import (un ZIP n'écrit rien d'autre dans ce dossier).
+   */
+  accepts?: (relativePath: string, isDirectory: boolean) => boolean;
 }
 
 interface GameTransfer {
@@ -121,6 +128,14 @@ const GAME_TRANSFERS: Record<GameType, GameTransfer> = {
   armareforger: {
     configFiles: (serverPath) => [
       file(ARMA_REFORGER_JSON, join(serverPath, ARMA_REFORGER_JSON)),
+      // Réglages des mods (les mods sont retéléchargés par le serveur). Le
+      // dossier contient aussi la partie et des Go de télémétrie : filtré.
+      {
+        key: "mod-files",
+        path: modFilesDir(serverPath),
+        isDirectory: true,
+        accepts: isModFilePath,
+      },
     ],
   },
 };

@@ -1,23 +1,23 @@
 import { Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
-import type { ParsedModSettings } from "../utils/modSettingsJson";
+import type { ModSettingsError } from "../utils/modSettingsJson";
 
 /** Erreur du JSON saisi, avec la ligne à corriger ; rien s'il est valide. */
 export default function ModSettingsErrorText({
-  parsed,
+  error,
 }: {
-  parsed: ParsedModSettings;
+  error: ModSettingsError | null;
 }) {
   const { t } = useTranslation();
   let message = "";
-  if ("error" in parsed) {
+  if (error) {
     const key =
-      parsed.error === "syntax" && parsed.line === null
+      error.error === "syntax" && error.line === null
         ? "syntaxUnknownLine"
-        : parsed.error;
+        : error.error;
     message = t(`armaReforgerMods.settings.errors.${key}`, {
-      line: parsed.line,
-      key: parsed.key,
+      line: error.line,
+      key: error.key,
     });
   }
   // Région toujours présente : sinon l'apparition de l'erreur n'est pas lue.

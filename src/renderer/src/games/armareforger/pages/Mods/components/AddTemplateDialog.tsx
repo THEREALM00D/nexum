@@ -62,7 +62,7 @@ export default function AddTemplateDialog({ open, onClose, onAdd }: Props) {
           slotProps={{ htmlInput: { spellCheck: false } }}
           sx={{ mt: 1, "& textarea": { typography: "code" } }}
         />
-        <ModSettingsErrorText parsed={parsed} />
+        <ModSettingsErrorText error={"error" in parsed ? parsed : null} />
       </DialogContent>
       <DialogActions>
         <Button onClick={close}>{t("common.cancel")}</Button>

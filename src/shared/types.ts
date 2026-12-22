@@ -768,6 +768,11 @@ export type AppErrorCode =
   | "ARMA_REFORGER_MODS_DEPENDENCIES_UNKNOWN"
   | "ARMA_REFORGER_MODS_CLEAN_FAILED"
   | "ARMA_REFORGER_MOD_SETTINGS_INVALID"
+  | "ARMA_REFORGER_MOD_FILE_NOT_FOUND"
+  | "ARMA_REFORGER_MOD_FILE_CHANGED"
+  | "ARMA_REFORGER_MOD_FILE_INVALID"
+  | "ARMA_REFORGER_MOD_FILE_LOCKED"
+  | "ARMA_REFORGER_MOD_FILE_FAILED"
   | "ARMA_REFORGER_RCON_INVALID"
   | "ARMA_REFORGER_RCON_SERVER_RUNNING"
   // Changer de PC
@@ -1405,6 +1410,20 @@ export interface ArmaReforgerModSettingsFile {
   settings: ArmaReforgerModSettings;
   /** config.json tel quel : une clé en double ne se voit que dans le texte. */
   fileText: string;
+}
+
+/** Fichier de réglages créé par un mod dans le profil du serveur. */
+export interface ArmaReforgerModFile {
+  /** Chemin dans le dossier, avec « / ». */
+  path: string;
+  size: number;
+  mtime: number;
+}
+
+export interface ArmaReforgerModFiles {
+  /** Dossier parcouru (`profile\profile`), vide sans dossier de serveur. */
+  folder: string;
+  files: ArmaReforgerModFile[];
 }
 
 export interface ArmaReforgerModsState {
