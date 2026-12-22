@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useUnsavedChanges } from "../../../../../context/UnsavedChangesContext";
 import { useTranslation } from "react-i18next";
 import { useNotification } from "../../../../../context/NotificationContext";
 import { errorMessage } from "../../../../../utils/appErrorMessage";
@@ -37,13 +38,22 @@ export function useValheimConfig() {
   const { t } = useTranslation();
   const { notify } = useNotification();
   const [config, setConfig] = useState<ValheimLaunchConfig>(DEFAULT_CONFIG);
+  // Dernière config lue ou enregistrée : quitter la page avec une autre
+  // valeur demande confirmation.
+  const [savedConfig, setSavedConfig] =
+    useState<ValheimLaunchConfig>(DEFAULT_CONFIG);
   const [loading, setLoading] = useState(true);
   const [saved, setSaved] = useState(false);
+  useUnsavedChanges(JSON.stringify(config) !== JSON.stringify(savedConfig));
 
   useEffect(() => {
     window.api.valheim
       .getConfig()
-      .then((savedConfig) => setConfig({ ...DEFAULT_CONFIG, ...savedConfig }))
+      .then((stored) => {
+        const loaded = { ...DEFAULT_CONFIG, ...stored };
+        setConfig(loaded);
+        setSavedConfig(loaded);
+      })
       .catch((error) =>
         notify(
           t("valheimConfig.loadFailed", { error: errorMessage(t, error) }),
@@ -65,6 +75,7 @@ export function useValheimConfig() {
     }
     try {
       await window.api.valheim.setConfig(config);
+      setSavedConfig(config);
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
     } catch (error) {

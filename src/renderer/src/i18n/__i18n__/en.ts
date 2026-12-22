@@ -47,6 +47,7 @@ export default {
     unsavedDialog: {
       title: "Unsaved changes",
       message: "You changed {{name}} without saving. Close anyway?",
+      leaveMessage: "This page has unsaved changes. Leave anyway?",
       keepEditing: "Keep editing",
       discard: "Discard changes",
     },

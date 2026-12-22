@@ -1,9 +1,13 @@
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { ThemeProvider, CssBaseline, Box } from "@mui/material";
 import { COMPACT_MEDIA, CONTENT_MAX_WIDTH, darkTheme } from "./theme";
 import { ServerProvider, useServer } from "./context/ServerContext";
 import { NotificationProvider } from "./context/NotificationContext";
 import { NavigationContext } from "./context/NavigationContext";
+import {
+  UnsavedChangesProvider,
+  useConfirmLeave,
+} from "./context/UnsavedChangesContext";
 import Install from "./pages/Install/Install";
 import Servers from "./pages/Servers/Servers";
 import Settings from "./pages/Settings/Settings";
@@ -38,11 +42,17 @@ const FULL_WIDTH_PAGES: Page[] = ["logs"];
 function AppShell() {
   const [page, setPage] = useState<Page>("dashboard");
   const { state } = useServer();
-  useServerNotices({
-    openInstallPage: () => setPage("install"),
-    openModsPage: () => setPage("mods"),
-    openLogsPage: () => setPage("logs"),
-  });
+  const confirmLeave = useConfirmLeave();
+  // Changement de page demandé par l'utilisateur : confirmé s'il y a une
+  // saisie en cours. Les notifications confirment elles-mêmes, avant de
+  // changer de serveur (`useServerNotices`).
+  const navigate = useCallback(
+    async (next: Page) => {
+      if (next !== page && (await confirmLeave())) setPage(next);
+    },
+    [page, confirmLeave],
+  );
+  useServerNotices(page, setPage);
 
   // Premier lancement (aucun serveur) : l'assistant plutôt qu'une app vide.
   // Layout effect : décidé avant l'affichage, le dashboard ne clignote pas.
@@ -69,7 +79,7 @@ function AppShell() {
     if (page === "setup")
       return <SetupWizard onFinish={() => setPage("dashboard")} />;
     if (page === "servers")
-      return <Servers onOpenSetup={() => setPage("setup")} />;
+      return <Servers onOpenSetup={() => navigate("setup")} />;
     const Component = getGamePlugin(gameType)?.pages[page];
     return Component ? <Component /> : null;
   };
@@ -93,7 +103,7 @@ function AppShell() {
     >
       <Titlebar page={page} />
       <Box sx={{ display: "flex", flex: 1, overflow: "hidden" }}>
-        <Sidebar currentPage={page} onNavigate={setPage} />
+        <Sidebar currentPage={page} onNavigate={navigate} />
         <Box
           component="main"
           // Pas de marge basse ici : elle se placerait sous le wrapper
@@ -143,7 +153,7 @@ function AppShell() {
             }}
           >
             {/* Serveurs pas encore lus : on ne sait pas quel jeu afficher */}
-            <NavigationContext.Provider value={setPage}>
+            <NavigationContext.Provider value={navigate}>
               {state.loaded ? renderPage() : <PageSkeleton />}
             </NavigationContext.Provider>
           </Box>
@@ -159,7 +169,9 @@ export default function App() {
       <CssBaseline />
       <NotificationProvider>
         <ServerProvider>
-          <AppShell />
+          <UnsavedChangesProvider>
+            <AppShell />
+          </UnsavedChangesProvider>
         </ServerProvider>
       </NotificationProvider>
     </ThemeProvider>

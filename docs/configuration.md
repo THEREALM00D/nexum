@@ -12,6 +12,8 @@ Each game has its own **Configuration** page. This page covers **Palworld**: a g
 - **Arma Reforger**: see [its page](arma-reforger.md)
 - **Launch arguments**: every game, see [below](#launch-arguments)
 
+If you leave a page with unsaved changes (sidebar, another server, a notification button, a wizard step), Nexum asks first: **Keep editing** stays on the page with your changes, **Discard changes** leaves without saving. This applies to every configuration page, the schedule, the launch arguments and the mod file editors.
+
 ## Source file
 
 ```

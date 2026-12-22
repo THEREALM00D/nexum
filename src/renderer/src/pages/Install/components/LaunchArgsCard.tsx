@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useUnsavedChanges } from "../../../context/UnsavedChangesContext";
 import { Button, Paper, Stack } from "@mui/material";
 import SaveIcon from "@mui/icons-material/Save";
 import { useTranslation } from "react-i18next";
@@ -34,6 +35,7 @@ export default function LaunchArgsCard({
   }
 
   const dirty = JSON.stringify(draft) !== JSON.stringify(launchArgs);
+  useUnsavedChanges(dirty);
   const invalid = hasLaunchArgumentErrors("palworld", draft.launchArguments);
 
   const save = async () => {

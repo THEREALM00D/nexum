@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNotification } from "../../../../../context/NotificationContext";
+import { useUnsavedChanges } from "../../../../../context/UnsavedChangesContext";
 
 interface ListState {
   value: string;
+  /** Texte lu ou enregistré en dernier. */
+  stored: string;
   saved: boolean;
 }
 
@@ -13,12 +16,20 @@ function useList(
 ) {
   const { t } = useTranslation();
   const { notify } = useNotification();
-  const [state, setState] = useState<ListState>({ value: "", saved: false });
+  const [state, setState] = useState<ListState>({
+    value: "",
+    stored: "",
+    saved: false,
+  });
   const [loading, setLoading] = useState(true);
+  useUnsavedChanges(state.value !== state.stored);
 
   useEffect(() => {
     getter()
-      .then((list) => setState({ value: list.join("\n"), saved: false }))
+      .then((list) => {
+        const value = list.join("\n");
+        setState({ value, stored: value, saved: false });
+      })
       .catch(() =>
         notify(t("valheimConfig.administration.loadFailed"), "error"),
       )
@@ -27,18 +38,27 @@ function useList(
   }, []);
 
   const handleChange = (value: string) => {
-    setState({ value, saved: false });
+    setState((previous) => ({ ...previous, value, saved: false }));
   };
 
   const handleSave = async () => {
-    const list = state.value
+    const sent = state.value;
+    const list = sent
       .split(/\r?\n/)
-      .map((l) => l.trim())
+      .map((line) => line.trim())
       .filter(Boolean);
     try {
       await setter(list);
-      setState((prev) => ({ ...prev, saved: true }));
-      setTimeout(() => setState((prev) => ({ ...prev, saved: false })), 2000);
+      setState((previous) => ({
+        ...previous,
+        // Texte envoyé, pas celui tapé pendant l'enregistrement
+        stored: sent,
+        saved: true,
+      }));
+      setTimeout(
+        () => setState((previous) => ({ ...previous, saved: false })),
+        2000,
+      );
     } catch {
       notify(t("valheimConfig.administration.saveFailed"), "error");
     }

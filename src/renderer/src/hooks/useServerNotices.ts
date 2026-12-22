@@ -1,7 +1,9 @@
 import { useEffect, useRef } from "react";
+import type { Page } from "../App";
 import { useTranslation } from "react-i18next";
 import { useServer } from "../context/ServerContext";
 import { useNotification } from "../context/NotificationContext";
+import { useConfirmLeave } from "../context/UnsavedChangesContext";
 import { serverService } from "../services/serverService";
 import { appErrorMessage } from "../utils/appErrorMessage";
 
@@ -15,32 +17,56 @@ import { appErrorMessage } from "../utils/appErrorMessage";
  *   bouton vers la page Mods ;
  * - relance après un plantage abandonnée (`crashRestart.ts`), démarrage
  *   auto ou relance qui échoue (`serverAlerts.ts`) → bouton vers la page Logs.
- * Le bouton sélectionne d'abord le serveur concerné.
+ * Le bouton sélectionne d'abord le serveur concerné, après confirmation s'il
+ * y a une saisie en cours : il passe au-dessus d'une fenêtre ouverte (éditeur
+ * d'un fichier de mod), et sans elle la saisie était perdue sans un mot. Déjà
+ * sur ce serveur et cette page : rien à quitter, donc ni question ni action.
  */
-export function useServerNotices(pages: {
-  openInstallPage: () => void;
-  openModsPage: () => void;
-  openLogsPage: () => void;
-}): void {
+export function useServerNotices(
+  page: Page,
+  openPage: (page: Page) => void,
+): void {
   const { t } = useTranslation();
   const { state, switchActive } = useServer();
   const { notify } = useNotification();
+  const confirmLeave = useConfirmLeave();
 
   // Valeurs lues au moment de l'événement, sans réabonner les écouteurs
-  const latest = useRef({ state, switchActive, pages, notify, t });
-  latest.current = { state, switchActive, pages, notify, t };
+  const latest = useRef({
+    state,
+    switchActive,
+    confirmLeave,
+    page,
+    openPage,
+    notify,
+    t,
+  });
+  latest.current = {
+    state,
+    switchActive,
+    confirmLeave,
+    page,
+    openPage,
+    notify,
+    t,
+  };
 
   useEffect(() => {
     const serverName = (id: string) =>
-      latest.current.state.servers.find((s) => s.id === id)?.name ?? "";
-    const goTo = async (id: string, open: () => void) => {
-      const { state, switchActive } = latest.current;
-      if (state.activeServerId !== id) await switchActive(id);
-      open();
+      latest.current.state.servers.find((server) => server.id === id)?.name ??
+      "";
+    const goTo = async (id: string, target: Page) => {
+      const { state, switchActive, confirmLeave, page, openPage } =
+        latest.current;
+      const otherServer = state.activeServerId !== id;
+      if (!otherServer && page === target) return;
+      if (!(await confirmLeave())) return;
+      if (otherServer) await switchActive(id);
+      openPage(target);
     };
 
     const stopGame = serverService.onGameUpdateAvailable((notice) => {
-      const { notify, t, pages } = latest.current;
+      const { notify, t } = latest.current;
       const params = {
         name: serverName(notice.serverId),
         build: notice.latestBuild,
@@ -51,12 +77,12 @@ export function useServerNotices(pages: {
       }
       notify(t("gameUpdate.available", params), "warning", {
         label: t("gameUpdate.update"),
-        onClick: () => goTo(notice.serverId, pages.openInstallPage),
+        onClick: () => goTo(notice.serverId, "install"),
       });
     });
 
     const stopMods = serverService.onModUpdatesAvailable((notice) => {
-      const { notify, t, pages } = latest.current;
+      const { notify, t } = latest.current;
       const name = serverName(notice.serverId);
       const message = [
         notice.updates > 0 &&
@@ -68,12 +94,12 @@ export function useServerNotices(pages: {
         .join(" ");
       notify(message, "warning", {
         label: t("modUpdate.open"),
-        onClick: () => goTo(notice.serverId, pages.openModsPage),
+        onClick: () => goTo(notice.serverId, "mods"),
       });
     });
 
     const stopCrash = serverService.onAutoRestartGaveUp((notice) => {
-      const { notify, t, pages } = latest.current;
+      const { notify, t } = latest.current;
       const params = {
         name: serverName(notice.serverId),
         crashes: notice.crashes,
@@ -81,12 +107,12 @@ export function useServerNotices(pages: {
       };
       notify(t("autoRestart.gaveUp", params), "error", {
         label: t("autoRestart.viewLogs"),
-        onClick: () => goTo(notice.serverId, pages.openLogsPage),
+        onClick: () => goTo(notice.serverId, "logs"),
       });
     });
 
     const stopStartFailed = serverService.onAutoStartFailed((notice) => {
-      const { notify, t, pages } = latest.current;
+      const { notify, t } = latest.current;
       const params = {
         name: serverName(notice.serverId),
         error: appErrorMessage(t, notice.error),
@@ -100,7 +126,7 @@ export function useServerNotices(pages: {
         "error",
         {
           label: t("autoRestart.viewLogs"),
-          onClick: () => goTo(notice.serverId, pages.openLogsPage),
+          onClick: () => goTo(notice.serverId, "logs"),
         },
       );
     });

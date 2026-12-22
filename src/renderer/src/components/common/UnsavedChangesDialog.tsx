@@ -10,17 +10,21 @@ import { useTranslation } from "react-i18next";
 
 interface Props {
   open: boolean;
-  /** Ce qui a été modifié (nom du fichier). */
-  name: string;
-  saveLabel: string;
+  /** Ce qui a été modifié (nom du fichier). Sans : la page en cours. */
+  name?: string;
+  saveLabel?: string;
   /** Enregistrement en cours, ou impossible (contenu invalide). */
-  saveDisabled: boolean;
+  saveDisabled?: boolean;
   onKeepEditing: () => void;
   onDiscard: () => void;
-  onSave: () => void;
+  /** Sans : pas de bouton Enregistrer (changement de page, `UnsavedChangesContext`). */
+  onSave?: () => void;
 }
 
-/** Confirmation avant de fermer un éditeur de fichier en perdant une saisie. */
+/**
+ * Confirmation avant de perdre une saisie : fermer un éditeur de fichier, ou
+ * quitter une page (`context/UnsavedChangesContext.tsx`).
+ */
 export default function UnsavedChangesDialog({
   open,
   name,
@@ -36,7 +40,9 @@ export default function UnsavedChangesDialog({
       <DialogTitle>{t("common.unsavedDialog.title")}</DialogTitle>
       <DialogContent>
         <DialogContentText>
-          {t("common.unsavedDialog.message", { name })}
+          {name === undefined
+            ? t("common.unsavedDialog.leaveMessage")
+            : t("common.unsavedDialog.message", { name })}
         </DialogContentText>
       </DialogContent>
       <DialogActions>
@@ -46,9 +52,11 @@ export default function UnsavedChangesDialog({
         <Button color="error" onClick={onDiscard}>
           {t("common.unsavedDialog.discard")}
         </Button>
-        <Button variant="contained" disabled={saveDisabled} onClick={onSave}>
-          {saveLabel}
-        </Button>
+        {onSave && (
+          <Button variant="contained" disabled={saveDisabled} onClick={onSave}>
+            {saveLabel}
+          </Button>
+        )}
       </DialogActions>
     </Dialog>
   );
