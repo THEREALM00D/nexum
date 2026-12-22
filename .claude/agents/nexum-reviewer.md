@@ -46,6 +46,7 @@ Logique fausse, cas limite oublié (serveur arrêté / en cours de démarrage / 
 - **Doc utilisateur** : feature ou changement visible → `docs/*.md` **et** `docs/*.fr.md` mis à jour pareil ; README si démarrage rapide / liste des pages / stack changent.
 - **Confidentialité** : nouvel appel réseau de l'app → `docs/code-signing.md` + `.fr.md`.
 - **CLAUDE.md** : décision ou piège non évident → noté dans le `CLAUDE.md` du domaine ; rien de devenu faux laissé en place.
+- **Nouveau jeu** (`GameType` étendu) : sans ligne « Données écrites » dans `src/main/games/<jeu>/CLAUDE.md`, ou avec des `extraFolders` de `GAME_SAVES` qui ne la suivent pas → 🔴 (règle de `src/main/games/CLAUDE.md` : sinon les sauvegardes oublient des données de la partie).
 - **PR** (si cible PR) : titre Conventional Commits avec le bon type (`fix`/`feat` seulement pour un changement visible dans l'app ; outillage, CI, doc → `chore`/`docs`/`ci`/`refactor`) ; `Closes #N` ; Summary + Test plan ; tout en anglais ; rien de public qui compare Nexum à une autre app, cite une inspiration ou un pseudo de testeur ; pas de mention de `BACKLOG.md`.
 
 ### Hors sujet

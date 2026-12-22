@@ -9,3 +9,4 @@
 - UI data-driven : `games/astroneer/pages/Config/fields.ts` + `components/config/ConfigPage` (pas de presets). IPC `astroconfig:read` / `astroconfig:write`.
 - Lancement : `astroneerConfig: { launchArguments }` (`AstroneerLaunchConfig`) (quasi aucun argument CLI, tout est dans les INI). Champ `launchArguments` (JSON) ajouté par `astroconfig:read` / `write` à la vue de la page Config.
 - Sauvegardes : `{serverPath}/Astro/Saved/SaveGames/`. Pas de page Mods ni Joueurs.
+- **Données écrites** (inventaire `written-files.mjs`, vrai serveur sans mod) : monde `Astro/Saved/SaveGames/*.savegame` ; config emportée `AstroServerSettings.ini` et `Engine.ini`, pas le reste de `Astro/Saved/Config/WindowsServer/` (non géré par Nexum) ; ignorés : `Astro/Saved/EXITREQUEST` (fichier de contrôle du serveur), `Astro/Saved/Config/CrashReportClient`. Aucun dossier supplémentaire.

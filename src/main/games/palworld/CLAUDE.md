@@ -35,4 +35,6 @@ Sans API REST activée : arrêt et redémarrage planifié en `taskkill` sans sau
 
 Sauvegardes : `{serverPath}/Pal/Saved/SaveGames/`.
 
+**Données écrites** (inventaire `written-files.mjs`, vrai serveur sans mod) : monde `Pal/Saved/SaveGames/0/<GUID>/` ; config emportée `PalWorldSettings.ini` et `GameUserSettings.ini` ; non emportés : le reste de `Pal/Saved/Config/WindowsServer/` et `Mods/PalModSettings.ini` (créé par le serveur, mods désactivés : Nexum ne gère pas les mods de Palworld) ; ignorés : `Pal/Binaries/Win64/logs` (journaux de Steam), `Pal/Saved/Config/CrashReportClient`. Aucun dossier supplémentaire. ⚠️ Non vérifié avec des mods qui gardent des données.
+
 ⚠️ Le monde chargé est choisi par `DedicatedServerName` (GUID du dossier `SaveGames/0/<GUID>`) dans `Pal/Saved/Config/WindowsServer/GameUserSettings.ini` : sans ce fichier, le serveur crée un monde neuf. D'où sa présence dans `GAME_TRANSFERS` (`src/main/games/transferFiles.ts`). Pas encore vérifié sur un vrai serveur.
