@@ -12,6 +12,8 @@ Chaque jeu a sa propre page **Configuration**. Cette page concerne **Palworld** 
 - **Arma Reforger** : voir [sa page](arma-reforger.fr.md)
 - **Arguments de lancement** : tous les jeux, voir [plus bas](#arguments-de-lancement)
 
+Si vous quittez une page avec des modifications non enregistrées (menu, autre serveur, bouton d'une notification, étape de l'assistant), Nexum demande d'abord : **Continuer l'édition** reste sur la page avec vos modifications, **Quitter sans enregistrer** part sans enregistrer. Cela vaut pour toutes les pages de configuration, la planification, les arguments de lancement et les éditeurs de fichiers de mods.
+
 ## Fichier source
 
 ```

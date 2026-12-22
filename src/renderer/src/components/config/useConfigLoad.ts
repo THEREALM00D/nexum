@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useServer } from "../../context/ServerContext";
 import { useNotification } from "../../context/NotificationContext";
+import { useUnsavedChanges } from "../../context/UnsavedChangesContext";
 import type { ConfigSettings } from "./types";
 
 export const isStopped = (status: string) =>
@@ -14,7 +15,9 @@ export const isStopped = (status: string) =>
  * l'utilisateur a une saisie en cours (`markDirty`). Aussi utilisé hors de
  * ConfigPage (page Config d'Enshrouded, réglages typés). `failed` : la
  * dernière lecture a échoué (formulaire vide, à ne pas enregistrer).
- * `markDirty` / `markClean` sont stables (utilisables dans un effet).
+ * `markDirty` / `markClean` sont stables (utilisables dans un effet). Une
+ * saisie en cours est aussi déclarée à `useUnsavedChanges` : quitter la page
+ * demande confirmation (toutes les pages et onglets bâtis sur ce hook).
  * `reloadKey` : relecture (sans saisie en cours) quand cette valeur change,
  * par exemple après l'enregistrement d'un autre onglet du même fichier.
  */
@@ -30,6 +33,7 @@ export function useConfigLoad<T = ConfigSettings>(
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const dirty = useRef(false);
+  useUnsavedChanges(() => dirty.current);
   const previousStatus = useRef(state.status);
 
   const load = () =>

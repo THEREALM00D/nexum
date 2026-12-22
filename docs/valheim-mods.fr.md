@@ -88,6 +88,6 @@ Liste les fichiers `.cfg` générés par les mods dans `BepInEx/config/` (un mod
 - L'éditeur affiche chaque paramètre avec le bon type de champ (case à cocher, liste, nombre borné…) d'après les commentaires générés par BepInEx, et sa valeur par défaut.
 - Le champ de recherche de l'éditeur filtre les paramètres de ce fichier par nom, description ou section.
 - Seules les lignes de valeur modifiées sont réécrites : le reste du fichier (commentaires, ordre) est conservé.
-- Si vous fermez un fichier modifié sans l'avoir enregistré, Nexum demande confirmation : **Continuer l'édition**, **Quitter sans enregistrer** ou **Enregistrer**.
+- Si vous fermez un fichier modifié sans l'avoir enregistré, Nexum demande confirmation : **Continuer l'édition**, **Quitter sans enregistrer** ou **Enregistrer**. Quitter la page ou changer de serveur avec le fichier encore ouvert pose la même question, sans **Enregistrer**.
 
 > Comme pour les mods, les changements de config ne sont pris en compte qu'au redémarrage du serveur.

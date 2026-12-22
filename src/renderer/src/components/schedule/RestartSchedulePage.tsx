@@ -9,6 +9,7 @@ import GameUpdatesSection from "./GameUpdatesSection";
 import FormPage from "../common/FormPage";
 import PageHeader from "../common/PageHeader";
 import UnsavedChangesBar from "../common/UnsavedChangesBar";
+import { useUnsavedChanges } from "../../context/UnsavedChangesContext";
 
 interface Props {
   /** Texte d'information du jeu (comment se passe l'arrêt). */
@@ -39,6 +40,7 @@ export default function RestartSchedulePage({
     cancel,
     save,
   } = useRestartSchedule();
+  useUnsavedChanges(changeCount > 0);
   const form: ScheduleForm = { config, update, loading };
 
   return (

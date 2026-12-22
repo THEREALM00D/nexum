@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import type { CfgEntry } from "../utils/cfgParser";
 import SearchField from "../../../../../components/common/SearchField";
 import UnsavedChangesDialog from "../../../../../components/common/UnsavedChangesDialog";
+import { useUnsavedChanges } from "../../../../../context/UnsavedChangesContext";
 import CfgStructuredEditor from "./CfgStructuredEditor";
 import { FONT_MONO } from "../../../../../theme";
 
@@ -43,6 +44,7 @@ export default function ConfigFileEditorDialog({
   const deferredSearch = useDeferredValue(search);
 
   const [confirmClose, setConfirmClose] = useState(false);
+  useUnsavedChanges(fileName !== null && dirty);
 
   useEffect(() => {
     setSearch(initialSearch);

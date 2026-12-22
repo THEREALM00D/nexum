@@ -12,6 +12,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { useServer } from "../../context/ServerContext";
 import { useNotification } from "../../context/NotificationContext";
+import { useConfirmLeave } from "../../context/UnsavedChangesContext";
 import { getGamePlugin } from "../../games/registry";
 import { applyExistingServer } from "../Servers/hooks/applyExistingServer";
 import Install from "../Install/Install";
@@ -36,6 +37,7 @@ export default function SetupWizard({ onFinish }: { onFinish: () => void }) {
   const { t } = useTranslation();
   const { notify } = useNotification();
   const { state, refreshServers, switchActive } = useServer();
+  const confirmLeave = useConfirmLeave();
   const [choice, setChoice] = useState<SetupChoice>(initialChoice);
   const [createdId, setCreatedId] = useState<string | null>(null);
   const [importState, setImportState] = useState<unknown>(null);
@@ -75,10 +77,18 @@ export default function SetupWizard({ onFinish }: { onFinish: () => void }) {
     }
   };
 
+  // Les étapes réutilisent les pages (Configuration…) : en changer perdrait
+  // une saisie non enregistrée.
+  const leaveStep = async (action: () => void) => {
+    if (await confirmLeave()) action();
+  };
+
   const next = () => {
     if (step === "game" && !createdId) return void createServer();
-    if (index < steps.length - 1) setIndex(index + 1);
-    else onFinish();
+    void leaveStep(() => {
+      if (index < steps.length - 1) setIndex(index + 1);
+      else onFinish();
+    });
   };
 
   const renderStep = () => {
@@ -124,11 +134,11 @@ export default function SetupWizard({ onFinish }: { onFinish: () => void }) {
       )}
 
       <Stack direction="row" spacing={1} sx={{ justifyContent: "flex-end" }}>
-        <Button onClick={onFinish}>{t("setup.skip")}</Button>
+        <Button onClick={() => leaveStep(onFinish)}>{t("setup.skip")}</Button>
         {/* Retour impossible vers l'étape 1 une fois le serveur créé */}
         <Button
           disabled={index === 0 || (index === 1 && !!createdId)}
-          onClick={() => setIndex(index - 1)}
+          onClick={() => leaveStep(() => setIndex(index - 1))}
         >
           {t("setup.back")}
         </Button>

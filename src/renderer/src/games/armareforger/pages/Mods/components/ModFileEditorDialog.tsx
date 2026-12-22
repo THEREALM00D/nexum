@@ -13,6 +13,7 @@ import {
 import { useTranslation } from "react-i18next";
 import JsonEditor from "../../../../../components/common/JsonEditor";
 import UnsavedChangesDialog from "../../../../../components/common/UnsavedChangesDialog";
+import { useUnsavedChanges } from "../../../../../context/UnsavedChangesContext";
 import { FONT_MONO } from "../../../../../theme";
 import type { useArmaReforgerModFileEditor } from "../hooks/useArmaReforgerModFileEditor";
 import ModSettingsErrorText from "./ModSettingsErrorText";
@@ -32,6 +33,7 @@ export default function ModFileEditorDialog({ editor }: Props) {
   const [confirmClose, setConfirmClose] = useState(false);
   const { path, error, locked, saving } = editor;
   const saveDisabled = !editor.changed || !!error || locked || saving;
+  useUnsavedChanges(path !== null && editor.edited);
 
   // Croix, Échap, clic à côté et bouton Fermer passent tous par ici.
   const requestClose = () => {

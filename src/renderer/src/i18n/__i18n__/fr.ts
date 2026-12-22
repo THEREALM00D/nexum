@@ -48,6 +48,8 @@ export default {
       title: "Modifications non enregistrées",
       message:
         "Vous avez modifié {{name}} sans enregistrer. Quitter quand même ?",
+      leaveMessage:
+        "Cette page a des modifications non enregistrées. La quitter quand même ?",
       keepEditing: "Continuer l'édition",
       discard: "Quitter sans enregistrer",
     },

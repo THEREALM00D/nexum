@@ -3,6 +3,7 @@ import { Box, Button, ButtonBase, Tooltip, Typography } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { useTranslation } from "react-i18next";
 import { useServer } from "../../context/ServerContext";
+import { useConfirmLeave } from "../../context/UnsavedChangesContext";
 import type { Page } from "../../App";
 import LoadingSkeleton from "../common/LoadingSkeleton";
 import ServerTile from "../common/ServerTile";
@@ -18,6 +19,7 @@ interface Props {
 
 export default function ServerSwitcher({ onManage, collapsed }: Props) {
   const { state, switchActive } = useServer();
+  const confirmLeave = useConfirmLeave();
   const { t } = useTranslation();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
 
@@ -28,6 +30,8 @@ export default function ServerSwitcher({ onManage, collapsed }: Props) {
   const handleSelect = async (id: string) => {
     handleClose();
     if (id === state.activeServerId) return;
+    // Changer de serveur remonte la page : une saisie en cours serait perdue
+    if (!(await confirmLeave())) return;
     await switchActive(id);
   };
 
