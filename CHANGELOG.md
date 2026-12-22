@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.34.0](https://github.com/THEREALM00D/nexum/compare/v0.33.0...v0.34.0) (2026-12-22)
+
+
+### Features
+
+* edit the settings files of Arma Reforger mods ([#389](https://github.com/THEREALM00D/nexum/issues/389)) ([8e5e69c](https://github.com/THEREALM00D/nexum/commit/8e5e69c4010855366b98c6bae091a14f2196ae21))
+
+
+### Bug Fixes
+
+* ask before losing unsaved changes ([#405](https://github.com/THEREALM00D/nexum/issues/405)) ([efd32cd](https://github.com/THEREALM00D/nexum/commit/efd32cd9c86766951f3ed915e4971227fb211654))
+* back up the data mods store outside the world folder ([#404](https://github.com/THEREALM00D/nexum/issues/404)) ([80661cc](https://github.com/THEREALM00D/nexum/commit/80661cc9214fe5da2871adff4b4db5607429bbcf))
+
 ## [0.33.0](https://github.com/THEREALM00D/nexum/compare/v0.32.0...v0.33.0) (2026-12-20)
 
 
