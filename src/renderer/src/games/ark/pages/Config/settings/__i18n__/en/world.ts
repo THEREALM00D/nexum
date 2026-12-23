@@ -59,11 +59,13 @@ export default {
   },
   ElementalIslandShutdownFrequencyMultiplier: {
     label: "Elemental island shutdowns",
-    description: "How often the elemental island shuts down.",
+    description:
+      "How often the elemental island shuts down: higher means more often. 1 is one shutdown every 5 in-game days; the default, as on official servers, is one every 3 days. 0: the island stays shut down and safe.",
   },
   ElementalIslandShutdownDurationMultiplier: {
     label: "Elemental island shutdown length",
-    description: "Multiplies how long the elemental island stays shut down.",
+    description:
+      "Multiplies how long each elemental island shutdown lasts: 2 makes it twice as long. 0: the island stays charged and dangerous.",
   },
   DisableBurrowDecayTimers: {
     label: "No burrow decay",
