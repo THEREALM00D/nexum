@@ -139,7 +139,13 @@ export const GUS_SETTINGS: ArkSettingDef[] = [
     ["WorldBossKingKaijuSpawnTime", "string", "19:00:00"],
     ["OverrideSecondsUntilBuriedTreasureAutoReveals", "int", "1209600"],
     ["NeedsPowerToActivateAquaticCompartments", "bool", "True"],
-    ["ElementalIslandShutdownFrequencyMultiplier", "float", "1", { min: 0 }],
+    // Défaut lu dans l'exe (src/main/games/ark/CLAUDE.md), pas celui des notes.
+    [
+      "ElementalIslandShutdownFrequencyMultiplier",
+      "float",
+      "1.66667",
+      { min: 0 },
+    ],
     ["ElementalIslandShutdownDurationMultiplier", "float", "1", { min: 0 }],
     ["DisableBurrowDecayTimers", "bool", "False"],
   ]),

@@ -63,11 +63,13 @@ export default {
   },
   ElementalIslandShutdownFrequencyMultiplier: {
     label: "Arrêts de l'île élémentaire",
-    description: "Fréquence des arrêts de l'île élémentaire.",
+    description:
+      "Fréquence des arrêts de l'île élémentaire : plus haut, plus souvent. 1 donne un arrêt tous les 5 jours en jeu ; par défaut, comme sur les serveurs officiels, un tous les 3 jours. 0 : l'île reste arrêtée et sûre.",
   },
   ElementalIslandShutdownDurationMultiplier: {
     label: "Durée des arrêts de l'île élémentaire",
-    description: "Multiplie la durée des arrêts de l'île élémentaire.",
+    description:
+      "Multiplie la durée de chaque arrêt de l'île élémentaire : 2 la double. 0 : l'île reste chargée et dangereuse.",
   },
   DisableBurrowDecayTimers: {
     label: "Terriers sans dégradation",
