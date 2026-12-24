@@ -23,6 +23,7 @@ import type {
 import { ModRegistryClient } from "./ModRegistryClient";
 import { extractModArchive } from "./extractModArchive";
 import { downloadModFile } from "./modDownload";
+import { extractModRefsFromR2x, parseProfileText } from "./profileText";
 import { REGISTRIES, REGISTRY_API_BASE } from "./registries";
 import { USER_AGENT } from "../../utils/userAgent";
 import { backupBeforeWrite } from "../../utils/ini";
@@ -466,19 +467,6 @@ export class ValheimModsManager {
     return entry;
   }
 
-  // Extrait les refs de mods ("Auteur-Nom-Major.Minor.Patch") d'un export.r2x
-  // (YAML dumpé par r2modman/Gale — liste d'objets { name, version: { major, minor, patch } }).
-  private static extractModRefsFromR2x(yamlContent: string): string[] {
-    const pattern =
-      /name:\s*["']?([^"'\n\r]+?)["']?\r?\n[\s\S]*?major:\s*(\d+)\r?\n\s*minor:\s*(\d+)\r?\n\s*patch:\s*(\d+)/g;
-    const codes: string[] = [];
-    let m: RegExpExecArray | null;
-    while ((m = pattern.exec(yamlContent)) !== null) {
-      codes.push(`${m[1].trim()}-${m[2]}.${m[3]}.${m[4]}`);
-    }
-    return codes;
-  }
-
   // Extrait les refs de mods d'un fichier .r2z/.zip local contenant un
   // export.r2x — partagé entre le téléchargement via code (API Thunderstore)
   // et l'import direct d'un fichier ("Exporter en tant que fichier" dans
@@ -492,9 +480,7 @@ export class ValheimModsManager {
 
       const r2xPath = join(tempExtract, "export.r2x");
       if (!existsSync(r2xPath)) throw new AppError("PROFILE_NO_R2X");
-      const codes = ValheimModsManager.extractModRefsFromR2x(
-        readFileSync(r2xPath, "utf-8"),
-      );
+      const codes = extractModRefsFromR2x(readFileSync(r2xPath, "utf-8"));
       if (codes.length === 0) throw new AppError("PROFILE_EMPTY");
       return codes;
     } finally {
@@ -599,52 +585,8 @@ export class ValheimModsManager {
       throw new AppError("PROFILE_INVALID_CODE");
     }
 
-    // Format 1: JSON { mods: [{ modRef: "Author-Name-Version", ... }] }
-    try {
-      const json = JSON.parse(decoded) as Record<string, unknown>;
-      if (Array.isArray(json?.mods)) {
-        const codes: string[] = [];
-        for (const mod of json.mods as Record<string, unknown>[]) {
-          const ref =
-            (mod.modRef as string | undefined) ??
-            (mod.dependency_string as string | undefined);
-          if (ref && /^[^-]+-[^-]+-\d/.test(ref)) codes.push(ref);
-        }
-        if (codes.length > 0) return codes;
-      }
-    } catch {
-      // pas du JSON
-    }
-
-    // Format 2: YAML r2modman avec versionNumber.major/minor/patch
-    if (decoded.includes("versionNumber")) {
-      const codes = ValheimModsManager.extractModRefsFromR2x(decoded);
-      if (codes.length > 0) return codes;
-    }
-
-    // Format 3: YAML simplifié avec version: "X.Y.Z"
-    if (decoded.includes("version:")) {
-      const pattern =
-        /name:\s*["']?([^"'\n\r]+?)["']?[^\n]*\n[^\n]*version:\s*["']?(\d+\.\d+\.\d+)/g;
-      const codes: string[] = [];
-      let m: RegExpExecArray | null;
-      while ((m = pattern.exec(decoded)) !== null) {
-        codes.push(`${m[1].trim()}-${m[2]}`);
-      }
-      if (codes.length > 0) return codes;
-    }
-
-    // Format 4: liste brute de codes (un par ligne, format Auteur-Nom-X.Y.Z)
-    const lines = decoded
-      .split(/[\r\n]+/)
-      .map((l) => l.trim())
-      .filter(
-        (l) =>
-          l &&
-          !l.startsWith("#") &&
-          /^[A-Za-z0-9_]+-[A-Za-z0-9_]+-\d+\.\d+/.test(l),
-      );
-    if (lines.length > 0) return lines;
+    const codes = parseProfileText(decoded);
+    if (codes.length > 0) return codes;
 
     throw new AppError("PROFILE_UNKNOWN_FORMAT");
   }
