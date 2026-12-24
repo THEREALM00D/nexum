@@ -22,6 +22,8 @@ export default {
         "Some mods come from Hexium: r2modman can't install them, your players need Gale (or the Hexium mod manager).",
       skippedManual:
         "{{count}} mod(s) installed by hand (outside Nexum) aren't included: they have no registry code. Players must install them themselves.",
+      skippedPrerelease:
+        "{{count}} mod(s) in a prerelease version (like 1.2.0-beta.1) aren't included: a profile code can't hold these versions. Players must install them themselves.",
       expiry:
         "The code is stored by Thunderstore and may expire after a while: create a new one if a player can't import it anymore.",
       copy: "Copy code",

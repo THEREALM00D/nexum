@@ -24,6 +24,8 @@ export default {
         "Certains mods viennent de Hexium : r2modman ne sait pas les installer, vos joueurs doivent utiliser Gale (ou le gestionnaire de mods Hexium).",
       skippedManual:
         "{{count}} mod(s) installé(s) à la main (hors de Nexum) ne sont pas inclus : ils n'ont pas de code de registre. Les joueurs doivent les installer eux-mêmes.",
+      skippedPrerelease:
+        "{{count}} mod(s) en version préliminaire (comme 1.2.0-beta.1) ne sont pas inclus : un code de profil ne peut pas contenir ces versions. Les joueurs doivent les installer eux-mêmes.",
       expiry:
         "Le code est conservé par Thunderstore et peut expirer après un certain temps : créez-en un nouveau si un joueur n'arrive plus à l'importer.",
       copy: "Copier le code",

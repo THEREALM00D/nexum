@@ -1631,6 +1631,8 @@ export interface ModpackShare {
   modCount: number;
   /** Mods installés à la main, sans code de registre : non inclus. */
   skippedManual: number;
+  /** Mods en version préliminaire (`1.2.0-beta.1`), que le r2x ne sait pas écrire : non inclus. */
+  skippedPrerelease: number;
   /** Le pack contient des mods Hexium : r2modman ne sait pas les installer. */
   includesHexium: boolean;
 }

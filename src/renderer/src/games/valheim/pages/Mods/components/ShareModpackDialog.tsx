@@ -69,6 +69,13 @@ export default function ShareModpackDialog({
                 })}
               </Alert>
             )}
+            {result.skippedPrerelease > 0 && (
+              <Alert severity="info">
+                {t("valheimMods.share.skippedPrerelease", {
+                  count: result.skippedPrerelease,
+                })}
+              </Alert>
+            )}
             <Typography variant="caption" sx={{ color: "text.secondary" }}>
               {t("valheimMods.share.expiry")}
             </Typography>
