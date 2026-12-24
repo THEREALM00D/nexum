@@ -3,6 +3,7 @@ import { ModRegistryClient } from "./ModRegistryClient";
 import { REGISTRY_API_BASE } from "./registries";
 import { USER_AGENT } from "../../utils/userAgent";
 import { AppError } from "../../utils/appError";
+import { parseValheimModCode } from "../../../shared/valheimModCode";
 
 const BEPINEX_PACK = "denikson-BepInExPack_Valheim";
 
@@ -13,11 +14,20 @@ interface ModRef {
   patch: number;
 }
 
-// "Auteur-Nom-1.2.3" → { name: "Auteur-Nom", major: 1, minor: 2, patch: 3 }
-function parseCode(code: string): ModRef | null {
-  const m = /^(.+)-(\d+)\.(\d+)\.(\d+)$/.exec(code);
-  if (!m) return null;
-  return { name: m[1], major: +m[2], minor: +m[3], patch: +m[4] };
+/**
+ * "Auteur-Nom-1.2.3" → { name: "Auteur-Nom", major: 1, minor: 2, patch: 3 }.
+ * `null` si le r2x ne peut pas représenter la version (`1.2.0-beta.1`).
+ */
+function toModRef(code: string): ModRef | null {
+  const parsed = parseValheimModCode(code);
+  const version = /^(\d+)\.(\d+)\.(\d+)$/.exec(parsed?.version ?? "");
+  if (!parsed || !version) return null;
+  return {
+    name: `${parsed.namespace}-${parsed.name}`,
+    major: Number(version[1]),
+    minor: Number(version[2]),
+    patch: Number(version[3]),
+  };
 }
 
 /**
@@ -58,8 +68,8 @@ async function zipR2x(r2x: string): Promise<Buffer> {
  * Partage le modpack du serveur : crée un code de profil r2modman/Gale à
  * partir des mods actifs, pour que les joueurs installent les mêmes mods.
  * Envoyé à Thunderstore (le service que r2modman et Gale interrogent par
- * défaut) via `legacyprofile/create`. Les mods installés à la main n'ont pas
- * de code de registre : ils sont ignorés et comptés.
+ * défaut) via `legacyprofile/create`. Ignorés et comptés à part : les mods
+ * installés à la main (pas de code de registre) et les versions préliminaires.
  */
 export async function shareModpack(
   mods: ValheimMod[],
@@ -68,10 +78,15 @@ export async function shareModpack(
   const active = mods.filter((m) => m.enabled);
   const refs: ModRef[] = [];
   let skippedManual = 0;
-  for (const m of active) {
-    const ref = m.thunderstoreCode ? parseCode(m.thunderstoreCode) : null;
+  let skippedPrerelease = 0;
+  for (const mod of active) {
+    if (!mod.thunderstoreCode) {
+      skippedManual++;
+      continue;
+    }
+    const ref = toModRef(mod.thunderstoreCode);
     if (ref) refs.push(ref);
-    else skippedManual++;
+    else skippedPrerelease++;
   }
 
   // BepInEx n'est pas dans la liste des mods (installé à part) mais les
@@ -83,9 +98,7 @@ export async function shareModpack(
         "denikson",
         "BepInExPack_Valheim",
       );
-      const ref = parseCode(
-        `${BEPINEX_PACK}-${pkg.versions[0].version_number}`,
-      );
+      const ref = toModRef(`${BEPINEX_PACK}-${pkg.versions[0].version_number}`);
       if (ref) refs.unshift(ref);
     } catch {
       // le client du joueur l'installera comme dépendance des autres mods
@@ -119,6 +132,7 @@ export async function shareModpack(
     code: key,
     modCount: refs.length,
     skippedManual,
+    skippedPrerelease,
     includesHexium: active.some((m) => m.source === "hexium"),
   };
 }

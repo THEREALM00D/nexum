@@ -76,6 +76,7 @@ In a narrow window, **Import profile**, **Share modpack** and the mods and confi
 
 - If the server uses **Hexium** mods, players need **Gale** (or the [Hexium mod manager](https://hexium.gg/mod-manager)): r2modman only knows Thunderstore.
 - Mods installed by hand (outside Nexum) have no registry code and aren't included: players must install them themselves.
+- Mods in a prerelease version (like `1.2.0-beta.1`) aren't included either, because a profile code can't hold these versions: Nexum tells you how many were left out.
 - The code is stored by Thunderstore and may expire after a while: just create a new one.
 - Only the list of mods and versions is sent, with the server name as the profile name. No config file, world or personal data.
 
