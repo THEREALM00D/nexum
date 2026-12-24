@@ -1,4 +1,7 @@
 module.exports = {
+  // Sinon, dans un worktree placé sous le dépôt, ESLint charge aussi la
+  // config du dépôt principal et ses plugins en double.
+  root: true,
   extends: [
     "@electron-toolkit/eslint-config-ts/recommended",
     "@electron-toolkit/eslint-config-prettier",
