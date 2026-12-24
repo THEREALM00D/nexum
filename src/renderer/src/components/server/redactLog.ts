@@ -7,6 +7,13 @@
 
 const IPV4 =
   /\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b/g;
+// Version du jeu d'Arma Reforger (`1.9.0.42`), écrite comme une IPv4 : gardée
+// seulement juste après ces deux textes fixes. Un motif plus large (« version »
+// n'importe où) laisserait passer une adresse.
+const BEFORE_GAME_VERSION =
+  /(?:Creating game instance\(\w+\), version |BattlEye Server: 'Initialized \(v[\d.]+, Arma Reforger )$/;
+// Assez long pour ces textes, sans relire tout le log à chaque adresse.
+const VERSION_CONTEXT_LENGTH = 120;
 // SteamID64 : 17 chiffres commençant par 7656119 (aussi dans `steam_7656…`).
 const STEAM_ID = /7656119\d{10}(?!\d)/g;
 // Code de connexion crossplay Valheim (`with join code 123456`, `that has join
@@ -71,9 +78,20 @@ function isHarmlessIp(ip: string): boolean {
   );
 }
 
+/** Version du jeu, jamais un nombre suivi d'un port. */
+function isGameVersion(text: string, start: number, end: number): boolean {
+  if (/^:\d/.test(text.slice(end, end + 2))) return false;
+  const before = text.slice(Math.max(0, start - VERSION_CONTEXT_LENGTH), start);
+  return BEFORE_GAME_VERSION.test(before);
+}
+
 export function redactLog(text: string): string {
   const masked = text
-    .replace(IPV4, (ip) => (isHarmlessIp(ip) ? ip : "[IP]"))
+    .replace(IPV4, (ip, start: number) =>
+      isHarmlessIp(ip) || isGameVersion(text, start, start + ip.length)
+        ? ip
+        : "[IP]",
+    )
     .replace(STEAM_ID, "[SteamID]")
     .replace(SERVER_STEAM_ID, "$1[SteamID]")
     .replace(JOIN_CODE, "$1[hidden]")
