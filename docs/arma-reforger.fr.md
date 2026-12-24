@@ -17,25 +17,44 @@ Nexum démarre toujours le serveur avec le fichier `config.json` du dossier du s
 
 ## Configuration
 
-La page **Configuration** modifie `config.json` :
+La page **Configuration** modifie `config.json`. Elle a deux onglets : **Réglages** (ci-dessous) et [**Fichier brut**](#fichier-brut).
 
-| Section                 | Contenu                                                                                                                          |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Serveur                 | Nom du serveur (celui que cherchent les joueurs), scénario, joueurs max (1 à 128), visible dans la liste des serveurs, crossplay |
-| Mots de passe et admins | Mot de passe du serveur, mot de passe admin, liste des admins                                                                    |
-| Jeu                     | Vue à la première personne seulement, radio entre factions, BattlEye, distances de vue                                           |
-| Réseau                  | Port de jeu (UDP 2001 par défaut), port et adresse publics, port de requête (UDP 17777 par défaut)                               |
-| Avancé                  | [Arguments de lancement](configuration.fr.md#arguments-de-lancement)                                                             |
+| Section                   | Contenu                                                                                                                                                                         |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Serveur                   | Nom du serveur (celui que cherchent les joueurs), scénario, joueurs max (1 à 128), visible dans la liste des serveurs, crossplay, plateformes acceptées, mods requis par défaut |
+| Mots de passe et admins   | Mot de passe du serveur, mot de passe admin, liste des admins                                                                                                                   |
+| Jeu                       | Vue à la première personne seulement, radio entre factions, BattlEye, distances de vue, distance minimale de l'herbe, interface vocale, validation rapide                       |
+| IA                        | Limite d'IA, désactiver les IA                                                                                                                                                  |
+| Joueurs et file d'attente | Taille de la file d'attente, réservation de place, intervalle de sauvegarde des joueurs, synchronisation de la liste des joueurs                                                |
+| Sauvegarde de la partie   | Intervalle de sauvegarde auto, ID de hive                                                                                                                                       |
+| Réseau                    | Port de jeu (UDP 2001 par défaut), port et adresse publics, port de requête (UDP 17777 par défaut)                                                                              |
+| Avancé                    | Arrêt automatique, rapports de plantage, chemins des IA en mémoire, adresses d'écoute, [arguments de lancement](configuration.fr.md#arguments-de-lancement)                     |
 
-**Le serveur refuse de démarrer à la moindre valeur invalide** dans `config.json` (clé inconnue, nom de plus de 100 caractères, distance de vue hors limites…). Nexum applique les mêmes règles à l'enregistrement et avant chaque démarrage, et vous dit quelle valeur corriger. Avant chaque enregistrement, le fichier précédent est gardé sous `config.json.backup`. Les clés que cette page ne gère pas (`mods`, `rcon`, `operating`…) restent telles quelles ; les mods se gèrent dans la [page Mods](#mods).
+**Le serveur refuse de démarrer à la moindre valeur invalide** dans `config.json` (clé inconnue, nom de plus de 100 caractères, distance de vue hors limites…). Nexum applique les mêmes règles à l'enregistrement et avant chaque démarrage, et vous dit quelle valeur corriger. Avant chaque enregistrement, le fichier précédent est gardé sous `config.json.backup`. Les clés que cette page ne gère pas (`mods`, `rcon`…) restent telles quelles ; les mods se gèrent dans la [page Mods](#mods).
 
 Vous pouvez enregistrer serveur lancé : le serveur ne réécrit pas `config.json`, la modification s'applique au prochain démarrage.
+
+Un réglage absent de votre `config.json` affiche sa valeur par défaut. Nexum ne remplit pas votre fichier de réglages facultatifs (plateformes, herbe, IA, file d'attente, sauvegarde, adresses d'écoute…) : il ne les écrit que si vous les changez.
 
 **Scénario** : choisissez un scénario officiel dans la liste, ou celui d'un mod actif (affiché `Scénario (Mod)` une fois le mod dans la [page Mods](#mods)), ou tapez l'ID d'un scénario (`{GUID}Missions/nom.conf`). Chaque scénario a sa propre sauvegarde : revenir à un scénario reprend la partie là où elle en était.
 
 **Admins** : un joueur devient admin en tapant `#login <mot de passe admin>` dans le chat du jeu. Les joueurs de la liste **Admins** (IdentityId ou SteamID, un par ligne, 20 au plus) sont admins sans mot de passe.
 
-**Arguments de lancement** : Nexum ajoute toujours `-config` et `-profile`. La section **Avancé** propose les arguments utiles : `-maxFPS` (60, coché par défaut), `-logStats`, `-freezeCheck`, `-aiLimit`, `-aiPartialSim`, `-disableCrashReporter`.
+**Plateformes acceptées** : sans crossplay, le serveur en accepte une seule ou toutes. Avec deux, il refuse de démarrer (vérifié).
+
+**ID de hive** : une sauvegarde appartient à son ID de hive. ⚠️ Avec un autre ID, le serveur commence une nouvelle partie au lieu de reprendre celle en cours (vérifié).
+
+**Adresses d'écoute** : laissez-les telles quelles, sauf si ce PC a plusieurs adresses. Avec une adresse qui n'est pas celle de ce PC, le serveur ne démarre pas (vérifié).
+
+**Arguments de lancement** : Nexum ajoute toujours `-config` et `-profile`. La section **Avancé** propose les arguments utiles : `-maxFPS` (60, coché par défaut), `-logStats`, `-freezeCheck`, `-aiLimit`, `-aiPartialSim`, `-disableCrashReporter`. La limite d'IA et les rapports de plantage ont aussi leur réglage dans `config.json` : n'utilisez que l'un des deux. La page vous prévient si les deux sont réglés.
+
+### Fichier brut
+
+Cet onglet montre tout `config.json` en texte, pour changer un réglage qui n'a pas de champ ou réparer un fichier que le serveur ne peut pas lire. ⚠️ Les mots de passe y sont visibles.
+
+- Les erreurs de syntaxe et les clés écrites deux fois sont signalées avec leur ligne, et bloquent l'enregistrement. **Mettre en forme** place un réglage par ligne sans changer les valeurs.
+- Nexum refuse d'enregistrer une valeur invalide pour un réglage qu'il connaît. Il ne peut pas contrôler les autres clés, ni la liste des mods : le serveur refuse de démarrer si une clé lui est inconnue.
+- Le texte est enregistré exactement comme vous l'avez tapé, et le fichier précédent est gardé sous `config.json.backup`. Si le fichier a changé depuis son ouverture, Nexum ne l'écrase pas : annulez vos modifications pour le recharger.
 
 ## Mods
 

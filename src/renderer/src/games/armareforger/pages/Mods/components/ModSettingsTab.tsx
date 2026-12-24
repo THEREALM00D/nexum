@@ -7,7 +7,7 @@ import JsonEditor from "../../../../../components/common/JsonEditor";
 import LoadingSkeleton from "../../../../../components/common/LoadingSkeleton";
 import { useArmaReforgerModSettings } from "../hooks/useArmaReforgerModSettings";
 import AddTemplateDialog from "./AddTemplateDialog";
-import ModSettingsErrorText from "./ModSettingsErrorText";
+import JsonErrorText from "../../../components/JsonErrorText";
 
 /**
  * Onglet Réglages des mods : bloc `missionHeader` de config.json (ACE, WCS…).
@@ -63,7 +63,7 @@ export default function ModSettingsTab() {
         </Button>
         {/* Dans la barre : l'éditeur ne bouge pas à chaque frappe. */}
         <Box sx={{ flex: "1 1 240px" }}>
-          <ModSettingsErrorText
+          <JsonErrorText
             error={"error" in settings.parsed ? settings.parsed : null}
           />
         </Box>

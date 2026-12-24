@@ -506,6 +506,14 @@ interface API {
     ) => Promise<{ success: boolean; error?: string }>;
     /** Scénarios des mods actifs, gardés par la page Mods (sans réseau). */
     modScenarios: () => Promise<ArmaReforgerModScenarioOption[]>;
+    /** Texte de config.json, même illisible (fichier par défaut s'il manque). */
+    readRaw: (serverId: string) => Promise<string>;
+    /** Refusé si le fichier ne contient plus `openedText`. */
+    writeRaw: (
+      serverId: string,
+      text: string,
+      openedText: string,
+    ) => Promise<{ success: boolean; error?: string }>;
   };
   /** Bloc `rcon` de config.json : liste des joueurs d'Arma Reforger. */
   armareforgerrcon: {

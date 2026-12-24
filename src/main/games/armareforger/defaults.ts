@@ -23,17 +23,36 @@ export const DEFAULT_SETTINGS: ArmaReforgerSettings = {
   disableThirdPerson: false,
   battlEye: true,
   VONCanTransmitCrossFaction: false,
+  bindAddress: "",
+  a2sAddress: "0.0.0.0",
+  supportedPlatforms: [],
+  modsRequiredByDefault: true,
+  serverMinGrassDistance: 0,
+  fastValidation: true,
+  VONDisableUI: false,
+  VONDisableDirectSpeechUI: false,
+  autoSaveInterval: 10,
+  hiveId: 0,
+  aiLimit: -1,
+  disableAI: false,
+  playerSaveTime: 120,
+  slotReservationTimeout: 60,
+  joinQueueMaxSize: 0,
+  lobbyPlayerSynchronise: true,
+  disableServerShutdown: false,
+  disableCrashReporter: false,
+  disableNavmeshStreaming: false,
 };
 
 /** Fichier complet écrit quand il n'existe pas (ordre des clés du modèle BI). */
 export function defaultConfigJson(): Record<string, unknown> {
   const settings = DEFAULT_SETTINGS;
   return {
-    bindAddress: "",
+    bindAddress: settings.bindAddress,
     bindPort: settings.bindPort,
     publicAddress: settings.publicAddress,
     publicPort: settings.publicPort,
-    a2s: { address: "0.0.0.0", port: settings.a2sPort },
+    a2s: { address: settings.a2sAddress, port: settings.a2sPort },
     game: {
       name: settings.name,
       password: settings.password,
@@ -47,7 +66,7 @@ export function defaultConfigJson(): Record<string, unknown> {
         serverMaxViewDistance: settings.serverMaxViewDistance,
         networkViewDistance: settings.networkViewDistance,
         disableThirdPerson: settings.disableThirdPerson,
-        fastValidation: true,
+        fastValidation: settings.fastValidation,
         battlEye: settings.battlEye,
         VONCanTransmitCrossFaction: settings.VONCanTransmitCrossFaction,
       },

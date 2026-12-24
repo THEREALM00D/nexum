@@ -781,6 +781,13 @@ export type AppErrorCode =
   | "ARMA_REFORGER_NAME_INVALID"
   | "ARMA_REFORGER_ADDRESS_INVALID"
   | "ARMA_REFORGER_VIEW_DISTANCE_INVALID"
+  | "ARMA_REFORGER_RANGE_INVALID"
+  | "ARMA_REFORGER_TYPE_INVALID"
+  | "ARMA_REFORGER_BIND_ADDRESS_INVALID"
+  | "ARMA_REFORGER_PLATFORMS_INVALID"
+  | "ARMA_REFORGER_PLATFORMS_UNKNOWN"
+  | "ARMA_REFORGER_RCON_INCOMPLETE"
+  | "ARMA_REFORGER_CONFIG_CHANGED"
   | "ARMA_REFORGER_MOD_ID_INVALID"
   | "ARMA_REFORGER_MOD_NOT_FOUND"
   | "ARMA_REFORGER_MOD_DUPLICATE"
@@ -1321,7 +1328,8 @@ export interface ArmaReforgerLaunchConfig {
 /**
  * Clés de config.json éditées par la page Config, à plat. Dans le fichier :
  * `bindPort` / `publicAddress` / `publicPort` en tête, `a2s.port`,
- * `game.*` et `game.gameProperties.*`.
+ * `game.*` et `game.gameProperties.*` ; emplacement des clés facultatives
+ * dans `main/games/armareforger/optionalSettings.ts`.
  */
 export interface ArmaReforgerSettings {
   name: string;
@@ -1342,6 +1350,34 @@ export interface ArmaReforgerSettings {
   disableThirdPerson: boolean;
   battlEye: boolean;
   VONCanTransmitCrossFaction: boolean;
+  // Clés facultatives : écrites seulement si l'utilisateur les change.
+  /** IPv4, vide = toutes les adresses du PC. */
+  bindAddress: string;
+  a2sAddress: string;
+  /** Vide = clé absente (défaut du jeu). */
+  supportedPlatforms: string[];
+  modsRequiredByDefault: boolean;
+  /** Mètres, 0 = clé absente (chaque joueur choisit). */
+  serverMinGrassDistance: number;
+  fastValidation: boolean;
+  VONDisableUI: boolean;
+  VONDisableDirectSpeechUI: boolean;
+  /** Minutes, 0 = pas de sauvegarde automatique. */
+  autoSaveInterval: number;
+  hiveId: number;
+  /** -1 = limite du scénario. */
+  aiLimit: number;
+  disableAI: boolean;
+  /** Secondes. */
+  playerSaveTime: number;
+  /** Secondes. */
+  slotReservationTimeout: number;
+  joinQueueMaxSize: number;
+  lobbyPlayerSynchronise: boolean;
+  disableServerShutdown: boolean;
+  disableCrashReporter: boolean;
+  /** Vrai si la liste existe dans le fichier (vide = tous les navmesh). */
+  disableNavmeshStreaming: boolean;
 }
 
 /**

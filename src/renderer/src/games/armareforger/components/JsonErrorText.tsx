@@ -1,13 +1,14 @@
 import { Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
-import type { ModSettingsError } from "../utils/modSettingsJson";
+import type { JsonError } from "../utils/jsonErrors";
+
+interface Props {
+  /** `error` : clé du message (réglages de mods : erreurs de plus). */
+  error: (Omit<JsonError, "error"> & { error: string }) | null;
+}
 
 /** Erreur du JSON saisi, avec la ligne à corriger ; rien s'il est valide. */
-export default function ModSettingsErrorText({
-  error,
-}: {
-  error: ModSettingsError | null;
-}) {
+export default function JsonErrorText({ error }: Props) {
   const { t } = useTranslation();
   let message = "";
   if (error) {

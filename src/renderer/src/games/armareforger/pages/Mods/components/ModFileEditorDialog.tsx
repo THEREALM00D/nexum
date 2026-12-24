@@ -16,7 +16,7 @@ import UnsavedChangesDialog from "../../../../../components/common/UnsavedChange
 import { useUnsavedChanges } from "../../../../../context/UnsavedChangesContext";
 import { FONT_MONO } from "../../../../../theme";
 import type { useArmaReforgerModFileEditor } from "../hooks/useArmaReforgerModFileEditor";
-import ModSettingsErrorText from "./ModSettingsErrorText";
+import JsonErrorText from "../../../components/JsonErrorText";
 
 interface Props {
   editor: ReturnType<typeof useArmaReforgerModFileEditor>;
@@ -62,7 +62,7 @@ export default function ModFileEditorDialog({ editor }: Props) {
             )}
             <Stack direction="row" sx={{ gap: 2, alignItems: "center" }}>
               <Box sx={{ flex: 1 }}>
-                <ModSettingsErrorText error={error} />
+                <JsonErrorText error={error} />
               </Box>
               <Tooltip title={t("armaReforgerMods.files.formatHint")}>
                 <span>

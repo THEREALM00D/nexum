@@ -1,96 +1,35 @@
-import type { ReactNode } from "react";
-import { useForm } from "@tanstack/react-form";
-import { Alert, Box, Button, Stack, Typography } from "@mui/material";
-import SaveIcon from "@mui/icons-material/Save";
+import { Box, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useServer } from "../../context/ServerContext";
-import { useConfigGroups } from "./useConfigGroups";
-import { useConfigLoad } from "./useConfigLoad";
 import { useOpenFolder } from "../../hooks/useOpenFolder";
-import ConfigGroup from "./ConfigGroup";
-import ConfigField from "./ConfigField";
-import ConfigSearchBar from "./ConfigSearchBar";
-import type { ConfigSettings, FieldGroup } from "./types";
-import LoadingSkeleton from "../common/LoadingSkeleton";
 import PageHeader from "../common/PageHeader";
+import ConfigForm, { type ConfigFormProps } from "./ConfigForm";
 import PageFrame from "./PageFrame";
-import { useConfigSubmit } from "./useConfigSubmit";
 
-interface ConfigPageProps {
+interface ConfigPageProps extends ConfigFormProps {
   titleKey: string;
   subtitleKey: string;
   /** Chemin du dossier de config .ini à ouvrir, dérivé du serverPath. */
   folderPath: (serverPath: string) => string;
-  fieldGroups: FieldGroup[];
-  /** Préfixe des clés i18n des champs (ex: "config.fields"). */
-  i18nFieldsPrefix: string;
-  readConfig: () => Promise<ConfigSettings>;
-  writeConfig: (
-    settings: ConfigSettings,
-  ) => Promise<{ success: boolean; error?: string }>;
-  /**
-   * Appelé après le changement d'un champ — utilisé par Palworld pour
-   * appliquer un preset de difficulté quand `Difficulty` change.
-   */
-  onFieldChange?: (
-    key: string,
-    value: string | number | boolean,
-    setFieldValue: (key: string, value: string | number | boolean) => void,
-  ) => void;
-  /**
-   * Jeux qui réécrivent leur .ini pendant qu'ils tournent ou à l'arrêt
-   * (Astroneer, Dragonwilds, ARK) : une modification faite serveur lancé
-   * serait perdue.
-   * Enregistrement bloqué tant que le serveur n'est pas arrêté, puis
-   * relecture du fichier à l'arrêt (le serveur a pu le modifier).
-   */
-  lockWhileRunning?: boolean;
-  /** Bloc d'information propre au jeu, affiché sous le titre. */
-  notice?: ReactNode;
   /** Largeur de la page (FormPage, 720 px par défaut). */
   width?: number;
 }
 
 /**
- * Page de config data-driven (groupes, recherche) de Palworld, Astroneer,
- * Dragonwilds (.ini) et Arma Reforger (config.json) : service de
- * lecture/écriture, i18n et options par jeu.
+ * Page de config data-driven (groupes, recherche) de Palworld, Astroneer et
+ * Dragonwilds (.ini) : en-tête et `ConfigForm`, avec le service de
+ * lecture/écriture, l'i18n et les options de chaque jeu.
  */
 export default function ConfigPage({
   titleKey,
   subtitleKey,
   folderPath,
-  fieldGroups,
-  i18nFieldsPrefix,
-  readConfig,
-  writeConfig,
-  onFieldChange,
-  lockWhileRunning,
-  notice,
   width,
+  ...formProps
 }: ConfigPageProps) {
   const { t } = useTranslation();
   const openFolder = useOpenFolder();
   const { state } = useServer();
-  const { saved, submit } = useConfigSubmit(fieldGroups, writeConfig);
-
-  const groups = useConfigGroups(fieldGroups, i18nFieldsPrefix);
-
-  const form = useForm({
-    defaultValues: {} as ConfigSettings,
-    onSubmit: async ({ value }) => {
-      if (await submit(value)) markClean();
-    },
-  });
-
-  const { loading, locked, markDirty, markClean } = useConfigLoad(
-    readConfig,
-    (settings) =>
-      Object.entries(settings).forEach(([key, val]) =>
-        form.setFieldValue(key as never, val as never),
-      ),
-    lockWhileRunning,
-  );
 
   if (!state.serverPath) {
     return (
@@ -123,77 +62,7 @@ export default function ConfigPage({
         />
       }
     >
-      {notice}
-
-      {locked && (
-        <Alert severity="warning">{t("configPage.lockedWhileRunning")}</Alert>
-      )}
-
-      {/* Chargement : la page garde sa forme, chaque bloc en skeleton */}
-      <LoadingSkeleton loading={loading} fullWidth>
-        <ConfigSearchBar
-          search={groups.search}
-          onSearch={groups.setSearch}
-          allExpanded={groups.allExpanded}
-          onToggleAll={groups.toggleAll}
-        />
-      </LoadingSkeleton>
-
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          // ⚠️ Submit d'un portail ou serveur lancé : rien (CLAUDE.md).
-          if (event.target !== event.currentTarget || locked) return;
-          form.handleSubmit();
-        }}
-      >
-        <Stack spacing={2}>
-          {groups.visibleGroups.length === 0 && (
-            <Typography variant="body2" sx={{ color: "text.secondary" }}>
-              {t("config.noResults", { query: groups.search })}
-            </Typography>
-          )}
-          {groups.visibleGroups.map((group) => (
-            <LoadingSkeleton key={group.labelKey} loading={loading} fullWidth>
-              <ConfigGroup
-                group={group}
-                expanded={groups.expandedGroups.has(group.labelKey)}
-                onToggle={() => groups.toggleGroup(group.labelKey)}
-                renderField={(field) => (
-                  <form.Field name={field.key as never}>
-                    {(f) => (
-                      <ConfigField
-                        field={field}
-                        value={f.state.value as string | number | boolean}
-                        i18nPrefix={i18nFieldsPrefix}
-                        onChange={(v) => {
-                          markDirty();
-                          f.handleChange(v as never);
-                          onFieldChange?.(field.key, v, (k, val) =>
-                            form.setFieldValue(k as never, val as never),
-                          );
-                        }}
-                      />
-                    )}
-                  </form.Field>
-                )}
-              />
-            </LoadingSkeleton>
-          ))}
-          <LoadingSkeleton loading={loading} fullWidth>
-            <Button
-              type="submit"
-              variant="contained"
-              size="large"
-              startIcon={<SaveIcon />}
-              color={saved ? "success" : "primary"}
-              disabled={locked}
-            >
-              {saved ? t("config.saved") : t("config.save")}
-            </Button>
-          </LoadingSkeleton>
-        </Stack>
-      </form>
+      <ConfigForm {...formProps} />
     </PageFrame>
   );
 }

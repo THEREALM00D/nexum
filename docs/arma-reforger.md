@@ -17,25 +17,44 @@ Nexum always starts the server with the `config.json` file of the server folder 
 
 ## Configuration
 
-The **Configuration** page edits `config.json`:
+The **Configuration** page edits `config.json`. It has two tabs: **Settings** (below) and [**Raw file**](#raw-file).
 
-| Section              | What it contains                                                                                                      |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Server               | Server name (the name players search for), scenario, max players (1 to 128), visible in the server browser, crossplay |
-| Passwords and admins | Server password, admin password, list of admins                                                                       |
-| Game                 | First person only, cross-faction radio, BattlEye, view distances                                                      |
-| Network              | Game port (UDP 2001 by default), public port and address, query port (UDP 17777 by default)                           |
-| Advanced             | [Launch arguments](configuration.md#launch-arguments)                                                                 |
+| Section              | What it contains                                                                                                                                                    |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Server               | Server name (the name players search for), scenario, max players (1 to 128), visible in the server browser, crossplay, accepted platforms, mods required by default |
+| Passwords and admins | Server password, admin password, list of admins                                                                                                                     |
+| Game                 | First person only, cross-faction radio, BattlEye, view distances, minimum grass distance, voice chat interface, fast validation                                     |
+| AI                   | AI limit, disable AI                                                                                                                                                |
+| Players and queue    | Queue size, slot reservation, player save interval, player list sync                                                                                                |
+| World saves          | Auto-save interval, hive ID                                                                                                                                         |
+| Network              | Game port (UDP 2001 by default), public port and address, query port (UDP 17777 by default)                                                                         |
+| Advanced             | Automatic shutdown, crash reports, AI paths in memory, listen addresses, [launch arguments](configuration.md#launch-arguments)                                      |
 
-**The server refuses to start on any invalid value** in `config.json` (unknown key, name over 100 characters, view distance out of range…). Nexum checks the same rules when you save and before every start, and tells you which value to fix. Before every save, the previous file is kept as `config.json.backup`. Keys this page doesn't manage (`mods`, `rcon`, `operating`…) are left untouched; mods are managed in the [Mods page](#mods).
+**The server refuses to start on any invalid value** in `config.json` (unknown key, name over 100 characters, view distance out of range…). Nexum checks the same rules when you save and before every start, and tells you which value to fix. Before every save, the previous file is kept as `config.json.backup`. Keys this page doesn't manage (`mods`, `rcon`…) are left untouched; mods are managed in the [Mods page](#mods).
 
 You can save while the server is running: the server doesn't rewrite `config.json`, the change applies on the next start.
+
+A setting missing from your `config.json` shows its default value. Nexum doesn't fill your file with optional settings (platforms, grass, AI, queue, saves, listen addresses…): it only writes them once you change them.
 
 **Scenario**: pick one of the official scenarios in the list, or a scenario from an active mod (listed as `Scenario (Mod)` once the mod is in the [Mods page](#mods)), or type a scenario ID (`{GUID}Missions/name.conf`). Each scenario has its own save: going back to a scenario resumes where it was.
 
 **Admins**: players log in as admin by typing `#login <admin password>` in the game chat. The players in the **Admins** list (IdentityId or SteamID, one per line, 20 at most) are admins without the password.
 
-**Launch arguments**: Nexum always adds `-config` and `-profile`. The **Advanced** section offers the useful ones: `-maxFPS` (60, checked by default), `-logStats`, `-freezeCheck`, `-aiLimit`, `-aiPartialSim`, `-disableCrashReporter`.
+**Accepted platforms**: without crossplay, the server accepts a single platform or all of them. It refuses to start with two (tested).
+
+**Hive ID**: a save belongs to its hive ID. ⚠️ With another ID, the server starts a new game instead of resuming the current one (tested).
+
+**Listen addresses**: leave them as they are unless this PC has several addresses. With an address that isn't one of this PC's, the server doesn't start (tested).
+
+**Launch arguments**: Nexum always adds `-config` and `-profile`. The **Advanced** section offers the useful ones: `-maxFPS` (60, checked by default), `-logStats`, `-freezeCheck`, `-aiLimit`, `-aiPartialSim`, `-disableCrashReporter`. The AI limit and crash reports also have their own setting in `config.json`: use only one of the two. The page warns you when both are set.
+
+### Raw file
+
+This tab shows the whole `config.json` as text, to change a setting that has no field or to repair a file the server can't read. ⚠️ It shows the passwords.
+
+- Syntax errors and keys written twice are shown with their line, and block saving. **Format** puts one setting per line without changing the values.
+- Nexum refuses to save an invalid value for a setting it knows. It can't check the other keys, nor the mods list: the server refuses to start on any key it doesn't know.
+- The text is saved exactly as you typed it, and the previous file is kept as `config.json.backup`. If the file has changed since you opened it, Nexum doesn't overwrite it: discard your changes to reload it.
 
 ## Mods
 
