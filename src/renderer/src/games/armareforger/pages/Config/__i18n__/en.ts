@@ -4,10 +4,36 @@ export default {
     subtitle: "config.json + launch arguments",
     notice:
       "Changes apply on the next server start. The server checks config.json at startup and refuses to start on any invalid value: Nexum checks the same rules before saving. Mods are managed in the Mods page; the RCON console is kept as it is in the file.",
+    tabs: { settings: "Settings", raw: "Raw file" },
+    platforms: {
+      default: "Game default",
+      PLATFORM_PC: "PC only",
+      PLATFORM_XBL: "Xbox only",
+      PLATFORM_PSN: "PlayStation only",
+      all: "PC, Xbox and PlayStation",
+    },
+    duplicates: {
+      aiLimit:
+        "The AI limit is also set in the launch arguments (-aiLimit). Keep only one: uncheck the argument, or put this setting back to -1.",
+      disableCrashReporter:
+        "Crash reports are also turned off in the launch arguments (-disableCrashReporter). To send them again, uncheck that argument too.",
+    },
+    raw: {
+      notice:
+        "The whole config.json, as is, passwords included. Nexum checks the settings it knows before saving. The server refuses to start on any key it doesn't know: Nexum can't check those. Changes apply on the next server start.",
+      format: "Format",
+      formatHint: "One setting per line. Values don't change.",
+      discard: "Discard changes",
+      save: "Save",
+      saved: "config.json saved",
+    },
     groups: {
       server: "Server",
       access: "Passwords and admins",
       gameplay: "Game",
+      ai: "AI",
+      players: "Players and queue",
+      persistence: "World saves",
       network: "Network",
       advanced: "Advanced",
     },
@@ -89,6 +115,101 @@ export default {
         label: "Query port (UDP)",
         description:
           "17777 by default. Answers Steam queries (server lists): not needed to join.",
+      },
+      supportedPlatforms: {
+        label: "Accepted platforms",
+        description:
+          "Platforms whose players can join when Crossplay is off. With Crossplay on, leave the game default.",
+      },
+      modsRequiredByDefault: {
+        label: "Mods required by default",
+        description:
+          "Default: on. Off: the server can start without a mod that failed to download, unless the mod is marked as required in config.json.",
+      },
+      serverMinGrassDistance: {
+        label: "Minimum grass distance (m)",
+        description:
+          "Forces players to display grass up to this distance, 50 to 150 m. 0 (default) = each player chooses.",
+      },
+      VONDisableUI: {
+        label: "Hide the voice chat interface",
+        description:
+          "Default: off. Players no longer see who is talking on the radio.",
+      },
+      VONDisableDirectSpeechUI: {
+        label: "Hide the direct speech interface",
+        description:
+          "Default: off. Players no longer see who is talking near them.",
+      },
+      fastValidation: {
+        label: "Fast validation",
+        description:
+          "Default: on. Quicker check of the players' files when they join. Keep it on for a public server.",
+      },
+      aiLimit: {
+        label: "AI limit",
+        description:
+          "Maximum number of active AI characters. -1 (default) = the scenario decides. Some scenarios create their AI without following this limit.",
+      },
+      disableAI: {
+        label: "Disable AI",
+        description:
+          "Default: off. No AI character on the server, whatever the scenario.",
+      },
+      joinQueueMaxSize: {
+        label: "Queue size",
+        description:
+          "Players who can wait for a slot when the server is full, 50 at most. 0 (default) = no queue.",
+      },
+      slotReservationTimeout: {
+        label: "Slot reservation (s)",
+        description:
+          "How long a disconnected player's slot is kept, 5 to 300 seconds. Default: 60.",
+      },
+      playerSaveTime: {
+        label: "Player save interval (s)",
+        description:
+          "Time between two saves of the players' data. Default: 120.",
+      },
+      lobbyPlayerSynchronise: {
+        label: "Sync the player list",
+        description:
+          "Default: on. Keeps the player count of the server browser accurate.",
+      },
+      autoSaveInterval: {
+        label: "Auto-save interval (min)",
+        description:
+          "Time between two saves of the world, 60 minutes at most. Default: 10. 0 = the world is only saved when the server stops.",
+      },
+      hiveId: {
+        label: "Hive ID",
+        description:
+          "0 to 16383, 0 by default. A save belongs to its hive ID: with another ID, the server starts a new game instead of resuming the current one.",
+      },
+      disableServerShutdown: {
+        label: "Stay on without Bohemia's services",
+        description:
+          "Default: off. The server doesn't shut down by itself when it loses the connection to Bohemia's services.",
+      },
+      disableCrashReporter: {
+        label: "Don't send crash reports",
+        description:
+          "Default: off. Crash reports are no longer sent to Bohemia Interactive.",
+      },
+      disableNavmeshStreaming: {
+        label: "Load all AI paths in memory",
+        description:
+          "Default: off. AI finds its way faster, but the server uses much more RAM (about 1.5 GB more on Everon).",
+      },
+      bindAddress: {
+        label: "Listen address (game)",
+        description:
+          "Empty (default) = all the addresses of this PC. Otherwise an IPv4 address of this PC: with any other address, the server doesn't start.",
+      },
+      a2sAddress: {
+        label: "Listen address (query)",
+        description:
+          "0.0.0.0 (default) = all the addresses of this PC. Otherwise an IPv4 address of this PC.",
       },
       launchArguments: {
         label: "Launch arguments",

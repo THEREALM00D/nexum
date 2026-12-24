@@ -189,6 +189,16 @@ export const APP_ERRORS_FR: Record<AppErrorCode, string> = {
     "Adresse publique invalide : laissez-la vide pour la détecter, ou saisissez une IPv4 ou « local ».",
   ARMA_REFORGER_VIEW_DISTANCE_INVALID:
     "Distance de vue invalide : entre {{min}} et {{max}} m.",
+  ARMA_REFORGER_RANGE_INVALID:
+    "Valeur invalide pour « {{key}} » dans config.json : entre {{min}} et {{max}}.",
+  ARMA_REFORGER_TYPE_INVALID:
+    "Valeur invalide pour « {{key}} » dans config.json : le serveur attend une valeur de type {{type}}.",
+  ARMA_REFORGER_BIND_ADDRESS_INVALID:
+    "« {{value}} » n'est pas une adresse d'écoute valide : saisissez une adresse IPv4 de ce PC (comme 192.168.1.20).",
+  ARMA_REFORGER_PLATFORMS_INVALID:
+    "Plateformes invalides : sans crossplay, le serveur en accepte une seule ou toutes, pas deux.",
+  ARMA_REFORGER_CONFIG_CHANGED:
+    "config.json a changé depuis son ouverture. Annulez vos modifications pour le recharger, puis recommencez.",
   ARMA_REFORGER_MOD_ID_INVALID:
     "« {{value}} » n'est pas un mod du Workshop : saisissez son ID (16 caractères, comme 5965550F24A0C152) ou le lien de sa page.",
   ARMA_REFORGER_MOD_NOT_FOUND:

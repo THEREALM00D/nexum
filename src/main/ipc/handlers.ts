@@ -63,6 +63,7 @@ import { registerEnshroudedHandlers } from "../games/enshrouded/handlers/config"
 import { registerArmaReforgerHandlers } from "../games/armareforger/handlers/config";
 import { registerArmaReforgerModsHandlers } from "../games/armareforger/handlers/mods";
 import { registerArmaReforgerModChangesHandlers } from "../games/armareforger/handlers/modChanges";
+import { registerArmaReforgerRawConfigHandlers } from "../games/armareforger/handlers/rawConfig";
 import { registerArmaReforgerModFilesHandlers } from "../games/armareforger/handlers/modFiles";
 import { registerArmaReforgerModSettingsHandlers } from "../games/armareforger/handlers/modSettings";
 import { registerArmaReforgerModsCleanupHandlers } from "../games/armareforger/handlers/modsCleanup";
@@ -462,6 +463,7 @@ export async function registerIpcHandlers(): Promise<IpcContext> {
   registerArmaReforgerModsHandlers(ctx);
   registerArmaReforgerModChangesHandlers(ctx);
   registerArmaReforgerModSettingsHandlers(ctx);
+  registerArmaReforgerRawConfigHandlers(ctx);
   registerArmaReforgerModFilesHandlers(ctx);
   registerArmaReforgerModsCleanupHandlers(ctx);
   registerArmaReforgerRconHandlers(ctx);

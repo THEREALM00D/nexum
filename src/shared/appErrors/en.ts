@@ -181,6 +181,16 @@ export const APP_ERRORS_EN: Record<AppErrorCode, string> = {
     "Invalid public address: leave it empty to detect it, or enter an IPv4 address or “local”.",
   ARMA_REFORGER_VIEW_DISTANCE_INVALID:
     "Invalid view distance: between {{min}} and {{max}} m.",
+  ARMA_REFORGER_RANGE_INVALID:
+    "Invalid value for “{{key}}” in config.json: between {{min}} and {{max}}.",
+  ARMA_REFORGER_TYPE_INVALID:
+    "Invalid value for “{{key}}” in config.json: the server expects a value of type {{type}}.",
+  ARMA_REFORGER_BIND_ADDRESS_INVALID:
+    "“{{value}}” isn't a valid listen address: enter an IPv4 address of this PC (like 192.168.1.20).",
+  ARMA_REFORGER_PLATFORMS_INVALID:
+    "Invalid platforms: without crossplay, the server accepts a single platform or all of them, not two.",
+  ARMA_REFORGER_CONFIG_CHANGED:
+    "config.json has changed since you opened it. Discard your changes to reload it, then edit it again.",
   ARMA_REFORGER_MOD_ID_INVALID:
     "“{{value}}” isn't a Workshop mod: enter its ID (16 characters, like 5965550F24A0C152) or the link to its page.",
   ARMA_REFORGER_MOD_NOT_FOUND:

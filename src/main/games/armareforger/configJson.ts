@@ -10,6 +10,7 @@ import {
   type NewJsonFormat,
 } from "../../utils/jsonConfigFile";
 import { DEFAULT_SETTINGS, defaultConfigJson } from "./defaults";
+import { readOptionalSettings, withOptionalSettings } from "./optionalSettings";
 
 export { DEFAULT_SETTINGS };
 
@@ -57,12 +58,19 @@ const pick = <T>(value: unknown, fallback: T): T =>
 
 /** Clés éditées par la page Config (défauts pour celles qui manquent). */
 export function readSettings(serverPath: string): FileSettings {
-  const data = readConfigJson(serverPath)?.data ?? defaultConfigJson();
+  return settingsFromJson(
+    readConfigJson(serverPath)?.data ?? defaultConfigJson(),
+  );
+}
+
+export function settingsFromJson(data: JsonObject): FileSettings {
   const game = asJsonObject(data.game);
   const properties = asJsonObject(game.gameProperties);
   const a2s = asJsonObject(data.a2s);
   const defaults = DEFAULT_SETTINGS;
   return {
+    ...defaults,
+    ...readOptionalSettings(data),
     name: pick(game.name, defaults.name),
     password: pick(game.password, defaults.password),
     passwordAdmin: pick(game.passwordAdmin, defaults.passwordAdmin),
@@ -127,5 +135,10 @@ export function writeSettings(serverPath: string, settings: FileSettings) {
       VONCanTransmitCrossFaction: settings.VONCanTransmitCrossFaction,
     },
   };
-  writeJsonConfig(configJsonPath(serverPath), file, data, NEW_FORMAT);
+  writeJsonConfig(
+    configJsonPath(serverPath),
+    file,
+    withOptionalSettings(data, settings),
+    NEW_FORMAT,
+  );
 }

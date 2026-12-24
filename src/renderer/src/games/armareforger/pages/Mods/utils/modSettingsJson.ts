@@ -1,5 +1,5 @@
 import type { ArmaReforgerModSettings } from "@shared/types";
-import { findJsonError, type JsonError } from "./jsonErrors";
+import { findJsonError, type JsonError } from "../../../utils/jsonErrors";
 
 export type ModSettingsError = Omit<JsonError, "error"> & {
   /**

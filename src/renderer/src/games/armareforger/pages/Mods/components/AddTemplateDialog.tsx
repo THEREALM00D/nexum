@@ -11,7 +11,7 @@ import {
 import { useTranslation } from "react-i18next";
 import type { ArmaReforgerModSettings } from "@shared/types";
 import { parseTemplate } from "../utils/modSettingsJson";
-import ModSettingsErrorText from "./ModSettingsErrorText";
+import JsonErrorText from "../../../components/JsonErrorText";
 
 const PLACEHOLDER = `"missionHeader": {
   "m_ACE_Settings": { … }
@@ -62,7 +62,7 @@ export default function AddTemplateDialog({ open, onClose, onAdd }: Props) {
           slotProps={{ htmlInput: { spellCheck: false } }}
           sx={{ mt: 1, "& textarea": { typography: "code" } }}
         />
-        <ModSettingsErrorText error={"error" in parsed ? parsed : null} />
+        <JsonErrorText error={"error" in parsed ? parsed : null} />
       </DialogContent>
       <DialogActions>
         <Button onClick={close}>{t("common.cancel")}</Button>

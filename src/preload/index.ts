@@ -595,6 +595,15 @@ const api = {
     write: (settings: Record<string, unknown>) =>
       ipcRenderer.invoke("armareforgerconfig:write", settings),
     modScenarios: () => ipcRenderer.invoke("armareforgerconfig:modScenarios"),
+    readRaw: (serverId: string) =>
+      ipcRenderer.invoke("armareforgerconfig:readRaw", serverId),
+    writeRaw: (serverId: string, text: string, openedText: string) =>
+      ipcRenderer.invoke(
+        "armareforgerconfig:writeRaw",
+        serverId,
+        text,
+        openedText,
+      ),
   },
   // RCON d'un serveur Arma Reforger (liste des joueurs, serverId explicite)
   armareforgerrcon: {

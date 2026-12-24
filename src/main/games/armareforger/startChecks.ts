@@ -1,6 +1,6 @@
 import { appError } from "../../utils/appError";
-import { ensureConfigJson, readSettings } from "./configJson";
-import { validationError } from "./validation";
+import { ensureConfigJson, readConfigJson } from "./configJson";
+import { configJsonError } from "./configCheck";
 
 /**
  * Exécuté avant CHAQUE démarrage (manuel, planifié, relance après plantage).
@@ -12,7 +12,8 @@ import { validationError } from "./validation";
 export function prepareArmaReforgerStart(serverPath: string): string | null {
   try {
     ensureConfigJson(serverPath);
-    return validationError(readSettings(serverPath));
+    const file = readConfigJson(serverPath);
+    return file ? configJsonError(file.data) : null;
   } catch (error) {
     return (error as Error).message || appError("ARMA_REFORGER_CONFIG_INVALID");
   }

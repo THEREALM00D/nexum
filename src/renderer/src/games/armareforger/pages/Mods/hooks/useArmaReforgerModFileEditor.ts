@@ -7,8 +7,8 @@ import {
   appErrorMessage,
   errorMessage,
 } from "../../../../../utils/appErrorMessage";
-import { checkJson } from "../utils/jsonErrors";
-import { formatJson } from "../utils/formatJson";
+import { checkJson } from "../../../utils/jsonErrors";
+import { formatJson } from "../../../utils/formatJson";
 
 /** Fichier de mod ouvert dans l'éditeur : rien n'est écrit avant Enregistrer. */
 export function useArmaReforgerModFileEditor(reloadFiles: () => void) {

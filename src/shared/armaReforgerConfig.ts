@@ -10,6 +10,15 @@ export const ARMA_REFORGER_LIMITS = {
   serverMaxViewDistance: { min: 500, max: 12000 },
   networkViewDistance: { min: 500, max: 5000 },
   maxAdmins: 20,
+  // 0 passe dans les guides mais pas dans le schéma : « pas de minimum »
+  // s'obtient en retirant la clé.
+  serverMinGrassDistance: { min: 50, max: 150 },
+  /** Minutes. */
+  autoSaveInterval: { min: 0, max: 60 },
+  hiveId: { min: 0, max: 16383 },
+  /** Secondes. */
+  slotReservationTimeout: { min: 5, max: 300 },
+  joinQueueMaxSize: { min: 0, max: 50 },
 };
 
 /** `{16 chiffres hexadécimaux en majuscules}chemin.conf`. */
@@ -23,6 +32,18 @@ export const ARMA_REFORGER_ADMIN_PATTERN =
 /** Vide (détection automatique), `local` ou une IPv4. */
 export const ARMA_REFORGER_PUBLIC_ADDRESS_PATTERN =
   /^(local|[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3})?$/;
+
+/** IPv4 d'écoute. ⚠️ Plus strict que le schéma : avec 999.1.1.1, le serveur
+ * démarre sur 127.0.0.1 sans rien dire et personne ne peut le rejoindre. */
+export const ARMA_REFORGER_IPV4_PATTERN =
+  /^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])(\.(?!$)|$)){4}$/;
+
+/** Valeurs de `supportedPlatforms`. */
+export const ARMA_REFORGER_PLATFORMS = [
+  "PLATFORM_PC",
+  "PLATFORM_XBL",
+  "PLATFORM_PSN",
+];
 
 /** Mot de passe admin : pas d'espace. */
 export const ARMA_REFORGER_ADMIN_PASSWORD_PATTERN = /^[^ ]*$/;

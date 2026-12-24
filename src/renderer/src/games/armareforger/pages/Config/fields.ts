@@ -5,6 +5,7 @@ import type {
 } from "../../../../components/config/types";
 import {
   ARMA_REFORGER_LIMITS as LIMITS,
+  ARMA_REFORGER_PLATFORMS,
   ARMA_REFORGER_SCENARIOS,
 } from "@shared/armaReforgerConfig";
 
@@ -36,6 +37,22 @@ function scenarioOptions(
   return [...labels].map(([value, label]) => ({ value, label }));
 }
 
+const platform = (name: string): SelectOption => ({
+  value: name,
+  labelKey: `armaReforgerConfig.platforms.${name}`,
+});
+
+// Une seule plateforme ou toutes : le serveur refuse deux plateformes sans
+// crossplay. Une paire déjà dans le fichier s'affiche telle quelle.
+const PLATFORM_OPTIONS: SelectOption[] = [
+  { value: "", labelKey: "armaReforgerConfig.platforms.default" },
+  ...ARMA_REFORGER_PLATFORMS.map(platform),
+  {
+    value: ARMA_REFORGER_PLATFORMS.join(","),
+    labelKey: "armaReforgerConfig.platforms.all",
+  },
+];
+
 const distance = (range: { min: number; max: number }) => ({
   type: "number" as const,
   min: range.min,
@@ -65,6 +82,8 @@ export const fieldGroups = (
       },
       { key: "visible", type: "boolean" },
       { key: "crossPlatform", type: "boolean" },
+      { key: "supportedPlatforms", type: "select", options: PLATFORM_OPTIONS },
+      { key: "modsRequiredByDefault", type: "boolean" },
     ],
   },
   {
@@ -86,6 +105,54 @@ export const fieldGroups = (
         ...distance(LIMITS.serverMaxViewDistance),
       },
       { key: "networkViewDistance", ...distance(LIMITS.networkViewDistance) },
+      {
+        key: "serverMinGrassDistance",
+        type: "number",
+        min: 0,
+        max: LIMITS.serverMinGrassDistance.max,
+        step: 10,
+      },
+      { key: "VONDisableUI", type: "boolean" },
+      { key: "VONDisableDirectSpeechUI", type: "boolean" },
+      { key: "fastValidation", type: "boolean" },
+    ],
+  },
+  {
+    labelKey: "armaReforgerConfig.groups.ai",
+    fields: [
+      { key: "aiLimit", type: "number", min: -1, step: 1 },
+      { key: "disableAI", type: "boolean" },
+    ],
+  },
+  {
+    labelKey: "armaReforgerConfig.groups.players",
+    fields: [
+      {
+        key: "joinQueueMaxSize",
+        type: "number",
+        ...LIMITS.joinQueueMaxSize,
+        step: 1,
+      },
+      {
+        key: "slotReservationTimeout",
+        type: "number",
+        ...LIMITS.slotReservationTimeout,
+        step: 5,
+      },
+      { key: "playerSaveTime", type: "number", min: 0, step: 10 },
+      { key: "lobbyPlayerSynchronise", type: "boolean" },
+    ],
+  },
+  {
+    labelKey: "armaReforgerConfig.groups.persistence",
+    fields: [
+      {
+        key: "autoSaveInterval",
+        type: "number",
+        ...LIMITS.autoSaveInterval,
+        step: 1,
+      },
+      { key: "hiveId", type: "number", ...LIMITS.hiveId, step: 1 },
     ],
   },
   {
@@ -100,6 +167,11 @@ export const fieldGroups = (
   {
     labelKey: "armaReforgerConfig.groups.advanced",
     fields: [
+      { key: "disableServerShutdown", type: "boolean" },
+      { key: "disableCrashReporter", type: "boolean" },
+      { key: "disableNavmeshStreaming", type: "boolean" },
+      { key: "bindAddress", type: "text" },
+      { key: "a2sAddress", type: "text" },
       {
         key: "launchArguments",
         type: "launchArguments",

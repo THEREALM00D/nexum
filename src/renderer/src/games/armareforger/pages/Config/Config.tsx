@@ -1,42 +1,52 @@
-import { useEffect, useMemo, useState } from "react";
-import { Alert } from "@mui/material";
-import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+import { useState } from "react";
+import { Tab, Tabs } from "@mui/material";
 import { useTranslation } from "react-i18next";
-import ConfigPage from "../../../../components/config/ConfigPage";
-import { armaReforgerConfigService } from "../../services/configService";
-import type { ArmaReforgerModScenarioOption } from "@shared/types";
-import { fieldGroups } from "./fields";
+import PageFrame from "../../../../components/config/PageFrame";
+import PageHeader from "../../../../components/common/PageHeader";
+import { useServer } from "../../../../context/ServerContext";
+import { useConfirmLeave } from "../../../../context/UnsavedChangesContext";
+import { useOpenFolder } from "../../../../hooks/useOpenFolder";
+import SettingsTab from "./components/SettingsTab";
+import RawConfigTab from "./components/RawConfigTab";
 
-// Pas de lockWhileRunning : le serveur ne réécrit pas config.json (vérifié),
-// un enregistrement serveur lancé compte au prochain démarrage.
+type ConfigTab = "settings" | "raw";
+
+/**
+ * Deux vues du même config.json. Une seule est montée, relue à l'ouverture :
+ * gardées toutes les deux, enregistrer l'une remettrait les anciennes valeurs
+ * par-dessus ce que l'autre vient d'écrire.
+ */
 export default function ArmaReforgerConfig() {
   const { t } = useTranslation();
-  // Scénarios des mods actifs, gardés par la page Mods (lecture locale).
-  const [modScenarios, setModScenarios] = useState<
-    ArmaReforgerModScenarioOption[]
-  >([]);
-  useEffect(() => {
-    window.api.armareforgerconfig
-      .modScenarios()
-      .then(setModScenarios)
-      .catch(() => setModScenarios([]));
-  }, []);
-  const groups = useMemo(() => fieldGroups(modScenarios), [modScenarios]);
+  const { state } = useServer();
+  const openFolder = useOpenFolder();
+  const confirmLeave = useConfirmLeave();
+  const [tab, setTab] = useState<ConfigTab>("settings");
+
+  const select = async (next: ConfigTab) => {
+    if (next !== tab && (await confirmLeave())) setTab(next);
+  };
 
   return (
-    <ConfigPage
-      titleKey="armaReforgerConfig.title"
-      subtitleKey="armaReforgerConfig.subtitle"
-      folderPath={(serverPath) => serverPath}
-      fieldGroups={groups}
-      i18nFieldsPrefix="armaReforgerConfig.fields"
-      readConfig={armaReforgerConfigService.readConfig}
-      writeConfig={armaReforgerConfigService.writeConfig}
-      notice={
-        <Alert severity="info" icon={<InfoOutlinedIcon fontSize="inherit" />}>
-          {t("armaReforgerConfig.notice")}
-        </Alert>
+    <PageFrame
+      header={
+        <PageHeader
+          title={t("armaReforgerConfig.title")}
+          subtitle={t("armaReforgerConfig.subtitle")}
+          onOpenFolder={() => openFolder(state.serverPath, state.serverPath)}
+          folderTooltip={t("config.openFolder")}
+        />
       }
-    />
+    >
+      <Tabs
+        value={tab}
+        onChange={(_, value: ConfigTab) => void select(value)}
+        sx={{ borderBottom: 1, borderColor: "divider" }}
+      >
+        <Tab value="settings" label={t("armaReforgerConfig.tabs.settings")} />
+        <Tab value="raw" label={t("armaReforgerConfig.tabs.raw")} />
+      </Tabs>
+      {tab === "settings" ? <SettingsTab /> : <RawConfigTab />}
+    </PageFrame>
   );
 }

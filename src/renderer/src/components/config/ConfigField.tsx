@@ -75,6 +75,8 @@ export default function ConfigField({
   }
 
   if (type === "select") {
+    const unlisted =
+      !!value && !options?.some((option) => option.value === String(value));
     return (
       <Stack direction="row" sx={{ alignItems: "center", gap: 2 }}>
         <ConfigFieldLabel
@@ -89,6 +91,10 @@ export default function ConfigField({
             value={String(value ?? "")}
             onChange={(e) => onChange(e.target.value)}
           >
+            {/* Valeur du fichier hors liste : montrée telle quelle, gardée. */}
+            {unlisted && (
+              <MenuItem value={String(value)}>{String(value)}</MenuItem>
+            )}
             {options?.map((option) => (
               <MenuItem key={option.value} value={option.value}>
                 {optionLabel(t, option)}
