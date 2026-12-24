@@ -30,7 +30,7 @@ The **Configuration** page edits `config.json`. It has two tabs: **Settings** (b
 | Network              | Game port (UDP 2001 by default), public port and address, query port (UDP 17777 by default)                                                                         |
 | Advanced             | Automatic shutdown, crash reports, AI paths in memory, listen addresses, [launch arguments](configuration.md#launch-arguments)                                      |
 
-**The server refuses to start on any invalid value** in `config.json` (unknown key, name over 100 characters, view distance out of range…). Nexum checks the same rules when you save and before every start, and tells you which value to fix. Before every save, the previous file is kept as `config.json.backup`. Keys this page doesn't manage (`mods`, `rcon`…) are left untouched; mods are managed in the [Mods page](#mods).
+**The server refuses to start on any invalid value** in `config.json` (unknown key, name over 100 characters, password with a space, view distance out of range…). Nexum checks the same rules when you save and before every start, and tells you which value to fix. Before every save, the previous file is kept as `config.json.backup`. Keys this page doesn't manage (`mods`, `rcon`…) are left untouched; mods are managed in the [Mods page](#mods).
 
 You can save while the server is running: the server doesn't rewrite `config.json`, the change applies on the next start.
 

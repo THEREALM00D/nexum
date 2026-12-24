@@ -67,7 +67,7 @@ export default {
       password: {
         label: "Mot de passe du serveur",
         description:
-          "Demandé aux joueurs pour rejoindre. Vide = ouvert à tous.",
+          "Demandé aux joueurs pour rejoindre. Sans espace. Vide = ouvert à tous.",
       },
       passwordAdmin: {
         label: "Mot de passe admin",

@@ -45,8 +45,8 @@ export const ARMA_REFORGER_PLATFORMS = [
   "PLATFORM_PSN",
 ];
 
-/** Mot de passe admin : pas d'espace. */
-export const ARMA_REFORGER_ADMIN_PASSWORD_PATTERN = /^[^ ]*$/;
+/** Mots de passe du serveur et admin : pas d'espace. */
+export const ARMA_REFORGER_PASSWORD_PATTERN = /^[^ ]*$/;
 
 // Scénarios officiels, relevés avec `-listScenarios` (« Official scenarios
 // (37 entries) » dans console.log), dans l'ordre et sous le nom que donne le

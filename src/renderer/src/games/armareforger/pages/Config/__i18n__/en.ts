@@ -65,7 +65,8 @@ export default {
       },
       password: {
         label: "Server password",
-        description: "Asked of players to join. Empty = open to everyone.",
+        description:
+          "Asked of players to join. No spaces. Empty = open to everyone.",
       },
       passwordAdmin: {
         label: "Admin password",
