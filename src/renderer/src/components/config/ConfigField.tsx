@@ -12,6 +12,7 @@ import { useTranslation } from "react-i18next";
 import type { FieldDef } from "./types";
 import ConfigFieldLabel from "./ConfigFieldLabel";
 import ComboInput from "./ComboInput";
+import NumberInput from "./NumberInput";
 import { optionLabel } from "./optionLabel";
 import LaunchArgumentsField from "../launchArguments/LaunchArgumentsField";
 import {
@@ -34,7 +35,7 @@ export default function ConfigField({
   i18nPrefix,
 }: Props) {
   const { t } = useTranslation();
-  const { key, type, options, required, min, max, step, multiline } = field;
+  const { key, type, options, required, multiline } = field;
   const baseLabel = t(`${i18nPrefix}.${key}.label`, { defaultValue: key });
   const label = required ? `${baseLabel} *` : baseLabel;
   const missing = !!required && String(value ?? "").trim() === "";
@@ -75,6 +76,8 @@ export default function ConfigField({
   }
 
   if (type === "select") {
+    // Sans displayEmpty, MUI n'affiche pas le libellé d'une option vide.
+    const hasEmptyOption = !!options?.some((option) => option.value === "");
     const unlisted =
       !!value && !options?.some((option) => option.value === String(value));
     return (
@@ -85,9 +88,11 @@ export default function ConfigField({
           minWidth={200}
         />
         <FormControl size="small" sx={{ flex: 1 }}>
-          <InputLabel>{label}</InputLabel>
+          <InputLabel shrink={hasEmptyOption || undefined}>{label}</InputLabel>
           <Select
             label={label}
+            displayEmpty={hasEmptyOption}
+            notched={hasEmptyOption || undefined}
             value={String(value ?? "")}
             onChange={(e) => onChange(e.target.value)}
           >
@@ -134,22 +139,24 @@ export default function ConfigField({
         description={description}
         minWidth={200}
       />
-      <TextField
-        multiline={multiline}
-        minRows={multiline ? 2 : undefined}
-        size="small"
-        type={type === "number" ? "number" : "text"}
-        slotProps={{
-          htmlInput: type === "number" ? { step: step ?? "any", min, max } : {},
-        }}
-        value={String(value ?? "")}
-        onChange={(e) =>
-          onChange(type === "number" ? Number(e.target.value) : e.target.value)
-        }
-        error={missing}
-        helperText={missing ? t("configPage.required") : undefined}
-        sx={{ flex: 1 }}
-      />
+      {type === "number" ? (
+        <NumberInput
+          field={field}
+          value={String(value ?? "")}
+          onChange={onChange}
+        />
+      ) : (
+        <TextField
+          multiline={multiline}
+          minRows={multiline ? 2 : undefined}
+          size="small"
+          value={String(value ?? "")}
+          onChange={(event) => onChange(event.target.value)}
+          error={missing}
+          helperText={missing ? t("configPage.required") : undefined}
+          sx={{ flex: 1 }}
+        />
+      )}
     </Stack>
   );
 }

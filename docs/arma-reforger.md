@@ -34,7 +34,7 @@ The **Configuration** page edits `config.json`. It has two tabs: **Settings** (b
 
 You can save while the server is running: the server doesn't rewrite `config.json`, the change applies on the next start.
 
-A setting missing from your `config.json` shows the game's default, and Nexum only writes it once you change it.
+A setting missing from your `config.json` shows its default value. Nexum doesn't fill your file with optional settings (platforms, grass, AI, queue, saves, listen addresses…): it only writes them once you change them.
 
 **Scenario**: pick one of the official scenarios in the list, or a scenario from an active mod (listed as `Scenario (Mod)` once the mod is in the [Mods page](#mods)), or type a scenario ID (`{GUID}Missions/name.conf`). Each scenario has its own save: going back to a scenario resumes where it was.
 
@@ -53,7 +53,7 @@ A setting missing from your `config.json` shows the game's default, and Nexum on
 This tab shows the whole `config.json` as text, to change a setting that has no field or to repair a file the server can't read. ⚠️ It shows the passwords.
 
 - Syntax errors and keys written twice are shown with their line, and block saving. **Format** puts one setting per line without changing the values.
-- Nexum refuses to save an invalid value for a setting it knows. It can't check the other keys: the server refuses to start on any key it doesn't know.
+- Nexum refuses to save an invalid value for a setting it knows. It can't check the other keys, nor the mods list: the server refuses to start on any key it doesn't know.
 - The text is saved exactly as you typed it, and the previous file is kept as `config.json.backup`. If the file has changed since you opened it, Nexum doesn't overwrite it: discard your changes to reload it.
 
 ## Mods

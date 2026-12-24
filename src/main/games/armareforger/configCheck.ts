@@ -50,7 +50,7 @@ function typeError(data: JsonObject): string | null {
     if (value !== undefined && !hasJsonType(value, type)) {
       return appError("ARMA_REFORGER_TYPE_INVALID", {
         key,
-        type: type === "strings" ? "array of strings" : type,
+        type: type === "strings" ? "array" : type,
       });
     }
   }
@@ -73,12 +73,26 @@ function writtenDefaultError(data: JsonObject): string | null {
   }
   const platforms = valueAt(data, ["game", "supportedPlatforms"]);
   return Array.isArray(platforms) && platforms.length === 0
-    ? appError("ARMA_REFORGER_PLATFORMS_INVALID")
+    ? appError("ARMA_REFORGER_PLATFORMS_UNKNOWN")
     : null;
+}
+
+/** Bloc `rcon` présent : adresse et mot de passe exigés par le schéma. */
+function rconError(data: JsonObject): string | null {
+  if (data.rcon === undefined) return null;
+  const address = valueAt(data, ["rcon", "address"]);
+  const password = valueAt(data, ["rcon", "password"]);
+  const valid =
+    typeof address === "string" &&
+    address !== "" &&
+    typeof password === "string" &&
+    /^[^ ]{3,}$/.test(password);
+  return valid ? null : appError("ARMA_REFORGER_RCON_INCOMPLETE");
 }
 
 /** Erreur d'un config.json entier, null si Nexum n'y voit rien d'invalide. */
 export const configJsonError = (data: JsonObject): string | null =>
   typeError(data) ??
   writtenDefaultError(data) ??
+  rconError(data) ??
   validationError(settingsFromJson(data));

@@ -16,9 +16,11 @@ export default {
       aiLimit:
         "The AI limit is also set in the launch arguments (-aiLimit). Keep only one: uncheck the argument, or put this setting back to -1.",
       disableCrashReporter:
-        "Crash reports are also turned off in the launch arguments (-disableCrashReporter). To send them again, uncheck that argument too.",
+        "Crash reports are turned off by the -disableCrashReporter launch argument. To send them, uncheck it.",
     },
     raw: {
+      unreadable:
+        "Couldn't read config.json. It may be open in another program.",
       notice:
         "The whole config.json, as is, passwords included. Nexum checks the settings it knows before saving. The server refuses to start on any key it doesn't know: Nexum can't check those. Changes apply on the next server start.",
       format: "Format",

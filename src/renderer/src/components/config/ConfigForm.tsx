@@ -69,8 +69,8 @@ export default function ConfigForm({
   const { loading, locked, markDirty, markClean } = useConfigLoad(
     readConfig,
     (settings) =>
-      Object.entries(settings).forEach(([key, val]) =>
-        form.setFieldValue(key as never, val as never),
+      Object.entries(settings).forEach(([key, fieldValue]) =>
+        form.setFieldValue(key as never, fieldValue as never),
       ),
     lockWhileRunning,
   );
@@ -99,7 +99,10 @@ export default function ConfigForm({
         />
       </LoadingSkeleton>
 
+      {/* noValidate : une valeur hors du pas d'un champ, dans un groupe
+          replié, bloquait l'enregistrement sans message. Le main valide. */}
       <form
+        noValidate
         onSubmit={(event) => {
           event.preventDefault();
           // ⚠️ Submit d'un portail ou serveur lancé : rien (CLAUDE.md).
@@ -121,16 +124,24 @@ export default function ConfigForm({
                 onToggle={() => groups.toggleGroup(group.labelKey)}
                 renderField={(field) => (
                   <form.Field name={field.key as never}>
-                    {(f) => (
+                    {(fieldApi) => (
                       <ConfigField
                         field={field}
-                        value={f.state.value as string | number | boolean}
+                        value={
+                          fieldApi.state.value as string | number | boolean
+                        }
                         i18nPrefix={i18nFieldsPrefix}
-                        onChange={(v) => {
+                        onChange={(nextValue) => {
                           markDirty();
-                          f.handleChange(v as never);
-                          onFieldChange?.(field.key, v, (k, val) =>
-                            form.setFieldValue(k as never, val as never),
+                          fieldApi.handleChange(nextValue as never);
+                          onFieldChange?.(
+                            field.key,
+                            nextValue,
+                            (key, fieldValue) =>
+                              form.setFieldValue(
+                                key as never,
+                                fieldValue as never,
+                              ),
                           );
                         }}
                       />

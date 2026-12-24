@@ -26,6 +26,7 @@ export function useRawConfig() {
   const [savedText, setSavedText] = useState("");
   const [formattedText, setFormattedText] = useState<string>();
   const [saving, setSaving] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
 
   const read = useCallback(
     () => window.api.armareforgerconfig.readRaw(serverId),
@@ -39,6 +40,8 @@ export function useRawConfig() {
   const { loading, failed, markDirty, markClean } = useConfigLoad(
     read,
     showContent,
+    false,
+    retryCount,
   );
 
   const dirty = text !== savedText;
@@ -49,9 +52,11 @@ export function useRawConfig() {
 
   // Différé : analyser tout le fichier à chaque frappe ralentirait la saisie.
   const deferredText = useDeferredValue(text);
+  // Texte pas encore arrivé (1er rendu après la lecture) : pas une erreur.
+  const pending = loading || failed || (deferredText === "" && text !== "");
   const error = useMemo(
-    () => (loading || failed ? null : checkJson(deferredText)),
-    [loading, failed, deferredText],
+    () => (pending ? null : checkJson(deferredText)),
+    [pending, deferredText],
   );
 
   // Relu sur le disque : la page Mods a pu l'enregistrer entre-temps.
@@ -101,6 +106,7 @@ export function useRawConfig() {
     loading,
     /** Lecture échouée : un enregistrement viderait le fichier. */
     failed,
+    retry: () => setRetryCount((count) => count + 1),
     dirty,
     saving,
     discard,

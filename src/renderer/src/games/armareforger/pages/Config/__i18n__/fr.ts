@@ -16,9 +16,11 @@ export default {
       aiLimit:
         "La limite d'IA est aussi réglée dans les arguments de lancement (-aiLimit). N'en gardez qu'une : décochez l'argument, ou remettez ce réglage à -1.",
       disableCrashReporter:
-        "Les rapports de plantage sont aussi coupés dans les arguments de lancement (-disableCrashReporter). Pour les envoyer à nouveau, décochez aussi cet argument.",
+        "Les rapports de plantage sont coupés par l'argument de lancement -disableCrashReporter. Pour les envoyer, décochez-le.",
     },
     raw: {
+      unreadable:
+        "Impossible de lire config.json. Il est peut-être ouvert dans un autre programme.",
       notice:
         "Tout config.json, tel quel, mots de passe compris. Nexum contrôle les réglages qu'il connaît avant d'enregistrer. Le serveur refuse de démarrer si une clé lui est inconnue : Nexum ne peut pas contrôler celles-là. Les modifications s'appliquent au prochain démarrage du serveur.",
       format: "Mettre en forme",

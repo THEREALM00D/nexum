@@ -34,7 +34,7 @@ La page **Configuration** modifie `config.json`. Elle a deux onglets : **Réglag
 
 Vous pouvez enregistrer serveur lancé : le serveur ne réécrit pas `config.json`, la modification s'applique au prochain démarrage.
 
-Un réglage absent de votre `config.json` affiche le défaut du jeu, et Nexum ne l'écrit que si vous le changez.
+Un réglage absent de votre `config.json` affiche sa valeur par défaut. Nexum ne remplit pas votre fichier de réglages facultatifs (plateformes, herbe, IA, file d'attente, sauvegarde, adresses d'écoute…) : il ne les écrit que si vous les changez.
 
 **Scénario** : choisissez un scénario officiel dans la liste, ou celui d'un mod actif (affiché `Scénario (Mod)` une fois le mod dans la [page Mods](#mods)), ou tapez l'ID d'un scénario (`{GUID}Missions/nom.conf`). Chaque scénario a sa propre sauvegarde : revenir à un scénario reprend la partie là où elle en était.
 
@@ -53,7 +53,7 @@ Un réglage absent de votre `config.json` affiche le défaut du jeu, et Nexum ne
 Cet onglet montre tout `config.json` en texte, pour changer un réglage qui n'a pas de champ ou réparer un fichier que le serveur ne peut pas lire. ⚠️ Les mots de passe y sont visibles.
 
 - Les erreurs de syntaxe et les clés écrites deux fois sont signalées avec leur ligne, et bloquent l'enregistrement. **Mettre en forme** place un réglage par ligne sans changer les valeurs.
-- Nexum refuse d'enregistrer une valeur invalide pour un réglage qu'il connaît. Il ne peut pas contrôler les autres clés : le serveur refuse de démarrer si une clé lui est inconnue.
+- Nexum refuse d'enregistrer une valeur invalide pour un réglage qu'il connaît. Il ne peut pas contrôler les autres clés, ni la liste des mods : le serveur refuse de démarrer si une clé lui est inconnue.
 - Le texte est enregistré exactement comme vous l'avez tapé, et le fichier précédent est gardé sous `config.json.backup`. Si le fichier a changé depuis son ouverture, Nexum ne l'écrase pas : annulez vos modifications pour le recharger.
 
 ## Mods

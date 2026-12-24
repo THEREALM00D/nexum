@@ -169,13 +169,15 @@ function optionalSettingsError(settings: ArmaReforgerSettings): string | null {
     return appError("ARMA_REFORGER_BIND_ADDRESS_INVALID", {
       value: badAddress,
     });
-  // Deux plateformes sans crossplay : « Community hosted servers must support
-  // either a single platform or all platforms! », le serveur s'arrête.
-  const validPlatforms =
+  const knownPlatforms =
     new Set(supportedPlatforms).size === supportedPlatforms.length &&
     supportedPlatforms.every((platform) =>
       ARMA_REFORGER_PLATFORMS.includes(platform),
-    ) &&
-    (settings.crossPlatform || supportedPlatforms.length !== 2);
-  return validPlatforms ? null : appError("ARMA_REFORGER_PLATFORMS_INVALID");
+    );
+  if (!knownPlatforms) return appError("ARMA_REFORGER_PLATFORMS_UNKNOWN");
+  // Deux plateformes sans crossplay : « Community hosted servers must support
+  // either a single platform or all platforms! », le serveur s'arrête.
+  return !settings.crossPlatform && supportedPlatforms.length === 2
+    ? appError("ARMA_REFORGER_PLATFORMS_INVALID")
+    : null;
 }

@@ -11,7 +11,23 @@ import { useRawConfig } from "../hooks/useRawConfig";
 export default function RawConfigTab() {
   const { t } = useTranslation();
   const raw = useRawConfig();
-  const unusable = raw.loading || raw.failed || raw.saving;
+  const busy = raw.loading || raw.saving;
+
+  // Sinon un éditeur vide, sans explication.
+  if (raw.failed) {
+    return (
+      <Alert
+        severity="error"
+        action={
+          <Button color="inherit" size="small" onClick={raw.retry}>
+            {t("armaReforgerMods.notices.retry")}
+          </Button>
+        }
+      >
+        {t("armaReforgerConfig.raw.unreadable")}
+      </Alert>
+    );
+  }
 
   return (
     <Stack spacing={2}>
@@ -21,8 +37,12 @@ export default function RawConfigTab() {
       <Stack
         direction="row"
         useFlexGap
-        sx={{ gap: 1, flexWrap: "wrap", justifyContent: "flex-end" }}
+        sx={{ gap: 1, flexWrap: "wrap", alignItems: "center" }}
       >
+        {/* Dans la barre : l'éditeur ne bouge pas à chaque frappe. */}
+        <Box sx={{ flex: "1 1 240px", minHeight: 40, alignContent: "center" }}>
+          <JsonErrorText error={raw.error} />
+        </Box>
         {raw.dirty && (
           <Button onClick={() => void raw.discard()} disabled={raw.saving}>
             {t("armaReforgerConfig.raw.discard")}
@@ -30,7 +50,7 @@ export default function RawConfigTab() {
         )}
         <Tooltip title={t("armaReforgerConfig.raw.formatHint")}>
           <span>
-            <Button disabled={!!raw.error || unusable} onClick={raw.format}>
+            <Button disabled={!!raw.error || busy} onClick={raw.format}>
               {t("armaReforgerConfig.raw.format")}
             </Button>
           </span>
@@ -38,24 +58,21 @@ export default function RawConfigTab() {
         <Button
           variant="contained"
           startIcon={<SaveIcon />}
-          disabled={!raw.dirty || !!raw.error || unusable}
+          disabled={!raw.dirty || !!raw.error || busy}
           onClick={() => void raw.save()}
         >
           {t("armaReforgerConfig.raw.save")}
         </Button>
       </Stack>
-      <Box>
-        <JsonErrorText error={raw.error} />
-        <LoadingSkeleton loading={raw.loading} fullWidth>
-          <JsonEditor
-            value={raw.text}
-            onChange={raw.setText}
-            undoableValue={raw.formattedText}
-            readOnly={raw.failed || raw.saving}
-            ariaLabel="config.json"
-          />
-        </LoadingSkeleton>
-      </Box>
+      <LoadingSkeleton loading={raw.loading} fullWidth>
+        <JsonEditor
+          value={raw.text}
+          onChange={raw.setText}
+          undoableValue={raw.formattedText}
+          readOnly={raw.saving}
+          ariaLabel="config.json"
+        />
+      </LoadingSkeleton>
     </Stack>
   );
 }

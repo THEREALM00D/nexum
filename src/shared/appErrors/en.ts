@@ -189,6 +189,10 @@ export const APP_ERRORS_EN: Record<AppErrorCode, string> = {
     "“{{value}}” isn't a valid listen address: enter an IPv4 address of this PC (like 192.168.1.20).",
   ARMA_REFORGER_PLATFORMS_INVALID:
     "Invalid platforms: without crossplay, the server accepts a single platform or all of them, not two.",
+  ARMA_REFORGER_PLATFORMS_UNKNOWN:
+    "Invalid “game.supportedPlatforms” in config.json: use PLATFORM_PC, PLATFORM_XBL and PLATFORM_PSN, once each. For the game default, remove this key.",
+  ARMA_REFORGER_RCON_INCOMPLETE:
+    "Invalid “rcon” block in config.json: it needs an address and a password of at least 3 characters, without spaces.",
   ARMA_REFORGER_CONFIG_CHANGED:
     "config.json has changed since you opened it. Discard your changes to reload it, then edit it again.",
   ARMA_REFORGER_MOD_ID_INVALID:

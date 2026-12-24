@@ -197,6 +197,10 @@ export const APP_ERRORS_FR: Record<AppErrorCode, string> = {
     "« {{value}} » n'est pas une adresse d'écoute valide : saisissez une adresse IPv4 de ce PC (comme 192.168.1.20).",
   ARMA_REFORGER_PLATFORMS_INVALID:
     "Plateformes invalides : sans crossplay, le serveur en accepte une seule ou toutes, pas deux.",
+  ARMA_REFORGER_PLATFORMS_UNKNOWN:
+    "« game.supportedPlatforms » invalide dans config.json : utilisez PLATFORM_PC, PLATFORM_XBL et PLATFORM_PSN, une fois chacune. Pour le défaut du jeu, retirez cette clé.",
+  ARMA_REFORGER_RCON_INCOMPLETE:
+    "Bloc « rcon » invalide dans config.json : il faut une adresse et un mot de passe d'au moins 3 caractères, sans espace.",
   ARMA_REFORGER_CONFIG_CHANGED:
     "config.json a changé depuis son ouverture. Annulez vos modifications pour le recharger, puis recommencez.",
   ARMA_REFORGER_MOD_ID_INVALID:
