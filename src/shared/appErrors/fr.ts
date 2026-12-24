@@ -178,6 +178,8 @@ export const APP_ERRORS_FR: Record<AppErrorCode, string> = {
     "Scénario invalide : choisissez-en un dans la liste, ou saisissez un ID comme {ECC61978EDCC2B5A}Missions/23_Campaign.conf.",
   ARMA_REFORGER_PLAYERS_INVALID:
     "Nombre de joueurs invalide : entre 1 et {{max}}.",
+  ARMA_REFORGER_PASSWORD_INVALID:
+    "Le mot de passe du serveur ne peut pas contenir d'espace.",
   ARMA_REFORGER_ADMIN_PASSWORD_INVALID:
     "Le mot de passe admin ne peut pas contenir d'espace.",
   ARMA_REFORGER_ADMIN_INVALID:

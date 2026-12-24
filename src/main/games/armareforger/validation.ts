@@ -3,10 +3,10 @@ import type {
   ArmaReforgerSettings,
 } from "../../../shared/types";
 import {
-  ARMA_REFORGER_ADMIN_PASSWORD_PATTERN,
   ARMA_REFORGER_ADMIN_PATTERN,
   ARMA_REFORGER_IPV4_PATTERN,
   ARMA_REFORGER_LIMITS as LIMITS,
+  ARMA_REFORGER_PASSWORD_PATTERN,
   ARMA_REFORGER_PLATFORMS,
   ARMA_REFORGER_PUBLIC_ADDRESS_PATTERN,
   ARMA_REFORGER_SCENARIO_PATTERN,
@@ -120,7 +120,10 @@ export function validationError(settings: ArmaReforgerSettings): string | null {
   if (!ARMA_REFORGER_PUBLIC_ADDRESS_PATTERN.test(settings.publicAddress)) {
     return appError("ARMA_REFORGER_ADDRESS_INVALID");
   }
-  if (!ARMA_REFORGER_ADMIN_PASSWORD_PATTERN.test(settings.passwordAdmin)) {
+  if (!ARMA_REFORGER_PASSWORD_PATTERN.test(settings.password)) {
+    return appError("ARMA_REFORGER_PASSWORD_INVALID");
+  }
+  if (!ARMA_REFORGER_PASSWORD_PATTERN.test(settings.passwordAdmin)) {
     return appError("ARMA_REFORGER_ADMIN_PASSWORD_INVALID");
   }
   const badAdmin = admins.find(

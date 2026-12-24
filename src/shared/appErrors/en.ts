@@ -170,6 +170,7 @@ export const APP_ERRORS_EN: Record<AppErrorCode, string> = {
     "Invalid scenario: choose one from the list, or enter an ID like {ECC61978EDCC2B5A}Missions/23_Campaign.conf.",
   ARMA_REFORGER_PLAYERS_INVALID:
     "Invalid number of players: between 1 and {{max}}.",
+  ARMA_REFORGER_PASSWORD_INVALID: "The server password can't contain spaces.",
   ARMA_REFORGER_ADMIN_PASSWORD_INVALID:
     "The admin password can't contain spaces.",
   ARMA_REFORGER_ADMIN_INVALID:

@@ -30,7 +30,7 @@ La page **Configuration** modifie `config.json`. Elle a deux onglets : **Réglag
 | Réseau                    | Port de jeu (UDP 2001 par défaut), port et adresse publics, port de requête (UDP 17777 par défaut)                                                                              |
 | Avancé                    | Arrêt automatique, rapports de plantage, chemins des IA en mémoire, adresses d'écoute, [arguments de lancement](configuration.fr.md#arguments-de-lancement)                     |
 
-**Le serveur refuse de démarrer à la moindre valeur invalide** dans `config.json` (clé inconnue, nom de plus de 100 caractères, distance de vue hors limites…). Nexum applique les mêmes règles à l'enregistrement et avant chaque démarrage, et vous dit quelle valeur corriger. Avant chaque enregistrement, le fichier précédent est gardé sous `config.json.backup`. Les clés que cette page ne gère pas (`mods`, `rcon`…) restent telles quelles ; les mods se gèrent dans la [page Mods](#mods).
+**Le serveur refuse de démarrer à la moindre valeur invalide** dans `config.json` (clé inconnue, nom de plus de 100 caractères, mot de passe avec un espace, distance de vue hors limites…). Nexum applique les mêmes règles à l'enregistrement et avant chaque démarrage, et vous dit quelle valeur corriger. Avant chaque enregistrement, le fichier précédent est gardé sous `config.json.backup`. Les clés que cette page ne gère pas (`mods`, `rcon`…) restent telles quelles ; les mods se gèrent dans la [page Mods](#mods).
 
 Vous pouvez enregistrer serveur lancé : le serveur ne réécrit pas `config.json`, la modification s'applique au prochain démarrage.
 
