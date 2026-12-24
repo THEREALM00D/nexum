@@ -97,7 +97,7 @@ The whole log is exported, not just the last lines: when a server stops on its o
 | Dragonwilds world password, its hash and the join code                | `[hidden]`                                  |
 | Dragonwilds player IDs, world GUIDs, Arma Reforger player IdentityIds | `[ID]`                                      |
 
-Local addresses (`127.0.0.1`, `0.0.0.0`, `192.168.x.x`, `10.x.x.x`, `172.16-31.x.x`) are kept: they don't identify anyone and help diagnose network issues. **Player names are kept**: remove them yourself if needed. Your Windows user name is hidden in paths under `Users` and in the lines where Dragonwilds and Valheim are known to write it, not everywhere in the log. If it contains a space and a path stops right after it, the part after the space stays. A version number with 4 parts (e.g. `1.0.0.0`) can look like an IP address and be hidden too.
+Local addresses (`127.0.0.1`, `0.0.0.0`, `192.168.x.x`, `10.x.x.x`, `172.16-31.x.x`) are kept: they don't identify anyone and help diagnose network issues. **Player names are kept**: remove them yourself if needed. Your Windows user name is hidden in paths under `Users` and in the lines where Dragonwilds and Valheim are known to write it, not everywhere in the log. If it contains a space and a path stops right after it, the part after the space stays. A version number with 4 parts (e.g. `1.0.0.0`) can look like an IP address and be hidden too, except the game version that Arma Reforger writes at startup, which is kept.
 
 ### Clear
 
