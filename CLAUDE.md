@@ -48,15 +48,16 @@ Skills du projet (`.claude/skills/`) : `/issue` (créer une issue), `/nexum <N>`
 
 ## Commandes
 
-| Commande                   | Description                                   |
-| -------------------------- | --------------------------------------------- |
-| `yarn dev`                 | Renderer à chaud ; main/preload : relancer    |
-| `yarn build`               | Compiler + packager en .exe (NSIS + portable) |
-| `yarn typecheck`           | Vérifier les types (node + web)               |
-| `yarn lint`                | ESLint avec auto-fix                          |
-| `yarn lint:check`          | ESLint sans auto-fix (CI)                     |
-| `yarn format`              | Prettier sur tout le projet                   |
-| `yarn fix:prettier <file>` | Prettier sur un fichier                       |
+| Commande                   | Description                                                    |
+| -------------------------- | -------------------------------------------------------------- |
+| `yarn dev`                 | Renderer à chaud ; main/preload : relancer                     |
+| `yarn build`               | Compiler + packager en .exe (NSIS + portable)                  |
+| `yarn typecheck`           | Vérifier les types (node + web)                                |
+| `yarn lint`                | ESLint avec auto-fix                                           |
+| `yarn lint:check`          | ESLint sans auto-fix (CI)                                      |
+| `yarn format`              | Prettier sur tout le projet                                    |
+| `yarn fix:prettier <file>` | Prettier sur un fichier                                        |
+| `yarn design:bundle`       | Fichiers du design system tirés du code (`out/design-system/`) |
 
 - Hook PostToolUse (`.claude/settings.json` → `.claude/hooks/prettier.mjs`) : Prettier sur chaque fichier du projet écrit par Write/Edit. Réglages Claude Code partagés dans `.claude/settings.json` ; `.claude/settings.local.json` est personnel et ignoré par git.
 - ESLint (`.eslintrc.cjs`) : base `@electron-toolkit`, `explicit-function-return-type` désactivée, seulement `react-hooks/rules-of-hooks` + `exhaustive-deps`.
