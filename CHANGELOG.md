@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.36.0](https://github.com/THEREALM00D/nexum/compare/v0.35.0...v0.36.0) (2026-12-25)
+
+
+### Features
+
+* widen list pages and the dashboard ([#421](https://github.com/THEREALM00D/nexum/issues/421)) ([0cb221d](https://github.com/THEREALM00D/nexum/commit/0cb221db9922997571a60e713ddd9232465a486a))
+
 ## [0.35.0](https://github.com/THEREALM00D/nexum/compare/v0.34.0...v0.35.0) (2026-12-24)
 
 
