@@ -6,7 +6,7 @@ Beaucoup d'IPC prennent un `serverId?` et retombent sur `ctx.getActiveServer()`.
 
 ## Couleur d'un serveur
 
-Palette dans `src/shared/serverColors.ts` (le main s'en sert pour la couleur par défaut et la migration). `migrateColors()` remplace au démarrage toute couleur enregistrée hors palette par la plus proche, sans prévenir ; `null` est conservé. ⚠️ Toute couleur retirée de `SERVER_COLORS` sera donc réécrite chez les utilisateurs.
+Palette dans `src/shared/serverColors.ts`, valeurs dans les jetons `server-*` de `src/shared/design/tokens.json` (le main s'en sert pour la couleur par défaut et la migration). `migrateColors()` remplace au démarrage toute couleur enregistrée hors palette par la plus proche, sans prévenir ; `null` est conservé. ⚠️ Toute couleur retirée de `SERVER_COLORS` (donc de `tokens.json`) sera donc réécrite chez les utilisateurs.
 
 ## Adoption d'un processus existant
 

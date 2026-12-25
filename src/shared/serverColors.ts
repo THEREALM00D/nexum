@@ -1,15 +1,10 @@
+import { SERVER_COLOR_VALUES } from "./design/tokens";
+
 // Palette des serveurs (main : couleur par défaut, migration ; renderer :
-// choix de couleur). Ni vert, ni orange, ni rouge : ce sont les couleurs de
-// statut. Texte Ink sur chaque couleur : contraste de 6,3:1 à 10,5:1.
-export const SERVER_COLORS: readonly string[] = [
-  "#5B9CF5",
-  "#818CF8",
-  "#B48CF2",
-  "#F472B6",
-  "#22D3EE",
-  "#D4B483",
-  "#94A3B8",
-];
+// choix de couleur). Valeurs : jetons `server-*` de design/tokens.json.
+// Ni vert, ni orange, ni rouge : ce sont les couleurs de statut. Texte Ink
+// sur chaque couleur : contraste de 6,3:1 à 10,5:1.
+export const SERVER_COLORS: readonly string[] = SERVER_COLOR_VALUES;
 
 const channels = (hex: string): number[] =>
   [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));

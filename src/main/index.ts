@@ -16,6 +16,7 @@ import {
   setupTray,
   showWindow,
 } from "./tray/windowLifecycle";
+import { COLOR } from "../shared/design/tokens";
 
 // Dossier de données (et migration de `%APPDATA%\server-forge`) : avant
 // `ready`, avant tout accès à userData et avant le verrou d'instance.
@@ -51,7 +52,7 @@ function createWindow(): void {
     autoHideMenuBar: true,
     frame: false,
     titleBarStyle: "hidden",
-    backgroundColor: "#0E1116", // Ink (palette Nexum, voir renderer/src/theme.ts)
+    backgroundColor: COLOR.ink, // fond avant le premier rendu du renderer
     // Explicite : sans elle, Windows affichait l'atome d'Electron dans la
     // barre des tâches et Alt+Tab, alors que l'exe porte bien le logo Nexum.
     icon: appIconPath(),

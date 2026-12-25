@@ -1,12 +1,14 @@
 // Mise en page : largeur max du contenu, centré dans la zone principale
 // (grands écrans). COMPACT_MEDIA = écrans de portable (1366×768, 1920×1080
 // à 125-150 %) : marges réduites pour garder de la place aux listes.
-export const CONTENT_MAX_WIDTH = 1280;
-// Pages de listes et Dashboard (WIDE_PAGES d'`App.tsx`) : toute la largeur
-// d'un écran de bureau, où 1280 px tronquait chemins et colonnes. Plafond
-// pour un écran ultra-large, où une ligne de liste deviendrait illisible
-// (nom à gauche, actions à 3000 px).
-export const WIDE_CONTENT_MAX_WIDTH = 1920;
+// Valeurs dans `@shared/design/tokens.json`. WIDE : pages de listes et
+// Dashboard (WIDE_PAGES d'`App.tsx`), toute la largeur d'un écran de bureau
+// où 1280 px tronquait chemins et colonnes ; plafonnée pour un écran
+// ultra-large, où une ligne de liste deviendrait illisible.
+export {
+  CONTENT_MAX_WIDTH,
+  WIDE_CONTENT_MAX_WIDTH,
+} from "@shared/design/tokens";
 export const COMPACT_MEDIA = "@media (max-height: 820px), (max-width: 1100px)";
 export const NARROW_WINDOW_QUERY = "(max-width: 1100px)";
 // Fenêtre basse (1366×768 moins la barre des tâches, 1080p à 150 %) : le
