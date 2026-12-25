@@ -1,5 +1,13 @@
 import { createTheme } from "@mui/material";
 import type { CSSProperties } from "react";
+import {
+  COLOR,
+  FONT,
+  NOTIFICATION_SHADOW,
+  RADIUS,
+  SPACING_UNIT,
+  typographyStyle,
+} from "@shared/design/tokens";
 
 // Variantes de texte propres à Nexum, utilisables avec <Typography variant>
 // et sx={{ typography: "…" }}.
@@ -30,39 +38,20 @@ declare module "@mui/material/Typography" {
   }
 }
 
-// Palette d'interface Nexum, alignée sur les couleurs du logo (kit de marque) :
-// fond, texte et vert sont ceux du logo ; surfaces, bordures et texte gris
-// viennent de l'aperçu social du même kit. Utiliser ces constantes plutôt que
-// des hex en dur.
-export const NEXUM = {
-  ink: "#0E1116", // fond principal (fond du logo)
-  graphite: "#161B22", // surfaces, panneaux, barre latérale
-  raised: "#1C222B", // élément posé sur une surface Graphite
-  steel: "#8B95A5", // texte secondaire
-  paper: "#E6EAF0", // texte principal (barres du logo)
-  signal: "#22C55E", // accent + statut « en ligne » (vert du logo)
-  signalDeep: "#16A34A", // vert du logo sur fond clair / variante foncée
-  alert: "#F2A33A", // avertissements, redémarrage
-  critical: "#E5484D", // erreurs, crash, actions destructives
-  criticalLight: "#F07175", // texte d'erreur sur une surface (6,0:1)
-  line: "#252B35", // séparateurs, bordures
-  // Pastilles de registre de mods Valheim (RegistryChip) : hors des couleurs
-  // de statut (vert/orange/rouge) pour ne pas être lues comme un état.
-  thunderstore: "#4EA8F5", // bleu
-  hexium: "#B48CF2", // violet
-} as const;
+// Palette d'interface Nexum, alignée sur les couleurs du logo (kit de marque).
+// Valeurs dans `@shared/design/tokens.json` (source unique, aussi copiée
+// par le design system) : utiliser ces constantes plutôt que des hex en dur.
+export const NEXUM = COLOR;
 
 // Constantes de mise en page (largeurs, listes qui défilent, champ +
 // bouton) : layout.ts, réexportées ici.
 export * from "./layout";
 
 // Polices de la marque (chargées dans main.tsx via @fontsource)
-export const FONT_SANS = '"IBM Plex Sans", "Segoe UI", system-ui, sans-serif';
-export const FONT_MONO =
-  '"IBM Plex Mono", Consolas, "Cascadia Mono", monospace';
+export const FONT_SANS = FONT.sans;
+export const FONT_MONO = FONT.mono;
 // Avec fontStretch 125 % : Archivo Expanded, la typo de marque des titres
-export const FONT_DISPLAY =
-  '"Archivo Variable", "Segoe UI", system-ui, sans-serif';
+export const FONT_DISPLAY = FONT.display;
 
 // Contour au clavier d'un ButtonBase nu, qui n'a aucun retour de focus visible
 export const FOCUS_RING_SX = {
@@ -87,18 +76,6 @@ export const ROW_CHIP_SX = {
   height: 18,
   px: 0.5,
 } as const;
-
-const rem = (px: number) => `${px / 16}rem`;
-
-const DISPLAY_TEXT = {
-  fontFamily: FONT_DISPLAY,
-  fontStretch: "125%",
-  fontWeight: 700,
-} as const;
-
-// Ombre MUI d'élévation 6 (shadows[6]), illisible avant createTheme
-const NOTIFICATION_SHADOW =
-  "0 3px 5px -1px rgba(0,0,0,0.2), 0 6px 10px 0 rgba(0,0,0,0.14), 0 1px 18px 0 rgba(0,0,0,0.12)";
 
 export const darkTheme = createTheme({
   palette: {
@@ -130,34 +107,21 @@ export const darkTheme = createTheme({
     },
     divider: NEXUM.line,
   },
-  shape: { borderRadius: 10 },
+  spacing: SPACING_UNIT,
+  shape: { borderRadius: RADIUS },
+  // Échelle de texte : tokens.json (`type.groups`)
   typography: {
     fontFamily: FONT_SANS,
-    display: {
-      ...DISPLAY_TEXT,
-      fontSize: rem(26),
-      lineHeight: 1.15,
-      letterSpacing: "-0.01em",
-    },
-    h1: {
-      ...DISPLAY_TEXT,
-      fontSize: rem(24),
-      lineHeight: 1.2,
-      letterSpacing: "normal",
-    },
-    h6: { fontWeight: 600 },
-    stat: { fontWeight: 600, fontSize: rem(32), lineHeight: 1 },
-    body1: { fontSize: rem(14) },
-    body2: { fontSize: rem(13) },
-    overline: {
-      fontSize: rem(11),
-      fontWeight: 600,
-      lineHeight: 1.4,
-      letterSpacing: "0.08em",
-    },
-    micro: { fontSize: rem(11), fontWeight: 500, lineHeight: 1.4 },
-    code: { fontFamily: FONT_MONO, fontSize: rem(13), fontWeight: 400 },
-    address: { fontFamily: FONT_MONO, fontSize: rem(18), fontWeight: 500 },
+    display: typographyStyle("display"),
+    h1: typographyStyle("h1"),
+    h6: typographyStyle("h6"),
+    stat: typographyStyle("stat"),
+    body1: typographyStyle("body1"),
+    body2: typographyStyle("body2"),
+    overline: typographyStyle("overline"),
+    micro: typographyStyle("micro"),
+    code: typographyStyle("code"),
+    address: typographyStyle("address"),
   },
   components: {
     MuiTypography: {
