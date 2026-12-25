@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { ThemeProvider, CssBaseline, Box } from "@mui/material";
-import { COMPACT_MEDIA, CONTENT_MAX_WIDTH, darkTheme } from "./theme";
+import {
+  COMPACT_MEDIA,
+  CONTENT_MAX_WIDTH,
+  darkTheme,
+  WIDE_CONTENT_MAX_WIDTH,
+} from "./theme";
 import { ServerProvider, useServer } from "./context/ServerContext";
 import { NotificationProvider } from "./context/NotificationContext";
 import { NavigationContext } from "./context/NavigationContext";
@@ -38,6 +43,21 @@ export const GLOBAL_PAGES: Page[] = ["servers", "settings"];
 
 // Pages qui gardent toute la largeur de la fenêtre (lignes de log longues)
 const FULL_WIDTH_PAGES: Page[] = ["logs"];
+// Listes et Dashboard : jusqu'à WIDE_CONTENT_MAX_WIDTH. Les autres pages
+// restent à CONTENT_MAX_WIDTH (leurs formulaires sont de toute façon bornés
+// par FormPage).
+const WIDE_PAGES: Page[] = [
+  "dashboard",
+  "servers",
+  "backup",
+  "players",
+  "mods",
+];
+
+function contentMaxWidth(page: Page): number | undefined {
+  if (FULL_WIDTH_PAGES.includes(page)) return undefined;
+  return WIDE_PAGES.includes(page) ? WIDE_CONTENT_MAX_WIDTH : CONTENT_MAX_WIDTH;
+}
 
 function AppShell() {
   const [page, setPage] = useState<Page>("dashboard");
@@ -124,16 +144,14 @@ function AppShell() {
           {/* Hauteur définie : une page peut remplir l'écran (Logs) et ne faire
               défiler que sa zone de log. Les pages plus hautes débordent et
               la zone principale défile comme avant. */}
-          {/* Contenu centré, largeur bornée : sur un grand écran la page ne
-              s'étire pas d'un bord à l'autre (sauf les logs, où chaque
-              colonne compte). */}
+          {/* Contenu centré, largeur bornée selon la page (contentMaxWidth) :
+              listes et Dashboard larges, formulaires étroits, logs sur toute
+              la fenêtre. */}
           <Box
             key={pageKey}
             sx={{
               height: "100%",
-              maxWidth: FULL_WIDTH_PAGES.includes(page)
-                ? undefined
-                : CONTENT_MAX_WIDTH,
+              maxWidth: contentMaxWidth(page),
               mx: "auto",
               // Marge basse = pseudo-élément en fin de page, pas un padding :
               // une page à hauteur 100 % (Sauvegardes, Joueurs, Logs) trop
