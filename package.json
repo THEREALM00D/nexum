@@ -17,6 +17,7 @@
     "typecheck": "npm run typecheck:node && npm run typecheck:web",
     "start": "electron-vite preview",
     "dev": "electron-vite dev",
+    "design:bundle": "node scripts/design-system/build.mjs",
     "build": "electron-vite build && cross-env CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder",
     "generate:thunderstore": "swagger-typescript-api generate -p https://thunderstore.io/api/docs/?format=openapi -o src/main/games/valheim -n thunderstore-api.ts --no-client"
   },

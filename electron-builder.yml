@@ -11,6 +11,8 @@ directories:
 # LICENSE : la GPL demande de fournir le texte de la licence avec le programme.
 files:
   - "out/**"
+  # Fichiers du design system (yarn design:bundle), pas lus par l'app.
+  - "!out/design-system/**"
   - "package.json"
   - "LICENSE"
 # resources/ est le dossier buildResources : electron-builder ne l'embarque
