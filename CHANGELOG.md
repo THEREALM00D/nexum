@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.35.0](https://github.com/THEREALM00D/nexum/compare/v0.34.0...v0.35.0) (2026-12-24)
+
+
+### Features
+
+* add the missing Arma Reforger settings and a config.json editor ([#412](https://github.com/THEREALM00D/nexum/issues/412)) ([1c94086](https://github.com/THEREALM00D/nexum/commit/1c940865b19ef5b42c87fd84f1c4faf21ef6a990))
+* keep the Arma Reforger version in exported logs ([#416](https://github.com/THEREALM00D/nexum/issues/416)) ([cdccf76](https://github.com/THEREALM00D/nexum/commit/cdccf7694337fcc6b45c1b371ed58ee483548b4a))
+
+
+### Bug Fixes
+
+* explain the ARK Elemental Island shutdown settings and their default ([#409](https://github.com/THEREALM00D/nexum/issues/409)) ([e170910](https://github.com/THEREALM00D/nexum/commit/e1709103aec88c536d8f80c49d02d1b62fda825a))
+* keep exact mod codes when importing a Valheim profile ([#418](https://github.com/THEREALM00D/nexum/issues/418)) ([3b010fa](https://github.com/THEREALM00D/nexum/commit/3b010fabf5c0156cf59a4e82174b18afb4974317))
+* refuse an Arma Reforger server password with a space ([#414](https://github.com/THEREALM00D/nexum/issues/414)) ([198143d](https://github.com/THEREALM00D/nexum/commit/198143dd326e96f51fac9cc6a89d7860b741e9dd))
+* report prerelease mods left out of a shared Valheim modpack ([#417](https://github.com/THEREALM00D/nexum/issues/417)) ([5d5ddc6](https://github.com/THEREALM00D/nexum/commit/5d5ddc6e983cdfac020e63c8fcbe8328f04fb675))
+
 ## [0.34.0](https://github.com/THEREALM00D/nexum/compare/v0.33.0...v0.34.0) (2026-12-22)
 
 
