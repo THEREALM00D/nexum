@@ -1,4 +1,5 @@
 import type {
+  RamHistory,
   SystemStats,
   PalServerInfo,
   PalPlayer,
@@ -224,6 +225,10 @@ interface API {
     startPolling: () => Promise<void>;
     stopPolling: () => Promise<void>;
     onStats: (cb: (stats: SystemStats) => void) => () => void;
+    /** RAM depuis le dernier démarrage ; null si arrêté sans avoir été mesuré. */
+    getRamHistory: (serverId: string) => Promise<RamHistory | null>;
+    /** Nouvelle lecture de la RAM des serveurs lancés (une par minute). */
+    onRamReading: (callback: () => void) => () => void;
   };
   firewall: {
     isAdmin: () => Promise<boolean>;

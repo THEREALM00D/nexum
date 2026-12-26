@@ -191,6 +191,13 @@ const api = {
       ipcRenderer.on("monitor:stats", (_e, stats) => cb(stats));
       return () => ipcRenderer.removeAllListeners("monitor:stats");
     },
+    getRamHistory: (serverId: string) =>
+      ipcRenderer.invoke("monitor:ramHistory", serverId),
+    onRamReading: (callback: () => void) => {
+      const listener = () => callback();
+      ipcRenderer.on("monitor:ramReading", listener);
+      return () => ipcRenderer.removeListener("monitor:ramReading", listener);
+    },
   },
   // Firewall
   firewall: {

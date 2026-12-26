@@ -87,6 +87,7 @@ export function startSchedulers(
         stopAt,
         warnings: ctx.getServerConfig(serverId).restart.warnings,
         kind: "restart",
+        cause: "scheduled",
         // Annulé si l'heure n'est plus planifiée (désactivé, heure retirée).
         stillWanted: () => {
           const restart = ctx.getServerConfig(serverId).restart;

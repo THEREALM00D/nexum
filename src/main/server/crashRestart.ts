@@ -1,4 +1,5 @@
 import type { IpcContext } from "../ipc/context";
+import { continueRamRun } from "../monitor/ramHistory";
 import { notifyGaveUp, notifyStartFailed } from "./serverAlerts";
 import { startServer } from "./startServer";
 import { appErrorLogText } from "../utils/appError";
@@ -52,6 +53,7 @@ export function registerCrashRestart(ctx: IpcContext): void {
         (error: Error) => ({ success: false, error: error.message }),
       );
       if (result.success) {
+        continueRamRun(id, mgr, "crash");
         mgr.log(managerLine(lt().autoRestarted(attempt, MAX_RESTARTS)));
         return;
       }

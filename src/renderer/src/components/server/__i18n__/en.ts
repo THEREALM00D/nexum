@@ -80,6 +80,28 @@ export default {
     ram: "RAM",
     poweredOnFor: "Up for",
   },
+  ramHistory: {
+    sinceStart: "RAM since startup",
+    sinceTime: "RAM since {{time}}",
+    lastRun: "RAM · last session",
+    period: "{{start}} → {{end}} ({{duration}})",
+    longRun: "Since {{start}} ({{duration}})",
+    restarts_one: "{{count}} restart by Nexum",
+    restarts_other: "{{count}} restarts by Nexum",
+    peak: "Peak",
+    average: "Average",
+    limit: "Limit",
+    waiting: "First reading in less than a minute",
+    chartLabel:
+      "Server RAM from {{start}} to {{end}}: peak {{peak}}, average {{average}}",
+    cause: {
+      ramLimit: "Restarted by Nexum: above the limit for 5 min",
+      crash: "Restarted by Nexum after a crash",
+      stuckStart: "Restarted by Nexum: startup was stuck",
+      scheduled: "Scheduled restart",
+      update: "Restarted by Nexum for a game update",
+    },
+  },
   logs: {
     title: "Server logs",
     latest: "Latest logs",

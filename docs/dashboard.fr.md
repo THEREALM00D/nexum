@@ -66,6 +66,18 @@ Un bandeau en dessous indique l'état du PC :
 
 Les barres restent neutres, puis passent en orange au-delà de 65 % et en rouge au-delà de 85 %.
 
+## Graphe de la RAM du serveur
+
+Sous les statistiques, un graphe montre la RAM du serveur depuis son démarrage, sur le Dashboard de tous les jeux. Il sert à repérer une fuite de mémoire, à voir ce que coûtent les joueurs ou les mods, ou à choisir une [limite de RAM](servers.fr.md#surveillance-dialogues-ajouter-et-modifier).
+
+- Une mesure par minute, même fenêtre cachée ou autre serveur sélectionné. Le premier point apparaît dans la minute qui suit le démarrage.
+- Le **Pic** et la **Moyenne** de la session sont affichés au-dessus du graphe. Survolez-le pour lire l'heure et la RAM.
+- Si une limite de RAM est réglée, elle apparaît en ligne orange pointillée.
+- Quand Nexum redémarre le serveur de lui-même (limite de RAM, plantage, démarrage bloqué, planification, mise à jour du jeu), la courbe continue, avec un trait pointillé qui en donne la raison. Démarrer ou redémarrer le serveur vous-même commence un nouveau graphe.
+- Une fois le serveur arrêté, la dernière session reste affichée en gris.
+
+Le graphe couvre 7 jours au maximum et n'est pas enregistré : il repart de zéro quand Nexum est fermé. Pour un serveur qui tournait déjà à l'ouverture de Nexum, il commence à ce moment-là.
+
 ## Rejoindre le serveur
 
 La carte **Rejoindre le serveur** (tous les jeux) donne l'adresse à partager avec vos amis une fois le serveur en ligne, chacune avec un bouton Copier :

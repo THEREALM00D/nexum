@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useServer } from "../../../../context/ServerContext";
 import ServerHeader from "../../../../components/server/ServerHeader";
 import ServerStats from "../../../../components/server/ServerStats";
+import RamHistoryCard from "../../../../components/server/RamHistoryCard/RamHistoryCard";
 import SystemStrip from "../../../../components/server/SystemStrip";
 import JoinAndLatestLogs from "../../../../components/server/JoinAndLatestLogs";
 import { useValheimPlayerCount } from "./hooks/useValheimPlayerCount";
@@ -31,6 +32,8 @@ export default function ValheimDashboard() {
               : undefined,
         }}
       />
+
+      <RamHistoryCard />
 
       <SystemStrip stats={stats} />
 

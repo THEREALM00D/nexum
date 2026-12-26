@@ -46,7 +46,7 @@ import { registerBackupHandlers } from "./handlers/backup";
 import { registerScheduleHandlers } from "./handlers/schedule";
 import { registerBulkHandlers } from "./handlers/bulk";
 import { startStuckStartWatch } from "../server/stuckStartWatch";
-import { startRamWatch } from "../monitor/ramWatch";
+import { startRamSampler } from "../monitor/ramSampler";
 import { scheduleProcessTuning } from "../server/processTuning";
 import { registerServersHandlers } from "./handlers/servers";
 import { registerTransferHandlers } from "./handlers/transfer";
@@ -432,9 +432,10 @@ export async function registerIpcHandlers(): Promise<IpcContext> {
     })
     .catch(() => {});
   registerCrashRestart(ctx);
-  // Surveillance : démarrage bloqué (ligne « prêt » du jeu) et limite de RAM.
+  // Surveillance : démarrage bloqué (ligne « prêt » du jeu), RAM (graphe du
+  // Dashboard et limite).
   startStuckStartWatch(ctx);
-  startRamWatch(ctx);
+  startRamSampler(ctx);
   startSchedulers(ctx, intervalSchedulers);
 
   registerMiscHandlers(ctx);

@@ -37,6 +37,7 @@
     "@lezer/highlight": "^1.2.5",
     "@mui/icons-material": "^9.6.0",
     "@mui/material": "^9.6.0",
+    "@mui/x-charts": "^9.20.0",
     "@mui/x-date-pickers": "^9.19.0",
     "@tanstack/react-form": "^1.33.6",
     "archiver": "^8.0.0",
