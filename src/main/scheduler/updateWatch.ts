@@ -55,6 +55,7 @@ export async function checkUpdateWhileRunning(
       stopAt: Date.now() + minutes * 60_000,
       warnings: warningsUpTo(restart.warnings, minutes),
       kind: "update",
+      cause: "update",
       stillWanted: () => ctx.getServerConfig(serverId).restart.checkUpdates,
     },
     update,

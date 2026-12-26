@@ -83,6 +83,8 @@ export class ServerManager {
    */
   private startup: {
     startedAt: number;
+    /** Démarrage d'avant, null au premier (graphe de la RAM). */
+    previousStartedAt: number | null;
     ready: boolean;
     readyLine?: RegExp;
   } | null = null;
@@ -194,9 +196,19 @@ export class ServerManager {
   }
 
   /** Heure du lancement et ligne « prêt » vue ou non ; null s'il ne tourne pas. */
-  getStartup(): { startedAt: number; ready: boolean } | null {
+  getStartup(): {
+    startedAt: number;
+    previousStartedAt: number | null;
+    ready: boolean;
+  } | null {
     if (!this.getRunningPid() || !this.startup) return null;
-    return { startedAt: this.startup.startedAt, ready: this.startup.ready };
+    const { startedAt, previousStartedAt, ready } = this.startup;
+    return { startedAt, previousStartedAt, ready };
+  }
+
+  /** Heure du dernier démarrage, même terminé ; null si jamais démarré. */
+  getLastStartedAt(): number | null {
+    return this.startup?.startedAt ?? null;
   }
 
   /** PID du processus racine du serveur (lancé ou adopté), null s'il ne tourne pas. */
@@ -218,7 +230,11 @@ export class ServerManager {
     if (this.process || this.adoptedPid) return false;
     this.adoptedPid = pid;
     this.status = "running";
-    this.startup = { startedAt: Date.now(), ready: true };
+    this.startup = {
+      startedAt: Date.now(),
+      previousStartedAt: this.startup?.startedAt ?? null,
+      ready: true,
+    };
     const log = this.beginSession(onLog);
     log(managerLine(lt().adoptedDetected(pid)));
     log(
@@ -294,6 +310,7 @@ export class ServerManager {
     this.status = "starting";
     this.startup = {
       startedAt: Date.now(),
+      previousStartedAt: this.startup?.startedAt ?? null,
       ready: !spec.readyLine,
       readyLine: spec.readyLine,
     };

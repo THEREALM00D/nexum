@@ -113,6 +113,29 @@ export interface SystemStats {
   uptime: number; // seconds
 }
 
+/** Redémarrage décidé par Nexum : la courbe de RAM continue avec un repère. */
+export type RamRestartCause =
+  "ramLimit" | "crash" | "stuckStart" | "scheduled" | "update";
+
+export interface RamRestart {
+  at: number;
+  cause: RamRestartCause;
+}
+
+/** RAM d'un serveur depuis son démarrage (gardée en mémoire par le main). */
+export interface RamHistory {
+  startedAt: number;
+  /** Heure de la dernière lecture. */
+  lastAt: number;
+  /** Vide : démarré, pas encore mesuré. */
+  points: { at: number; ramGb: number }[];
+  restarts: RamRestart[];
+  /** Début de la courbe oublié (plus de 7 jours). */
+  truncated: boolean;
+  peakGb: number;
+  averageGb: number;
+}
+
 export type ServerStatus =
   "stopped" | "starting" | "running" | "stopping" | "crashed";
 

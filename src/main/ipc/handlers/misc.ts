@@ -10,6 +10,7 @@ import { setLanguage } from "../../i18n/language";
 import { markRendererReady } from "../rendererEvents";
 import { cpus } from "os";
 import type { IpcContext } from "../context";
+import { getRamHistory } from "../../monitor/ramHistory";
 import type {
   CloseToTrayState,
   SelectFolderOptions,
@@ -155,6 +156,15 @@ export function registerMiscHandlers(ctx: IpcContext): void {
         const win = BrowserWindow.fromWebContents(sender);
         return !!win && win.isVisible() && !win.isMinimized();
       },
+    );
+  });
+  // Graphe de la RAM : lu en arrière-plan par `ramSampler.ts`.
+  ipcMain.handle("monitor:ramHistory", (_, serverId: string) => {
+    const manager = ctx.serverManagers.getOrCreate(serverId);
+    return getRamHistory(
+      serverId,
+      manager.getLastStartedAt(),
+      manager.getPid() !== null,
     );
   });
   ipcMain.handle("monitor:stopPolling", () => ctx.systemMonitor.stopPolling());

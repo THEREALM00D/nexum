@@ -1,4 +1,6 @@
+import type { RamRestartCause } from "../../shared/types";
 import type { IpcContext } from "../ipc/context";
+import { continueRamRun } from "../monitor/ramHistory";
 import { restartServer, startServer } from "../server/startServer";
 import {
   findPendingUpdate,
@@ -13,6 +15,12 @@ import {
   type Countdown,
 } from "./restartCountdown";
 
+/** Compte à rebours décidé par Nexum. */
+export interface ScheduledCountdown extends Countdown {
+  /** Repère du graphe de la RAM, qui continue après ce redémarrage. */
+  cause: RamRestartCause;
+}
+
 /** Mise à jour tentée par un redémarrage : installée ou non. Null : aucune tentée. */
 export type UpdateOutcome = "updated" | "failed" | null;
 
@@ -26,7 +34,7 @@ export type UpdateOutcome = "updated" | "failed" | null;
 export async function runScheduledRestart(
   ctx: IpcContext,
   serverId: string,
-  countdown: Countdown,
+  countdown: ScheduledCountdown,
   update?: PendingUpdate,
 ): Promise<UpdateOutcome> {
   const manager = ctx.serverManagers.getOrCreate(serverId);
@@ -48,7 +56,8 @@ export async function runScheduledRestart(
     // redémarrage le relancerait.
     if (manager.getStatus() !== "running" || manager.getPid() !== pid) return;
     if (!pendingUpdate) {
-      await restartServer(ctx, serverId, log, stopConfig);
+      const restarted = await restartServer(ctx, serverId, log, stopConfig);
+      if (restarted.success) continueRamRun(serverId, manager, countdown.cause);
       return;
     }
 
@@ -80,6 +89,7 @@ export async function runScheduledRestart(
     if (updated) outcome = "updated";
     const result = await startServer(ctx, serverId, log);
     if (result.success) {
+      continueRamRun(serverId, manager, countdown.cause);
       report.forEach((line) => manager.log(line));
     } else {
       [

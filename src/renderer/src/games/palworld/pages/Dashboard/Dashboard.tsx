@@ -3,6 +3,7 @@ import { useServer } from "../../../../context/ServerContext";
 import { usePalApi } from "./hooks/usePalApi";
 import ServerHeader from "../../../../components/server/ServerHeader";
 import ServerStats from "../../../../components/server/ServerStats";
+import RamHistoryCard from "../../../../components/server/RamHistoryCard/RamHistoryCard";
 import SystemStrip from "../../../../components/server/SystemStrip";
 import JoinAndLatestLogs from "../../../../components/server/JoinAndLatestLogs";
 import ServerInfoPanel from "./components/ServerInfoPanel";
@@ -24,6 +25,8 @@ export default function Dashboard() {
           max: metrics?.maxplayernum,
         }}
       />
+
+      <RamHistoryCard />
 
       <SystemStrip stats={stats} />
 

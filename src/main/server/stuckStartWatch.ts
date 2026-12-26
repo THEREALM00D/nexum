@@ -2,6 +2,7 @@ import type { Server } from "../../shared/types";
 import type { IpcContext } from "../ipc/context";
 import { appErrorLogText } from "../utils/appError";
 import { lt, managerLine } from "../i18n/logStrings";
+import { continueRamRun } from "../monitor/ramHistory";
 import { isRestartPending } from "../scheduler/restartCountdown";
 import { notifyStartFailed } from "./serverAlerts";
 import { startServer } from "./startServer";
@@ -62,6 +63,7 @@ async function restartStuckServer(
       (error: Error) => ({ success: false, error: error.message }),
     );
     if (result.success) {
+      continueRamRun(server.id, manager, "stuckStart");
       // Dans la nouvelle session : « Voir les logs » dit pourquoi il a redémarré.
       manager.log(managerLine(lt().stuckStartRestarted(attempt, MAX_RESTARTS)));
       return;

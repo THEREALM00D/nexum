@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useServer } from "../../context/ServerContext";
 import ServerHeader from "./ServerHeader";
 import ServerStats, { type PlayersStat } from "./ServerStats";
+import RamHistoryCard from "./RamHistoryCard/RamHistoryCard";
 import SystemStrip from "./SystemStrip";
 import JoinAndLatestLogs from "./JoinAndLatestLogs";
 
@@ -39,6 +40,8 @@ export default function SimpleDashboard({
       {warning}
 
       <ServerStats stats={state.stats} players={players} />
+
+      <RamHistoryCard />
 
       <SystemStrip stats={state.stats} />
 

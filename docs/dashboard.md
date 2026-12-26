@@ -66,6 +66,18 @@ A strip below shows the state of the PC:
 
 The bars stay neutral, then turn orange above 65% and red above 85%.
 
+## Server RAM graph
+
+Under the statistics, a graph shows the server's RAM since it started, on every game's Dashboard. Use it to spot a memory leak, see what players or mods cost, or choose a [RAM limit](servers.md#watch-options-add-and-edit-dialogs).
+
+- One reading per minute, even while the window is hidden or another server is selected. The first point appears within a minute after the start.
+- **Peak** and **Average** of the session are shown above the graph. Hover the graph to read the time and the RAM.
+- When a RAM limit is set, it appears as an orange dashed line.
+- When Nexum restarts the server by itself (RAM limit, crash, stuck startup, schedule, game update), the graph continues, with a dashed line that gives the reason. Starting or restarting the server yourself begins a new graph.
+- Once the server is stopped, the last session stays visible in gray.
+
+The graph covers 7 days at most and is not saved: it is empty again after Nexum quits. For a server that was already running when Nexum opened, it begins at that moment.
+
 ## Join the server
 
 The **Join the server** card (all games) gives the address to share with your friends once the server is online, each with a copy button:
