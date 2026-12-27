@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.37.0](https://github.com/THEREALM00D/nexum/compare/v0.36.0...v0.37.0) (2026-12-26)
+
+
+### Features
+
+* graph the game server's RAM usage while it runs ([#426](https://github.com/THEREALM00D/nexum/issues/426)) ([6dfe00a](https://github.com/THEREALM00D/nexum/commit/6dfe00ac32ded35d9fdf26ac1f303707ed53a5b8))
+
 ## [0.36.0](https://github.com/THEREALM00D/nexum/compare/v0.35.0...v0.36.0) (2026-12-25)
 
 
