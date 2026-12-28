@@ -405,10 +405,10 @@
   resolved "https://registry.yarnpkg.com/@codemirror/streamparser/-/streamparser-6.0.0.tgz#cc48a8f67e9001222d69938fabab157d68ce59d6"
   integrity sha512-JTFPF6xrfjt0mnfGPgzcLiMwYmvIyNaoizp8BYzv8FE8KrT6GBGDZ190rtt+O7Wke3gG/MFHyiY9YGNeimof4w==
 
-"@codemirror/view@^6.23.0", "@codemirror/view@^6.27.0", "@codemirror/view@^6.37.0", "@codemirror/view@^6.44.3":
-  version "6.44.3"
-  resolved "https://registry.yarnpkg.com/@codemirror/view/-/view-6.44.3.tgz#ab76d8384d78fc00ffbdd31ce787ec27667c53d8"
-  integrity sha512-mPhbIjcKO7ZM87ewSWnpQzatJgteDP9MQ8SFUtn0rluXiCPPot18Cu1PNlcrg+Ckt0+1uO2L0/2HqTC0eboi+g==
+"@codemirror/view@^6.23.0", "@codemirror/view@^6.27.0", "@codemirror/view@^6.37.0", "@codemirror/view@^6.44.5":
+  version "6.44.5"
+  resolved "https://registry.yarnpkg.com/@codemirror/view/-/view-6.44.5.tgz#f0e1d8a86f23f98d27b2691689d3324b4d855bef"
+  integrity sha512-mFVeR1A4126S6l/N6kaCLENrbXu3JhLRC1ClR62l1vG8YtS8ACL5YM3WGvIM7SBezmFcrNvBVB+rnThHNM5iJQ==
   dependencies:
     "@codemirror/state" "^6.7.0"
     crelt "^1.0.6"
@@ -1100,10 +1100,10 @@
     clsx "^2.1.1"
     prop-types "^15.8.1"
 
-"@mui/x-date-pickers@^9.19.0":
-  version "9.19.0"
-  resolved "https://registry.yarnpkg.com/@mui/x-date-pickers/-/x-date-pickers-9.19.0.tgz#bcab6283e17bb70476175aa289610b9164f69e10"
-  integrity sha512-lWYm4nzKpFe2Q1UPQxcTKGOo4ycqoHsak/h/sqnOMqAFxuM+e9IbwW/OBX7hyEqqFnjhTlqCtLFYjZs+d+AkFg==
+"@mui/x-date-pickers@^9.20.0":
+  version "9.20.0"
+  resolved "https://registry.yarnpkg.com/@mui/x-date-pickers/-/x-date-pickers-9.20.0.tgz#4b0db871545608a3caccee3558e75360da679f5a"
+  integrity sha512-4ZxWPf79VLsEkOKA7D0aRwQlQdvAA753cdwXx6N+X/FvO8Fadw2Mfx3ita9QN3VT1n9b3zfUNf9qNUosQQ52xA==
   dependencies:
     "@babel/runtime" "^7.29.7 || ^8.0.0"
     "@mui/utils" "^9.6.0"
@@ -2847,10 +2847,10 @@ electron-vite@^6.0.0:
     picocolors "^1.1.1"
     rolldown "~1.2.10"
 
-electron@45.8.1:
-  version "45.8.1"
-  resolved "https://registry.yarnpkg.com/electron/-/electron-45.8.1.tgz#0244022898bdff09f6fbc3512074cc158a484b5a"
-  integrity sha512-3d2izUW6e6NBlGMToQLQ6PUj4/MJx2xNmxpLjIC21cLIa012dkSgjbtmBnrmASXxmxhtDdXKh2TBLUe1YX3nyA==
+electron@45.8.2:
+  version "45.8.2"
+  resolved "https://registry.yarnpkg.com/electron/-/electron-45.8.2.tgz#4a3445ff86fce5bfe84e99ecf10d94edc6e5fa84"
+  integrity sha512-m8Nk0X0bvjDBzMiFaOAW55ZuL/Bd8E76RpWfKCLDnQSNck+pVjAVybLfSAd5ju6boPpZsetOKpTs/7/RND9mTQ==
   dependencies:
     "@electron-internal/extract-zip" "^1.0.1"
     "@electron/get" "^5.0.0"
@@ -3574,17 +3574,17 @@ https-proxy-agent@7.0.6, https-proxy-agent@^7.0.0:
     agent-base "^7.1.2"
     debug "4"
 
-i18next-browser-languagedetector@^8.3.1:
-  version "8.3.1"
-  resolved "https://registry.yarnpkg.com/i18next-browser-languagedetector/-/i18next-browser-languagedetector-8.3.1.tgz#5197f2df07fdd48c128a0517707cf81ac3ed0f3a"
-  integrity sha512-W7dfKWlmaxuy5zsKsu8vKm7SQ0R6T1Tw7XRMKCh3bt98q9m5Q73GKF1PiqtvcwzC+AZvfUCugbfcIYQkDfHeAg==
+i18next-browser-languagedetector@^8.3.2:
+  version "8.3.2"
+  resolved "https://registry.yarnpkg.com/i18next-browser-languagedetector/-/i18next-browser-languagedetector-8.3.2.tgz#ff76704c3075bd4e3114d5239a6338001c36cab1"
+  integrity sha512-7doIITUG/Qo7ZPcZa8aRGkGP7XfnzFJGcoy7GbKVBjwt9kOyJX278+U5rRT2Gw5b3d2wvHh9UfiU+mWib6CINA==
   dependencies:
     "@babel/runtime" "^7.29.2"
 
-i18next@^27.2.13:
-  version "27.2.13"
-  resolved "https://registry.yarnpkg.com/i18next/-/i18next-27.2.13.tgz#35ce3d262e1b20fede2e3e62da312dd7912102e4"
-  integrity sha512-0B1hvWlkZiKAv42gbpafbzV/q6UIUv4p4ZuQgUOjNa66DvZRVzizA47gXTzA+dgJaUDAnX0YF2oUpC1P0QwSgw==
+i18next@^27.2.16:
+  version "27.2.16"
+  resolved "https://registry.yarnpkg.com/i18next/-/i18next-27.2.16.tgz#ad1087ef8a35bd1dc94eb2868b9465f14f383422"
+  integrity sha512-eSnnyDZknNWxoqasLCZxf6VsDFwIjLKgLExelNWn74t6rR/EgSE1IJB+KulmXCp2x9AGjGhCBEGUXVfg2HkJYw==
 
 ieee754@^1.2.1:
   version "1.2.1"
@@ -4470,10 +4470,10 @@ react-dom@^19.3.1:
   dependencies:
     scheduler "^0.28.0"
 
-react-i18next@^18.0.3:
-  version "18.0.3"
-  resolved "https://registry.yarnpkg.com/react-i18next/-/react-i18next-18.0.3.tgz#1d85c7a09454f2163acad1bc830d14801f9c500a"
-  integrity sha512-S84rtVuaKuiRtoCOspbGEaDlFjka+KvK/A5YCOr4LQ41XF3iJOrJ5rqQTD/jJHFVUf6X1i4ZMN5PGGgpz8NN6g==
+react-i18next@^18.0.4:
+  version "18.0.4"
+  resolved "https://registry.yarnpkg.com/react-i18next/-/react-i18next-18.0.4.tgz#8058d9eb4c1314e179bc67d2a3c911f807db8d47"
+  integrity sha512-RxdUjIJJXFtPy1V431Nq3C8kyZ00X19QUDMrKio8BvsvzNS+D6AyIe2RdY3QVABf9r56yacqz5rTZq9uxW+dXw==
   dependencies:
     html-parse-stringify "^4.0.1"
 
@@ -5011,10 +5011,10 @@ synckit@^0.11.12:
   dependencies:
     "@pkgr/core" "^0.2.9"
 
-systeminformation@^6.0.2:
-  version "6.0.2"
-  resolved "https://registry.yarnpkg.com/systeminformation/-/systeminformation-6.0.2.tgz#d17038d05f6280ed323e2f030531d30ee7aca7ad"
-  integrity sha512-Gf4gIen6xdwP+fQ+zCszeEGl36TJOa0TsxkjGL4VO4yzMnwI2OJnPLiiux2E4As4ZxrvbVKSy60Cq0uvDS1naQ==
+systeminformation@^6.3.2:
+  version "6.3.2"
+  resolved "https://registry.yarnpkg.com/systeminformation/-/systeminformation-6.3.2.tgz#78fe432d70ac75572cace0dac06bd28288eafa8e"
+  integrity sha512-v5LVy2WFZHgTghNxncjsPyuW6fvFwEfPbtNMKUEQaIHrG5iTbWNPv7v9YJTEj+1p+/iwu0k1RXPVqLfGeq49ww==
 
 tagged-tag@^1.0.0:
   version "1.0.0"
